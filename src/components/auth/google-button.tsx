@@ -1,11 +1,14 @@
 "use client";
 
 import { GoogleLogin } from "@react-oauth/google";
-import { useEffect, useRef, useState } from "react";
 
-/** Google renders its button in an iframe at a fixed pixel width within this range. */
-const GOOGLE_MIN_WIDTH = 200;
-const GOOGLE_MAX_WIDTH = 400;
+/**
+ * Google's maximum button width. The invisible Google button is rendered at
+ * this fixed size and clipped by the slot, so it always covers the visible face.
+ * A fixed value matters: GoogleLogin re-runs `google.accounts.id.initialize()`
+ * whenever `width` changes, so a measured width re-initialises on every resize.
+ */
+const GOOGLE_BUTTON_WIDTH = 400;
 
 const LABELS = {
   continue_with: "Continue with Google",
@@ -53,25 +56,8 @@ function GoogleMark() {
  * hang off the wrapper, since pointer and focus land inside the iframe.
  */
 export function GoogleButton({ text, onCredential, onError }: GoogleButtonProps) {
-  const slotRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
-
-  useEffect(() => {
-    const slot = slotRef.current;
-    if (!slot) return;
-    const observer = new ResizeObserver(([entry]) => {
-      const measured = Math.floor(entry.contentRect.width);
-      setWidth(
-        Math.max(GOOGLE_MIN_WIDTH, Math.min(GOOGLE_MAX_WIDTH, measured)),
-      );
-    });
-    observer.observe(slot);
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <div
-      ref={slotRef}
       className="relative h-10 w-full overflow-hidden rounded-md border border-input bg-background transition-colors hover:bg-muted focus-within:ring-2 focus-within:ring-ring/40"
     >
       <div
@@ -82,20 +68,18 @@ export function GoogleButton({ text, onCredential, onError }: GoogleButtonProps)
         {LABELS[text]}
       </div>
 
-      {width > 0 && (
-        <div className="absolute inset-0 flex justify-center opacity-0">
-          <GoogleLogin
-            key={width}
-            onSuccess={({ credential }) =>
-              credential ? onCredential(credential) : onError()
-            }
-            onError={onError}
-            text={text}
-            size="large"
-            width={width}
-          />
-        </div>
-      )}
+      {/* Wider than the slot on small screens; centred and clipped by overflow-hidden. */}
+      <div className="absolute inset-0 flex justify-center opacity-0">
+        <GoogleLogin
+          onSuccess={({ credential }) =>
+            credential ? onCredential(credential) : onError()
+          }
+          onError={onError}
+          text={text}
+          size="large"
+          width={GOOGLE_BUTTON_WIDTH}
+        />
+      </div>
     </div>
   );
 }
