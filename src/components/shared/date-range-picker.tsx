@@ -83,32 +83,22 @@ export function DateRangePicker({
     onChange?.(selectedRange);
   };
 
-  const displayDateRange = () => {
-    if (!date?.from) {
-      return <span>{placeholder}</span>;
-    }
-    if (date.from && !date.to) {
-      return <span>{format(date.from, "MMM d")}</span>;
-    }
-    if (date.from && date.to) {
-      const sameMonth =
-        date.from.getMonth() === date.to.getMonth() &&
-        date.from.getFullYear() === date.to.getFullYear();
-      if (sameMonth) {
-        return (
-          <span>
-            {format(date.from, "MMM d")} - {format(date.to, "d")}
-          </span>
-        );
-      }
-      return (
-        <span>
-          {format(date.from, "MMM d")} - {format(date.to, "MMM d")}
-        </span>
-      );
-    }
-    return <span>{placeholder}</span>;
+  /**
+   * Day-first range label (Indian convention) with an en dash:
+   * "2–9 Dec", "30 Dec – 2 Jan", or just "2 Dec" while picking.
+   */
+  const dateRangeLabel = (): string => {
+    if (!date?.from) return placeholder;
+    if (!date.to) return format(date.from, "d MMM");
+    const sameMonth =
+      date.from.getMonth() === date.to.getMonth() &&
+      date.from.getFullYear() === date.to.getFullYear();
+    return sameMonth
+      ? `${format(date.from, "d")}–${format(date.to, "d MMM")}`
+      : `${format(date.from, "d MMM")} – ${format(date.to, "d MMM")}`;
   };
+
+  const displayDateRange = () => <span>{dateRangeLabel()}</span>;
 
   const calendarEl = (
     <Calendar
@@ -215,7 +205,7 @@ export function DateRangePicker({
         <PopoverTrigger asChild>
           <button
             type="button"
-            aria-label={`Check-in and check-out dates: ${displayDateRange()}`}
+            aria-label={`Check-in and check-out dates: ${dateRangeLabel()}`}
             className={cn(
               "w-full rounded-sm text-left text-base font-semibold text-foreground truncate outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4",
               !date?.from && "font-normal text-muted-foreground",

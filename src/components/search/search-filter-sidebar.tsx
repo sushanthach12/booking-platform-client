@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
+import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/utils/currency";
 import {
   AMENITY_OPTIONS,
@@ -65,10 +66,16 @@ export function SearchFilterSidebar({
   const activeFilterCount = countActiveFilters(filters);
 
   return (
-    <aside className="flex h-full w-full flex-col border-r border-border bg-background lg:w-72">
-      {/* Header: 64px row (h-16) so its bottom rule meets the toolbar's. */}
+    // Rail (desktop): transparent on the tinted canvas, no rules; groups are
+    // separated by spacing. Drawer (mobile): white panel.
+    <aside
+      className={cn(
+        "flex h-full w-full flex-col",
+        mobileSidebarOpen ? "bg-background" : "bg-transparent lg:w-72",
+      )}
+    >
       {!mobileSidebarOpen && (
-        <div className="flex h-16 shrink-0 items-center justify-between border-b border-border px-6">
+        <div className="flex shrink-0 items-center justify-between px-6 pt-8 pb-1">
           <div className="flex items-center gap-2">
             <h2 className="font-sans text-base font-semibold tracking-normal text-foreground">
               Filters
@@ -84,7 +91,7 @@ export function SearchFilterSidebar({
             size="sm"
             onClick={onClearFilters}
             disabled={activeFilterCount === 0}
-            className="h-8 rounded-lg px-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground disabled:invisible"
+            className="h-8 rounded-lg px-2 text-sm font-medium text-muted-foreground hover:bg-foreground/5 hover:text-foreground disabled:invisible"
           >
             Clear all
           </Button>
@@ -92,7 +99,7 @@ export function SearchFilterSidebar({
       )}
 
       {/* Body: scrolls with a visible thin scrollbar so lower groups are discoverable. */}
-      <div className="flex-1 divide-y divide-border overflow-y-auto px-6 [scrollbar-width:thin]">
+      <div className="flex-1 overflow-y-auto px-6 pb-8 [scrollbar-width:thin]">
         {topSlot}
         <FilterSection
           title="Price per night"

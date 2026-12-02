@@ -1,8 +1,13 @@
 "use client";
 
+import { DateRangePicker } from "@/components/shared/date-range-picker";
+import { GuestSelector } from "@/components/shared/guest-selector";
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
 import { useEffect } from "react";
+import type { DateRange } from "react-day-picker";
+import type { GuestCount } from "./hooks/use-search-filters";
+import { FilterSection } from "./search-filter-controls";
 
 interface MobileFilterDrawerProps {
   open: boolean;
@@ -60,5 +65,43 @@ export function MobileFilterDrawer({ open, onClose, children }: MobileFilterDraw
         <div className="min-h-0 flex-1">{children}</div>
       </div>
     </div>
+  );
+}
+
+/**
+ * Dates + guests at the top of the mobile drawer: phones have no room for
+ * them in the toolbar, so they live alongside the filters.
+ */
+export function DrawerWhenWho({
+  dateRange,
+  onDateRangeChange,
+  guests,
+  onGuestsChange,
+}: {
+  dateRange: DateRange | undefined;
+  onDateRangeChange: (range: DateRange | undefined) => void;
+  guests: GuestCount;
+  onGuestsChange: (guests: GuestCount) => void;
+}) {
+  return (
+    <>
+      <FilterSection title="Dates">
+        <DateRangePicker
+          value={dateRange}
+          onChange={onDateRangeChange}
+          placeholder="Add dates"
+          variant="chip"
+          className="w-full justify-start"
+        />
+      </FilterSection>
+      <FilterSection title="Guests">
+        <GuestSelector
+          value={guests}
+          onChange={onGuestsChange}
+          maxGuests={16}
+          className="h-10 rounded-xl border-border text-sm font-medium"
+        />
+      </FilterSection>
+    </>
   );
 }

@@ -82,7 +82,9 @@ function mapFiltersToParams(filters: SearchFiltersState): PropertySearchParams {
 export function useSearch(filters: SearchFiltersState): SearchState {
   const [properties, setProperties] = useState<PropertyEntity[]>([]);
   const [totalCount, setTotalCount] = useState<number>(0);
-  const [isLoading, setIsLoading] = useState(false);
+  // Starts true: the first search is scheduled after mount, and an idle
+  // initial state would briefly render "0 stays" / the empty state.
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const propertyUseCase = useMemo(() => getPropertyUseCase(), []);
   const filtersRef = useRef(filters);

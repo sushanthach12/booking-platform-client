@@ -121,6 +121,25 @@ export function filtersToSearchParams(f: SearchFiltersState): URLSearchParams {
   return p;
 }
 
+/**
+ * Secondary facts for the results heading: ["2–9 Dec", "2 guests"].
+ * Day-first with an en dash (Indian convention); infants don't count.
+ */
+export function searchSummaryDetails(f: SearchFiltersState): string[] {
+  const parts: string[] = [];
+  const { from, to } = f.dateRange ?? {};
+  if (from && to) {
+    parts.push(
+      from.getMonth() === to.getMonth() && from.getFullYear() === to.getFullYear()
+        ? `${format(from, "d")}–${format(to, "d MMM")}`
+        : `${format(from, "d MMM")} – ${format(to, "d MMM")}`,
+    );
+  }
+  const guests = f.guests.adults + f.guests.children;
+  parts.push(`${guests} ${guests === 1 ? "guest" : "guests"}`);
+  return parts;
+}
+
 function getDefaultDateRange(): DateRange {
   const from = new Date();
   return { from, to: addDays(from, 7) };

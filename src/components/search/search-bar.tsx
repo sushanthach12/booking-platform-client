@@ -21,9 +21,9 @@ interface SearchBarProps {
 }
 
 /**
- * Compact Where | When | Guests bar for the search header. One bordered
- * 44px pill with borderless segments; results update live, so there is no
- * submit button.
+ * Compact Where | When | Guests bar for the search header: one white 48px
+ * pill on the tinted canvas. Segments share a grid (Where gets the room) and
+ * the same 20px inset and 8px icon gap. Results update live, so no submit.
  */
 export function SearchBar({
   location,
@@ -39,7 +39,7 @@ export function SearchBar({
   return (
     <div
       className={cn(
-        "flex h-11 w-full items-center rounded-full border border-border bg-background shadow-[0_1px_2px_rgba(42,59,46,0.06)] transition-shadow focus-within:shadow-[0_4px_16px_-6px_rgba(42,59,46,0.25)]",
+        "grid h-12 w-full grid-cols-[minmax(0,1.6fr)_auto_minmax(0,1fr)_auto_auto] items-center rounded-full border border-border bg-background shadow-[0_1px_2px_rgba(42,59,46,0.06),0_6px_20px_-12px_rgba(42,59,46,0.18)] transition-shadow focus-within:shadow-[0_2px_4px_rgba(42,59,46,0.08),0_12px_28px_-12px_rgba(42,59,46,0.28)]",
         className,
       )}
     >
@@ -49,15 +49,15 @@ export function SearchBar({
         onSelect={onLocationSelect}
         onClear={onLocationClear}
         placeholder="Where are you going?"
-        className="min-w-0 flex-[1.4]"
-        inputClassName="h-11 rounded-full border-0 bg-transparent shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+        className="min-w-0 pl-1.5"
+        inputClassName="h-12 rounded-full border-0 bg-transparent text-sm shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
         popoverClassName="w-96 max-w-[90vw]"
         popoverSideOffset={10}
       />
 
-      <span className="h-5 w-px shrink-0 bg-border" aria-hidden />
+      <span className="h-6 w-px bg-border" aria-hidden />
 
-      <div className="flex min-w-0 flex-1 items-center gap-2 px-4">
+      <div className="flex min-w-0 items-center gap-2 px-5">
         <CalendarDays className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         <DateRangePicker
           value={dateRange}
@@ -69,16 +69,16 @@ export function SearchBar({
         />
       </div>
 
-      <span className="h-5 w-px shrink-0 bg-border" aria-hidden />
+      <span className="h-6 w-px bg-border" aria-hidden />
 
-      <div className="flex shrink-0 items-center gap-2 pr-2 pl-4">
+      <div className="flex items-center gap-2 pr-2 pl-5">
         <Users className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         <GuestSelector
           value={guests}
           onChange={onGuestsChange}
           maxGuests={16}
           showUserIcon={false}
-          className="h-9 w-auto justify-start rounded-full border-0 bg-transparent px-2 text-sm font-medium text-foreground shadow-none hover:bg-muted"
+          className="h-9 w-auto justify-start rounded-full border-0 bg-transparent px-0 pr-3 text-sm font-medium text-foreground shadow-none hover:bg-transparent hover:text-foreground/80"
         />
       </div>
     </div>

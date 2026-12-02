@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/utils/currency";
 import { X } from "lucide-react";
 import { amenityLabel, PRICE_BOUNDS, propertyTypeLabel } from "./filter-options";
@@ -9,6 +10,8 @@ interface ActiveFilterChipsProps {
   filters: SearchFiltersState;
   onChange: (next: Partial<SearchFiltersState>) => void;
   onClearAll: () => void;
+  /** Layout/visibility classes for the wrapper (placement differs by breakpoint). */
+  className?: string;
 }
 
 interface Chip {
@@ -21,7 +24,12 @@ interface Chip {
  * Removable summary of the active panel filters, shown above the results so
  * what is narrowing the list is always visible. Renders nothing when clean.
  */
-export function ActiveFilterChips({ filters, onChange, onClearAll }: ActiveFilterChipsProps) {
+export function ActiveFilterChips({
+  filters,
+  onChange,
+  onClearAll,
+  className,
+}: ActiveFilterChipsProps) {
   const chips: Chip[] = [
     ...filters.propertyTypes.map((id) => ({
       key: `type-${id}`,
@@ -57,7 +65,7 @@ export function ActiveFilterChips({ filters, onChange, onClearAll }: ActiveFilte
   if (chips.length === 0) return null;
 
   return (
-    <div className="flex flex-wrap items-center gap-2 px-4 pt-4 sm:px-6">
+    <div className={cn("flex flex-wrap items-center gap-2", className)}>
       {chips.map((chip) => (
         <button
           key={chip.key}

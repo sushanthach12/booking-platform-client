@@ -94,8 +94,6 @@ export function PropertyListingCard({
           eager={eager}
         />
 
-        {/* Subtle gradient at bottom for legibility */}
-        <div className="absolute inset-0 bg-linear-to-t from-black/20 to-transparent pointer-events-none" />
 
         {/* Wishlist button — only for authenticated users */}
         {isAuthed && (

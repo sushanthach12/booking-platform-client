@@ -18,7 +18,7 @@ export function FilterSection({
   children: React.ReactNode;
 }) {
   return (
-    <section className="py-5">
+    <section className="pt-7 first:pt-5">
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h3 className="font-sans text-sm font-semibold tracking-normal text-foreground">
           {title}
@@ -79,7 +79,7 @@ export function RatingSegmentedControl({
     <div
       role="group"
       aria-label="Minimum guest rating"
-      className="grid grid-cols-5 gap-0.5 rounded-[14px] border border-border bg-background-muted p-[3px]"
+      className="grid grid-cols-5 gap-0.5 rounded-[14px] border border-border bg-foreground/[0.04] p-[3px]"
     >
       {steps.map((step, i) => {
         const active = activeIndex === i;

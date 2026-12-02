@@ -104,7 +104,7 @@ export function SearchListing({
   return (
     <div
       className={cn(
-        "grid grid-cols-1 gap-3 p-4 transition-opacity sm:grid-cols-2 sm:gap-4 sm:p-6 md:grid-cols-3 xl:grid-cols-4 xl:gap-5 min-[1680px]:grid-cols-5",
+        "grid grid-cols-1 gap-3 p-4 transition-opacity sm:grid-cols-2 sm:gap-4 sm:p-6 md:grid-cols-3 lg:px-8 lg:pt-6 lg:pb-10 xl:grid-cols-4 xl:gap-x-5 xl:gap-y-6 3xl:grid-cols-5",
         isLoading && "pointer-events-none opacity-60",
       )}
       role="list"
