@@ -23,7 +23,14 @@ function detailLine(p: PropertyEntity): string | null {
 }
 
 /** Listing card for the "Stays near …" rail. Save is wired to the wishlist API. */
-export function NearYouCard({ property }: { property: PropertyEntity }) {
+export function NearYouCard({
+  property,
+  eager = false,
+}: {
+  property: PropertyEntity;
+  /** Load the image eagerly at high priority — set for cards in the first visible row. */
+  eager?: boolean;
+}) {
   const { wishlisted, loading, toggle, isAuthed } = useWishlistToggle(
     property.id,
     property.isWishlisted ?? false,
@@ -39,14 +46,16 @@ export function NearYouCard({ property }: { property: PropertyEntity }) {
     <Link
       href={`/properties/${property.id}`}
       // Same matte frame as the hero cards.
-      // Concentric: frame radius (24) = image radius (16) + padding (8).
-      className="group block rounded-[24px] bg-background-muted p-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      // Concentric: frame radius (22) = image radius (16) + padding (6).
+      // Mobile: compact row (text left, square photo right). `sm`+: stacked.
+      className="group flex flex-row-reverse rounded-[22px] bg-background-muted p-1.5 sm:flex-col transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
-      <div className="relative aspect-4/3 overflow-hidden rounded-[16px] sm:aspect-4/5 bg-muted shadow-[0_1px_2px_rgba(42,59,46,0.08),0_4px_12px_-6px_rgba(42,59,46,0.18)] ring-1 ring-foreground/5">
+      <div className="relative aspect-square w-28 shrink-0 overflow-hidden rounded-[16px] sm:aspect-4/5 sm:w-auto bg-muted shadow-[0_1px_2px_rgba(42,59,46,0.08),0_4px_12px_-6px_rgba(42,59,46,0.18)] ring-1 ring-foreground/5">
         <PropertyThumb
           src={property.images?.[0]}
           alt={property.title}
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+          sizes="(max-width: 640px) 112px, (max-width: 1024px) 50vw, 25vw"
+          eager={eager}
         />
         {isAuthed && (
           <Button
@@ -57,7 +66,7 @@ export function NearYouCard({ property }: { property: PropertyEntity }) {
             onClick={toggle}
             aria-pressed={wishlisted}
             aria-label={wishlisted ? "Remove from wishlist" : "Save to wishlist"}
-            className="absolute top-2 right-2 size-11 rounded-full bg-card/95 text-foreground shadow-sm hover:bg-card"
+            className="absolute top-1 right-1 size-10 rounded-full bg-card/95 text-foreground shadow-sm hover:bg-card sm:top-2 sm:right-2 sm:size-11"
           >
             <Heart
               className={cn("size-4", wishlisted && "fill-terracotta text-terracotta")}
@@ -67,7 +76,7 @@ export function NearYouCard({ property }: { property: PropertyEntity }) {
         )}
       </div>
 
-      <div className="px-2.5 pt-3.5 pb-2">
+      <div className="flex min-w-0 flex-1 flex-col px-2.5 py-1.5 sm:block sm:pt-3.5 sm:pb-2">
         <div className="mb-1 flex items-center justify-between gap-3 text-xs text-muted-foreground">
           <span className="truncate capitalize">
             {[property.type, place].filter(Boolean).join(" · ")}
@@ -80,13 +89,13 @@ export function NearYouCard({ property }: { property: PropertyEntity }) {
             </span>
           )}
         </div>
-        <p className="truncate font-display text-[17px] font-medium text-foreground">
+        <p className="truncate font-display text-base font-medium text-foreground sm:text-[17px]">
           {property.title}
         </p>
         {details && (
           <p className="mt-0.5 text-[13px] text-muted-foreground">{details}</p>
         )}
-        <p className="mt-3 tabular-nums">
+        <p className="mt-auto pt-2 tabular-nums sm:mt-3 sm:pt-0">
           <span className="font-semibold text-foreground">
             {formatCurrency(property.pricing.amount)}
           </span>

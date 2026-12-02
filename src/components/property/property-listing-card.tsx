@@ -1,9 +1,9 @@
 "use client";
 
-import { Heart, ImageDown, Star } from "lucide-react";
-import Image from "next/image";
+import { Heart, Star } from "lucide-react";
 import Link from "next/link";
 
+import { PropertyThumb } from "@/components/shared/property-thumb";
 import { Button } from "@/components/ui/button";
 import type { PropertyEntity } from "@/domain/entities";
 import { useWishlistToggle } from "@/domain/hooks/use-wishlist-toggle";
@@ -15,6 +15,11 @@ interface PropertyListingCardProps {
   className?: string;
   /** Load the image eagerly — set for cards in the first visible row. */
   eager?: boolean;
+  /**
+   * Below `sm`, render as a compact row (text left, square photo right)
+   * instead of a stacked card. Used by the search results list.
+   */
+  compactOnMobile?: boolean;
 }
 
 function formatPriceParts(p: PropertyEntity["pricing"]): {
@@ -37,7 +42,9 @@ export function PropertyListingCard({
   queryString,
   className,
   eager = false,
+  compactOnMobile = false,
 }: PropertyListingCardProps) {
+  const compact = compactOnMobile;
   const imageUrl = property.images[0];
   const location = [property.location.city, property.location.state]
     .filter(Boolean)
@@ -63,26 +70,30 @@ export function PropertyListingCard({
   return (
     <Link
       href={href}
-      className={cn("block group cursor-pointer", className)}
+      // Matte frame shared with the homepage cards.
+      // Concentric: frame radius (22) = image radius (16) + padding (6).
+      // Mobile: compact row (text left, square photo right). `sm`+: stacked.
+      className={cn(
+        "group flex cursor-pointer flex-col rounded-[22px] bg-background-muted p-1.5 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        compact && "max-sm:flex-row-reverse",
+        className,
+      )}
       target="_blank"
       rel="noopener noreferrer"
     >
       {/* Image */}
-      <div className="aspect-4/3 bg-muted rounded-2xl mb-3 overflow-hidden relative">
-        {imageUrl ? (
-          <Image
-            src={imageUrl}
-            alt={property.title}
-            fill
-            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1536px) 25vw, 20vw"
-            loading={eager ? "eager" : "lazy"}
-          />
-        ) : (
-          <div className="flex size-full items-center justify-center bg-muted text-muted-subtle">
-            <ImageDown className="size-8" />
-          </div>
+      <div
+        className={cn(
+          "relative aspect-4/3 overflow-hidden rounded-[16px] bg-muted shadow-[0_1px_2px_rgba(42,59,46,0.08),0_4px_12px_-6px_rgba(42,59,46,0.18)] ring-1 ring-foreground/5",
+          compact && "max-sm:aspect-square max-sm:w-28 max-sm:shrink-0",
         )}
+      >
+        <PropertyThumb
+          src={imageUrl}
+          alt={property.title}
+          sizes={`(max-width: 640px) ${compact ? "112px" : "100vw"}, (max-width: 1024px) 50vw, (max-width: 1536px) 25vw, 20vw`}
+          eager={eager}
+        />
 
         {/* Subtle gradient at bottom for legibility */}
         <div className="absolute inset-0 bg-linear-to-t from-black/20 to-transparent pointer-events-none" />
@@ -92,26 +103,33 @@ export function PropertyListingCard({
           <Button
             type="button"
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             disabled={wishlistLoading}
             className={cn(
-              "absolute top-3 right-3 rounded-full bg-white/90 hover:bg-white shadow-sm transition-all",
-              wishlisted
-                ? "text-rose-500"
-                : "text-foreground hover:text-primary",
+              "absolute top-2 right-2 size-11 rounded-full bg-card/95 text-foreground shadow-sm hover:bg-card",
+              compact && "max-sm:top-1 max-sm:right-1 max-sm:size-10",
             )}
+            aria-pressed={wishlisted}
             aria-label={
               wishlisted ? "Remove from wishlist" : "Save to wishlist"
             }
             onClick={toggle}
           >
-            <Heart className={cn("size-3.5", wishlisted && "fill-rose-500")} />
+            <Heart
+              className={cn("size-4", wishlisted && "fill-terracotta text-terracotta")}
+              aria-hidden
+            />
           </Button>
         )}
       </div>
 
       {/* Meta */}
-      <div className="px-0.5">
+      <div
+        className={cn(
+          "px-2.5 pt-3 pb-2",
+          compact && "max-sm:flex max-sm:min-w-0 max-sm:flex-1 max-sm:flex-col max-sm:py-1.5",
+        )}
+      >
         <div className="flex items-start justify-between gap-3 mb-0.5">
           <p className="font-semibold text-foreground text-sm leading-snug truncate">
             {location}
@@ -126,11 +144,16 @@ export function PropertyListingCard({
           )}
         </div>
 
-        <p className="text-muted-foreground text-sm truncate mb-2">
+        <p
+          className={cn(
+            "mb-2 truncate text-sm text-muted-foreground",
+            compact && "max-sm:line-clamp-2 max-sm:whitespace-normal",
+          )}
+        >
           {property.title}
         </p>
 
-        <p className="text-foreground font-semibold text-sm">
+        <p className={cn("text-sm font-semibold text-foreground", compact && "max-sm:mt-auto")}>
           {priceAmount}
           <span className="font-normal text-muted-foreground text-xs">
             {priceUnit}

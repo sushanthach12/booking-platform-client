@@ -28,8 +28,8 @@ function FeaturedCard({
     <Link
       href={`/properties/${property.id}`}
       className={cn(
-        // Concentric matte frame: outer radius (24) = inner radius (16) + padding (8).
-        "group flex w-[78vw] max-w-80 shrink-0 snap-start flex-col rounded-[24px] bg-background-muted p-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:w-auto lg:max-w-none",
+        // Concentric matte frame: outer radius (22) = inner radius (16) + padding (6).
+        "group flex w-[78vw] max-w-80 shrink-0 snap-start flex-col rounded-[22px] bg-background-muted p-1.5 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:w-auto lg:max-w-none",
         tall && "lg:row-span-2",
       )}
     >

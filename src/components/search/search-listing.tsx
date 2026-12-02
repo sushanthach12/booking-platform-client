@@ -50,7 +50,7 @@ export function SearchListing({
 
   return (
     <div
-      className="p-4 sm:p-6 grid grid-cols-1 gap-6 lg:gap-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+      className="p-4 sm:p-6 grid grid-cols-1 gap-3 sm:gap-6 lg:gap-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
       role="list"
     >
       {properties.map((property, index) => (
@@ -59,6 +59,7 @@ export function SearchListing({
             property={property}
             queryString={queryString}
             eager={index < FIRST_ROW_COUNT}
+            compactOnMobile
           />
         </div>
       ))}

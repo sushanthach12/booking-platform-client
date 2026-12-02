@@ -12,6 +12,8 @@ import { NearYouCard } from "./near-you-card";
 
 /** Cards shown in the rail. */
 const MAX_CARDS = 4;
+/** Cards in the first row at the widest (4-column) layout load eagerly for LCP. */
+const FIRST_ROW_COUNT = 4;
 /** Type filters shown (excluding "All"); more than this adds noise. */
 const MAX_TYPE_FILTERS = 4;
 /** City shortcuts offered when a location has no listings. */
@@ -86,7 +88,13 @@ export function NearYouSection({
           </div>
 
           {filterChips.length > 2 && (
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by type">
+            // Mobile: one row that scrolls sideways, bleeding to the screen
+            // edges (px matches the container padding). `sm` and up: wraps.
+            <div
+              className="-mx-6 flex w-[calc(100%+3rem)] gap-2 overflow-x-auto px-6 py-1 scrollbar-hide sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0"
+              role="group"
+              aria-label="Filter by type"
+            >
               {filterChips.map((chip) => (
                 <button
                   key={chip}
@@ -94,7 +102,7 @@ export function NearYouSection({
                   onClick={() => setActiveFilter(chip)}
                   aria-pressed={activeFilter === chip}
                   className={cn(
-                    "h-10 rounded-full border px-4 text-sm font-medium capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "h-10 shrink-0 rounded-full border px-4 text-sm font-medium capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     activeFilter === chip
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-card text-foreground hover:border-foreground/30",
@@ -108,7 +116,7 @@ export function NearYouSection({
         </div>
 
         {error ? (
-          <div className="rounded-[24px] bg-background-muted px-6 py-10 text-center">
+          <div className="rounded-[22px] bg-background-muted px-6 py-10 text-center">
             <p className="text-foreground">
               We couldn&apos;t load {place ? <>stays near {place}</> : "stays"}.
             </p>
@@ -124,7 +132,7 @@ export function NearYouSection({
             </Button>
           </div>
         ) : isEmpty ? (
-          <div className="rounded-[24px] bg-background-muted px-6 py-10 text-center">
+          <div className="rounded-[22px] bg-background-muted px-6 py-10 text-center">
             <p className="text-pretty text-foreground">
               {place ? <>Nothing listed near {place} yet.</> : "Nothing listed yet."}
             </p>
@@ -158,13 +166,17 @@ export function NearYouSection({
         ) : (
           <div
             className={cn(
-              "grid grid-cols-1 gap-5 transition-opacity sm:grid-cols-2 lg:grid-cols-4",
+              "grid grid-cols-1 gap-3 transition-opacity sm:grid-cols-2 sm:gap-5 lg:grid-cols-4",
               isLoading && "opacity-50",
             )}
             aria-busy={isLoading}
           >
-            {visible.map((property) => (
-              <NearYouCard key={property.id} property={property} />
+            {visible.map((property, index) => (
+              <NearYouCard
+                key={property.id}
+                property={property}
+                eager={index < FIRST_ROW_COUNT}
+              />
             ))}
           </div>
         )}
