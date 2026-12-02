@@ -85,9 +85,9 @@ function TileContent({ dest }: { dest: Destination }) {
           </div>
         )}
         <div className="absolute bottom-0 left-0 right-0 p-7">
-          <p className="font-mono opacity-85 mb-2" style={{ fontSize: "11px", letterSpacing: "0.14em" }}>{regionTag}</p>
+          <p className="font-sans opacity-85 mb-2" style={{ fontSize: "11px", letterSpacing: "0.14em" }}>{regionTag}</p>
           <div className="flex items-end justify-between">
-            <p className="font-sans font-semibold" style={{ fontSize: "44px", letterSpacing: "-0.035em", lineHeight: 1 }}>{label}</p>
+            <p className="font-display font-semibold" style={{ fontSize: "44px", letterSpacing: "-0.035em", lineHeight: 1 }}>{label}</p>
             {sublabel && <p style={{ fontSize: "14px", opacity: 0.85 }}>{sublabel}</p>}
           </div>
         </div>
@@ -98,8 +98,8 @@ function TileContent({ dest }: { dest: Destination }) {
   if (theme === "image") {
     return (
       <div className="absolute bottom-0 left-0 right-0 p-5">
-        <p className="font-mono opacity-85 mb-1.5" style={{ fontSize: "10px", letterSpacing: "0.14em" }}>{regionTag}</p>
-        <p className="font-sans font-semibold" style={{ fontSize: "26px", letterSpacing: "-0.025em" }}>{city}</p>
+        <p className="font-sans opacity-85 mb-1.5" style={{ fontSize: "10px", letterSpacing: "0.14em" }}>{regionTag}</p>
+        <p className="font-display font-semibold" style={{ fontSize: "26px", letterSpacing: "-0.025em" }}>{city}</p>
       </div>
     );
   }
@@ -107,8 +107,8 @@ function TileContent({ dest }: { dest: Destination }) {
   if (theme === "image-left") {
     return (
       <div className="absolute top-0 left-0 bottom-0 p-5 flex flex-col justify-between">
-        <p className="font-mono opacity-85" style={{ fontSize: "10px", letterSpacing: "0.14em" }}>{regionTag}</p>
-        <p className="font-sans font-semibold" style={{ fontSize: "28px", letterSpacing: "-0.025em" }}>{city}</p>
+        <p className="font-sans opacity-85" style={{ fontSize: "10px", letterSpacing: "0.14em" }}>{regionTag}</p>
+        <p className="font-display font-semibold" style={{ fontSize: "28px", letterSpacing: "-0.025em" }}>{city}</p>
       </div>
     );
   }
@@ -116,8 +116,8 @@ function TileContent({ dest }: { dest: Destination }) {
   if (theme === "image-right") {
     return (
       <div className="absolute top-0 right-0 bottom-0 p-5 flex flex-col justify-between text-right">
-        <p className="font-mono opacity-85" style={{ fontSize: "10px", letterSpacing: "0.14em" }}>{regionTag}</p>
-        <p className="font-sans font-semibold" style={{ fontSize: "28px", letterSpacing: "-0.025em" }}>{city}</p>
+        <p className="font-sans opacity-85" style={{ fontSize: "10px", letterSpacing: "0.14em" }}>{regionTag}</p>
+        <p className="font-display font-semibold" style={{ fontSize: "28px", letterSpacing: "-0.025em" }}>{city}</p>
       </div>
     );
   }
@@ -126,7 +126,7 @@ function TileContent({ dest }: { dest: Destination }) {
   return (
     <div className="p-4.5 flex flex-col h-full">
       <p
-        className="font-mono"
+        className="font-sans"
         style={{
           fontSize: "10px",
           letterSpacing: "0.14em",
@@ -138,7 +138,7 @@ function TileContent({ dest }: { dest: Destination }) {
         {regionTag}
       </p>
       <div className="flex items-end flex-1">
-        <p className="font-sans font-semibold" style={{ fontSize: "22px", letterSpacing: "-0.025em" }}>
+        <p className="font-display font-semibold" style={{ fontSize: "22px", letterSpacing: "-0.025em" }}>
           {label}
         </p>
       </div>
@@ -204,15 +204,12 @@ export function FeaturedDestinations({
         {/* Header */}
         <div className="flex items-end justify-between mb-12">
           <div>
-            <p className="font-mono uppercase text-muted-foreground mb-4" style={{ fontSize: "11px", letterSpacing: "0.18em" }}>
-              02 — Destinations
-            </p>
             <h2
-              className="font-sans font-semibold text-foreground"
+              className="font-display font-semibold text-foreground"
               style={{ fontSize: "clamp(36px,4vw,60px)", lineHeight: "1", letterSpacing: "-0.04em" }}
             >
               Pick a corner of <br />
-              <span className="font-display italic" style={{ color: "#C2724A", fontWeight: 400 }}>
+              <span className="font-display italic" style={{ color: "#C2724A", fontWeight: 500 }}>
                 the country
               </span>
               .

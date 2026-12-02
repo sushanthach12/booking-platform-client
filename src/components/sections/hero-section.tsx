@@ -8,9 +8,9 @@ import Link from "next/link";
 const PLACEHOLDER_IMAGE = "/next.svg";
 
 const TRUST_CAPABILITIES = [
-  "Book direct with hosts",
+  "Book directly with hosts",
   "Pay in INR",
-  "No junk fees, ever",
+  "No hidden fees",
 ] as const;
 
 /**
@@ -143,37 +143,21 @@ export function HeroSection({ featured = [] }: { featured?: PropertyEntity[] }) 
   return (
     <section className="bg-background">
       <div
-        className={`max-w-360 mx-auto px-6 lg:px-12 pt-14 pb-20${
+        className={`max-w-360 mx-auto px-6 lg:px-12 pt-12 pb-16 sm:pt-16 sm:pb-20 lg:pt-24 lg:pb-28${
           hasFeatured
-            ? " grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-14 items-center"
+            ? " grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-16 items-center"
             : ""
         }`}
       >
         {/* ── Hero content ── */}
         <div className={hasFeatured ? undefined : "max-w-200"}>
-          {/* Kicker */}
-          <div
-            className="flex items-center gap-3 mb-7 font-display italic text-muted-foreground"
-            style={{ fontSize: "19px" }}
-          >
-            <svg width="36" height="14" viewBox="0 0 36 14" fill="none" style={{ flexShrink: 0 }}>
-              <path
-                d="M2 7c8-8 16 8 24-2 2-2 4-2 8 0"
-                stroke="#D9A05B"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
-            namaste, traveller —
-          </div>
-
           {/* H1 */}
           <h1
-            className="font-sans font-semibold text-foreground mb-7"
+            className="font-display font-semibold text-foreground mb-6"
             style={{
-              fontSize: "clamp(48px, 6.5vw, 96px)",
-              lineHeight: "0.96",
-              letterSpacing: "-0.045em",
+              fontSize: "clamp(44px, 6.5vw, 96px)",
+              lineHeight: "1",
+              letterSpacing: "-0.035em",
             }}
           >
             Find a stay
@@ -183,7 +167,7 @@ export function HeroSection({ featured = [] }: { featured?: PropertyEntity[] }) 
             like{" "}
             <span
               className="font-display italic"
-              style={{ color: "#C2724A", fontWeight: 400 }}
+              style={{ color: "#C2724A", fontWeight: 500 }}
             >
               India
             </span>
@@ -192,11 +176,11 @@ export function HeroSection({ featured = [] }: { featured?: PropertyEntity[] }) 
 
           {/* Subcopy */}
           <p
-            className="text-[#4A5A4D] mb-10 max-w-120"
-            style={{ fontSize: "18px", lineHeight: "1.55" }}
+            className="text-[#4A5A4D] mb-10 max-w-120 text-pretty text-base sm:text-lg"
+            style={{ lineHeight: "1.6" }}
           >
-            A new home for heritage havelis, beach villas and homestays you can
-            book direct — pay in INR, no surprise fees at checkout.
+            Heritage havelis, beach villas and homestays you book directly with
+            the host. You pay in INR, and the price you see is the price you pay.
           </p>
 
           {/* Inline search bar */}
@@ -205,10 +189,10 @@ export function HeroSection({ featured = [] }: { featured?: PropertyEntity[] }) 
           </div>
 
           {/* Trust line — capabilities, not numbers */}
-          <div className="flex items-center gap-6 mt-6 flex-wrap" style={{ color: "#6B7A6E", fontSize: "13px" }}>
+          <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-6 text-[13px] text-muted-foreground">
             {TRUST_CAPABILITIES.map((cap) => (
-              <div key={cap} className="flex items-center gap-2">
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <li key={cap} className="flex items-center gap-2">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
                   <path
                     d="M3 7l3 3 5-6"
                     stroke="#5C8A6B"
@@ -218,9 +202,9 @@ export function HeroSection({ featured = [] }: { featured?: PropertyEntity[] }) 
                   />
                 </svg>
                 <span>{cap}</span>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
 
         {/* ── Right column: featured-property polaroid stack ── */}

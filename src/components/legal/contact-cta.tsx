@@ -24,14 +24,14 @@ export function ContactCta({
         style={{ background: "#1F2E22", borderRadius: "24px", padding: "48px 40px" }}
       >
         <p
-          className="font-mono uppercase mb-5"
+          className="font-sans uppercase mb-5"
           style={{ fontSize: "11px", letterSpacing: "0.18em", color: "#D9A05B" }}
         >
           Support
         </p>
 
         <h2
-          className="font-sans font-semibold text-primary-foreground mb-4"
+          className="font-display font-semibold text-primary-foreground mb-4"
           style={{
             fontSize: "clamp(26px,3vw,38px)",
             lineHeight: "1.05",

@@ -44,7 +44,7 @@ export function Footer() {
 
         {/* Right: copyright */}
         <p
-          className="font-mono"
+          className="font-sans"
           style={{ fontSize: "11px", letterSpacing: "0.10em", color: "#6B7A6E" }}
         >
           © STAYLY · 2026

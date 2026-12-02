@@ -214,7 +214,7 @@ export function BookingConfirmedScreen({
               Booking Reference
             </p>
             <div className="flex items-center justify-between gap-3">
-              <p className="font-mono text-xl font-bold tracking-widest text-foreground">
+              <p className="font-sans tabular-nums text-xl font-bold tracking-widest text-foreground">
                 {ref}
               </p>
               <Button

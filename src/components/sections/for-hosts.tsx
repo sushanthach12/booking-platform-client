@@ -8,11 +8,11 @@ const PROMISES = [
   },
   {
     title: "Flat commission",
-    description: "No tiers, no surprise cuts.",
+    description: "One rate on every booking.",
   },
   {
     title: "Direct payouts",
-    description: "Settled to your account.",
+    description: "Paid to your bank in INR.",
   },
 ] as const;
 
@@ -23,21 +23,17 @@ export function ForHostsSection() {
       <div className="mx-auto max-w-360 px-4 py-16 sm:px-6 lg:px-12 lg:py-24">
         <div className="relative overflow-hidden rounded-[28px] bg-primary-dark px-6 py-12 sm:px-10 sm:py-14 lg:px-16 lg:py-18">
           <div className="relative max-w-170">
-            <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.18em] text-warm-accent">
-              04 — For hosts
-            </p>
-
-            <h2 className="mb-6 text-balance font-sans text-[clamp(32px,4vw,60px)] font-semibold leading-none tracking-[-0.04em] text-primary-foreground">
+            <h2 className="mb-6 text-balance font-display text-[clamp(32px,4vw,60px)] font-semibold leading-none tracking-[-0.04em] text-primary-foreground">
               Got a place you&apos;d love to share?{" "}
-              <span className="block font-display font-normal italic text-warm-accent">
+              <span className="block font-display font-medium italic text-warm-accent">
                 Tell us about it.
               </span>
             </h2>
 
             <p className="mb-9 max-w-130 text-[17px] leading-[1.55] text-primary-foreground/70">
-              We&apos;re a new platform looking for our first hosts. No setup fee, no
-              subscription — we only earn a small flat commission when your property
-              gets booked. Payouts in INR, straight to your bank.
+              We&apos;re new and looking for our first hosts. Listing is free and
+              there&apos;s no subscription. We take a small flat commission only when
+              a guest books, and pay you in INR, straight to your bank.
             </p>
 
             <div className="flex flex-wrap items-center gap-3">

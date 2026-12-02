@@ -73,7 +73,7 @@ export function ContactView() {
               </span>
               <div>
                 <p
-                  className="font-mono uppercase mb-1"
+                  className="font-sans uppercase mb-1"
                   style={{
                     fontSize: "10px",
                     letterSpacing: "0.14em",
@@ -108,7 +108,7 @@ export function ContactView() {
           <div className="flex flex-col items-center text-center py-12">
             <CheckCircle2 className="size-12 mb-4" style={{ color: "#059669" }} />
             <h2
-              className="font-sans font-semibold text-foreground mb-2"
+              className="font-display font-semibold text-foreground mb-2"
               style={{ fontSize: "22px", letterSpacing: "-0.02em" }}
             >
               Thanks for reaching out

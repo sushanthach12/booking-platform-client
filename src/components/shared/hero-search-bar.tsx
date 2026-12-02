@@ -50,7 +50,7 @@ export function HeroSearchBar() {
   };
 
   return (
-    <div className="bg-white rounded-2xl border-2 border-primary/20 shadow-[0_8px_32px_rgba(61,111,142,0.13)] overflow-hidden">
+    <div className="bg-white rounded-2xl border-2 border-primary/20 shadow-[0_12px_32px_-12px_rgba(42,59,46,0.18)] overflow-hidden">
       {/* Mobile: stacked rows / Desktop: single row */}
       <div className="flex flex-col lg:flex-row lg:items-stretch">
         {/* Where */}

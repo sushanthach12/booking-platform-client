@@ -71,7 +71,7 @@ function NearYouCard({ property }: { property: PropertyEntity }) {
         </button>
         {property.stats && property.stats.reviewCount > 0 && (
           <div
-            className="absolute bottom-2.5 left-2.5 font-mono"
+            className="absolute bottom-2.5 left-2.5 font-sans"
             style={{
               background: "rgba(31,46,34,0.85)",
               backdropFilter: "blur(6px)",
@@ -90,7 +90,7 @@ function NearYouCard({ property }: { property: PropertyEntity }) {
 
       <div className="pt-4 px-1.5 pb-1.5">
         <p
-          className="font-mono text-muted-foreground mb-1.5"
+          className="font-sans text-muted-foreground mb-1.5"
           style={{ fontSize: "10px", letterSpacing: "0.12em" }}
         >
           {locationLabel}
@@ -200,7 +200,7 @@ export function NearYouSection({
             >
               <MapPin className="size-3.5 shrink-0" style={{ color: "#C2724A" }} />
               <span>
-                Showing stays near <strong>{displayLocation}</strong>
+                Stays near <strong>{displayLocation}</strong>
               </span>
               {isLoading && (
                 <Loader2 className="size-3.5 animate-spin text-muted-foreground" />
@@ -212,24 +212,18 @@ export function NearYouSection({
                   className="text-muted-foreground underline ml-1 hover:text-foreground transition-colors"
                   style={{ fontSize: "12px" }}
                 >
-                  change
+                  Change
                 </button>
               )}
             </div>
 
-            <p
-              className="font-mono uppercase text-muted-foreground mb-3"
-              style={{ fontSize: "11px", letterSpacing: "0.18em" }}
-            >
-              03 — Fresh on Stayly
-            </p>
             <h2
-              className="font-sans font-semibold text-foreground"
+              className="font-display font-semibold text-foreground"
               style={{ fontSize: "clamp(32px,4vw,56px)", lineHeight: "1", letterSpacing: "-0.04em" }}
             >
               Recently
               <br />
-              <span className="font-display italic" style={{ color: "#C2724A", fontWeight: 400 }}>
+              <span className="font-display italic" style={{ color: "#C2724A", fontWeight: 500 }}>
                 listed stays
               </span>
               .
@@ -269,8 +263,8 @@ export function NearYouSection({
         {/* Cards grid */}
         {isEmpty ? (
           <p className="py-12 text-center text-muted-foreground">
-            No stays found near <strong>{displayLocation}</strong> yet. Try a
-            different location.
+            Nothing listed near <strong>{displayLocation}</strong> yet. Try
+            another city.
           </p>
         ) : (
           <div
@@ -298,7 +292,7 @@ export function NearYouSection({
               textDecoration: "none",
             }}
           >
-            See more stays
+            See all stays
             <ArrowRight className="size-3.5" />
           </Link>
         </div>

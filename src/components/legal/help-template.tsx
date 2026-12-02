@@ -21,7 +21,7 @@ export function HelpTemplate() {
             <div key={category.id} id={category.id} className="scroll-mt-28">
               <div className="mb-5">
               <h2
-                className="font-sans font-semibold text-foreground"
+                className="font-display font-semibold text-foreground"
                 style={{ fontSize: "24px", letterSpacing: "-0.02em" }}
               >
                 {category.title}

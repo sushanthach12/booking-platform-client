@@ -52,7 +52,7 @@ export function InfoAccordion({
           <AccordionTrigger className="py-5 text-base md:text-[17px] font-semibold text-foreground hover:no-underline">
             <span className="flex items-baseline gap-4">
               <span
-                className="font-mono shrink-0"
+                className="font-sans shrink-0"
                 style={{
                   fontSize: "12px",
                   letterSpacing: "0.1em",

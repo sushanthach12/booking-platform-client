@@ -11,7 +11,7 @@ interface InfoShellProps {
   titleAccent?: string;
   /** Short standfirst paragraph under the headline. */
   intro?: string;
-  /** "Last updated …" / "Effective …" line, rendered in mono. */
+  /** "Last updated …" / "Effective …" line, rendered as a small caps label. */
   meta?: string;
   children: ReactNode;
 }
@@ -44,7 +44,7 @@ export function InfoShell({
           <div className="max-w-360 mx-auto px-6 lg:px-12 py-18 md:py-24">
             <div className="max-w-3xl">
               <p
-                className="font-mono uppercase mb-6"
+                className="font-sans uppercase mb-6"
                 style={{
                   fontSize: "11px",
                   letterSpacing: "0.18em",
@@ -55,7 +55,7 @@ export function InfoShell({
               </p>
 
               <h1
-                className="font-sans font-semibold text-foreground mb-6"
+                className="font-display font-semibold text-foreground mb-6"
                 style={{
                   fontSize: "clamp(34px,5vw,60px)",
                   lineHeight: "1.03",
@@ -91,7 +91,7 @@ export function InfoShell({
 
               {meta ? (
                 <p
-                  className="font-mono mt-7"
+                  className="font-sans mt-7"
                   style={{
                     fontSize: "11px",
                     letterSpacing: "0.1em",

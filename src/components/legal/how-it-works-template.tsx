@@ -38,7 +38,7 @@ export function HowItWorksTemplate() {
                 className="scroll-mt-28 flex gap-5 md:gap-7"
               >
                 <span
-                  className="shrink-0 font-mono flex items-center justify-center rounded-full"
+                  className="shrink-0 font-sans flex items-center justify-center rounded-full"
                   style={{
                     width: "44px",
                     height: "44px",
@@ -52,7 +52,7 @@ export function HowItWorksTemplate() {
                 </span>
                 <div className="min-w-0">
                   <h2
-                    className="font-sans font-semibold text-foreground mb-2"
+                    className="font-display font-semibold text-foreground mb-2"
                     style={{ fontSize: "24px", letterSpacing: "-0.02em" }}
                   >
                     {step.title}
@@ -107,7 +107,7 @@ export function HowItWorksTemplate() {
           {/* FAQs */}
           <div id="faqs" className="scroll-mt-28">
             <h2
-              className="font-sans font-semibold text-foreground mb-5"
+              className="font-display font-semibold text-foreground mb-5"
               style={{ fontSize: "24px", letterSpacing: "-0.02em" }}
             >
               Host FAQs
@@ -122,13 +122,13 @@ export function HowItWorksTemplate() {
               style={{ background: "#1F2E22", borderRadius: "24px", padding: "48px 40px" }}
             >
               <p
-                className="font-mono uppercase mb-5"
+                className="font-sans uppercase mb-5"
                 style={{ fontSize: "11px", letterSpacing: "0.18em", color: "#D9A05B" }}
               >
                 Ready when you are
               </p>
               <h2
-                className="font-sans font-semibold text-primary-foreground mb-4"
+                className="font-display font-semibold text-primary-foreground mb-4"
                 style={{
                   fontSize: "clamp(26px,3vw,38px)",
                   lineHeight: "1.05",

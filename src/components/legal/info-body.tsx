@@ -24,7 +24,7 @@ export function InfoBody({ toc, children }: InfoBodyProps) {
       <aside className="hidden lg:block">
         <div className="sticky top-28">
           <p
-            className="font-mono uppercase mb-4"
+            className="font-sans uppercase mb-4"
             style={{ fontSize: "10px", letterSpacing: "0.16em", color: "#6B7A6E" }}
           >
             On this page
