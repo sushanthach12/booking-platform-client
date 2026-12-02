@@ -1,26 +1,28 @@
 import { ReduxProvider } from "@/components/providers/redux-provider";
 import { BASE_METADATA } from "@/constant/metadata";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Geist_Mono, Inter, Schibsted_Grotesk } from "next/font/google";
 import { Toaster } from "sonner";
 import "../lib/utils/reflect-metadata";
 import "./globals.css";
 
-const sans = Geist({
+/** Body / UI text. */
+const sans = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
+  display: "swap",
 });
 const mono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
   weight: ["400", "500"],
 });
-const display = Instrument_Serif({
+/** Headings and display accents. */
+const display = Schibsted_Grotesk({
   subsets: ["latin"],
   variable: "--font-display",
-  weight: ["400"],
   style: ["normal", "italic"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {

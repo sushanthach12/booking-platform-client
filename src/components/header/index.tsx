@@ -13,7 +13,6 @@ import AppLogo from "../shared/app-logo";
 import UserAvatar from "../shared/user-avatar";
 import { Button } from "../ui/button";
 import { HeaderUserMenu } from "./header-user-menu";
-import { LanguageSwitcher } from "./language-switcher";
 import { STAY_NAV_LINKS } from "./nav-links";
 
 const NAV_LINKS = STAY_NAV_LINKS;
@@ -61,7 +60,7 @@ export function Header({ hostDashboard = false }: { hostDashboard?: boolean }) {
       <header
         className="sticky top-0 z-50 border-b"
         style={{
-          background: "rgba(251,248,242,0.86)",
+          background: "rgba(255,255,255,0.86)",
           backdropFilter: "blur(12px)",
           WebkitBackdropFilter: "blur(12px)",
           borderColor: "rgba(42,59,46,0.06)",
@@ -103,7 +102,6 @@ export function Header({ hostDashboard = false }: { hostDashboard?: boolean }) {
             >
               List your place
             </button>
-            <LanguageSwitcher />
             <HeaderUserMenu
               onBecomeHost={handleBecomeAHost}
               onOpenAuth={() => setAuthOpen(true)}
@@ -132,7 +130,7 @@ export function Header({ hostDashboard = false }: { hostDashboard?: boolean }) {
             mobileOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
           }`}
           style={{
-            background: "rgba(251,248,242,0.96)",
+            background: "rgba(255,255,255,0.96)",
             borderColor: "rgba(42,59,46,0.06)",
           }}
         >
@@ -147,9 +145,6 @@ export function Header({ hostDashboard = false }: { hostDashboard?: boolean }) {
                 {label}
               </Link>
             ))}
-            <div className="px-3 py-2">
-              <LanguageSwitcher className="flex items-center gap-2 px-3 py-2.5 rounded-lg hover:bg-muted transition-colors w-full text-sm font-medium text-[#5A6A5C] hover:text-foreground" />
-            </div>
             {mounted && (
               <>
                 <div className="h-px bg-border my-2" />

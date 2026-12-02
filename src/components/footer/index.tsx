@@ -12,7 +12,7 @@ export function Footer() {
   return (
     <footer
       style={{
-        background: "#F4EFE5",
+        background: "var(--background-muted)",
         borderTop: "1px solid rgba(42,59,46,0.08)",
       }}
     >

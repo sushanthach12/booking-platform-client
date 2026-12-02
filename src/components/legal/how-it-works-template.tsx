@@ -42,7 +42,7 @@ export function HowItWorksTemplate() {
                   style={{
                     width: "44px",
                     height: "44px",
-                    background: "#F4EFE5",
+                    background: "var(--background-muted)",
                     color: "#C2724A",
                     fontSize: "15px",
                     border: "1px solid rgba(194,114,74,0.25)",

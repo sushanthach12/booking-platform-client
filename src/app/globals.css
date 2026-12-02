@@ -61,8 +61,8 @@
   --radius: 0.625rem;
 
   /* ── Surfaces ── */
-  --background: #FBF8F2;
-  --background-muted: #F4EFE5;
+  --background: #FFFFFF;
+  --background-muted: #F5F6F4;
   --card: #FFFFFF;
   --card-foreground: #1F2E22;
   --popover: #FFFFFF;
@@ -77,7 +77,7 @@
 
   /* ── Amber accent ── */
   --warm-accent: #D9A05B;
-  --warm-accent-subtle: #F4EFE5;
+  --warm-accent-subtle: #F7F1E6;
 
   /* ── Terracotta — italic highlights, annotations ── */
   --terracotta: #C2724A;
@@ -85,10 +85,10 @@
   /* ── Semantic palette ── */
   --secondary: #E6D9C2;
   --secondary-foreground: #1F2E22;
-  --muted: #F4EFE5;
+  --muted: #F3F4F2;
   --muted-foreground: #6B7A6E;
   --muted-subtle: #8A958C;
-  --accent: #F4EFE5;
+  --accent: #F3F4F2;
   --accent-foreground: #1F2E22;
 
   /* ── Feedback palette ── */
@@ -221,6 +221,16 @@
   body {
     font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
     @apply bg-background text-foreground;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.015em;
   }
 }
 

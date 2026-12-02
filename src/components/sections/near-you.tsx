@@ -40,7 +40,7 @@ function NearYouCard({ property }: { property: PropertyEntity }) {
       target="_blank"
       rel="noopener noreferrer"
       className="block rounded-[18px] p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-      style={{ background: "#FBF8F2", boxShadow: "0 1px 0 rgba(42,59,46,0.04)", textDecoration: "none" }}
+      style={{ background: "#FFFFFF", boxShadow: "0 1px 0 rgba(42,59,46,0.04)", textDecoration: "none" }}
     >
       <div className="relative rounded-xl overflow-hidden bg-[#E8E2D5]" style={{ aspectRatio: "4/5" }}>
         <Image
@@ -59,7 +59,7 @@ function NearYouCard({ property }: { property: PropertyEntity }) {
           }}
           aria-label={saved ? "Remove from saved" : "Save"}
           className="absolute top-2.5 right-2.5 size-8 rounded-full flex items-center justify-center transition-colors"
-          style={{ background: "rgba(251,248,242,0.94)" }}
+          style={{ background: "rgba(255,255,255,0.94)" }}
         >
           <Heart
             className="size-3.5"
@@ -178,7 +178,7 @@ export function NearYouSection({
     <section
       className="border-t border-b"
       style={{
-        background: "#F4EFE5",
+        background: "var(--background-muted)",
         borderColor: "rgba(42,59,46,0.08)",
       }}
     >

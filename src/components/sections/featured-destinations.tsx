@@ -79,7 +79,7 @@ function TileContent({ dest }: { dest: Destination }) {
         {showPrice && (
           <div
             className="absolute top-5 left-5 font-sans font-medium"
-            style={{ background: "rgba(251,248,242,0.92)", color: "#1F2E22", padding: "6px 12px", borderRadius: "999px", fontSize: "12px" }}
+            style={{ background: "rgba(255,255,255,0.92)", color: "#1F2E22", padding: "6px 12px", borderRadius: "999px", fontSize: "12px" }}
           >
             From ₹{fromPrice.toLocaleString("en-IN")} / night
           </div>

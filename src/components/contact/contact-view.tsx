@@ -67,7 +67,7 @@ export function ContactView() {
             <div className="flex items-start gap-4 bg-card border border-border rounded-2xl p-5 transition-colors hover:border-warm-accent/40">
               <span
                 className="flex size-10 shrink-0 items-center justify-center rounded-xl"
-                style={{ background: "#F4EFE5" }}
+                style={{ background: "var(--background-muted)" }}
               >
                 <Icon className="size-5" style={{ color: "#C2724A" }} />
               </span>

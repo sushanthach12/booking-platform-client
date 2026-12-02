@@ -37,7 +37,7 @@ export function InfoShell({
         {/* Hero band */}
         <section
           style={{
-            background: "#F4EFE5",
+            background: "var(--background-muted)",
             borderBottom: "1px solid rgba(42,59,46,0.08)",
           }}
         >
