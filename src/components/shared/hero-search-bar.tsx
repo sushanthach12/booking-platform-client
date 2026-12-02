@@ -50,8 +50,9 @@ export function HeroSearchBar() {
     router.push(params.size ? `/search?${params}` : "/search");
   };
 
+  // Concentric corners: bar radius (21) = button radius (12) + padding (8) + border (1).
   return (
-    <div className="bg-card rounded-2xl border border-border shadow-[0_12px_32px_-12px_rgba(42,59,46,0.18)] overflow-hidden">
+    <div className="bg-card rounded-[21px] border border-border shadow-[0_12px_32px_-12px_rgba(42,59,46,0.18)] overflow-hidden">
       {/* Mobile: stacked rows / Desktop: single row */}
       <div className="flex flex-col lg:flex-row lg:items-stretch">
         {/* Where */}
@@ -116,7 +117,7 @@ export function HeroSearchBar() {
           <div className="p-2 flex items-stretch">
             <Button
               onClick={handleSearch}
-              className="bg-primary hover:bg-primary-dark text-primary-foreground font-semibold px-6 gap-2 rounded-xl transition-colors duration-150 h-full text-base w-full lg:w-auto"
+              className="bg-primary hover:bg-primary-dark text-primary-foreground font-semibold px-6 gap-2 rounded-[12px] transition-colors duration-150 h-full text-base w-full lg:w-auto"
             >
               <Search className="size-5 shrink-0" />
               <span>Search</span>

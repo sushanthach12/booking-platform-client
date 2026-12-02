@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import type { PropertyEntity } from "@/domain/entities";
 import { cn } from "@/lib/utils";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useNearbyLocation } from "./hooks/use-nearby-location";
@@ -63,12 +63,12 @@ export function NearYouSection({
     .slice(0, MAX_CITY_SHORTCUTS);
 
   return (
-    <section className="border-y border-border bg-background-muted">
+    <section className="bg-background">
       <div className="mx-auto max-w-360 px-6 py-16 lg:px-12 lg:py-24">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-            <h2 className="font-display text-[clamp(28px,3vw,40px)] font-medium leading-tight tracking-[-0.02em] text-foreground">
-              {place ? <>Stays near {place}</> : "Stays near you"}
+            <h2 className="font-display text-section font-medium leading-tight tracking-[-0.02em] text-foreground">
+              {place ? <>Stays near {place}</> : "Stays across India"}
             </h2>
             <Button
               variant="link"
@@ -108,9 +108,9 @@ export function NearYouSection({
         </div>
 
         {error ? (
-          <div className="rounded-2xl border border-border bg-card px-6 py-10 text-center">
+          <div className="rounded-[24px] bg-background-muted px-6 py-10 text-center">
             <p className="text-foreground">
-              We couldn&apos;t load stays near {place || "you"}.
+              We couldn&apos;t load {place ? <>stays near {place}</> : "stays"}.
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
               Check your connection and try again.
@@ -124,9 +124,9 @@ export function NearYouSection({
             </Button>
           </div>
         ) : isEmpty ? (
-          <div className="rounded-2xl border border-border bg-card px-6 py-10 text-center">
+          <div className="rounded-[24px] bg-background-muted px-6 py-10 text-center">
             <p className="text-pretty text-foreground">
-              Nothing listed near {place || "you"} yet.
+              {place ? <>Nothing listed near {place} yet.</> : "Nothing listed yet."}
             </p>
             {cityShortcuts.length > 0 ? (
               <>
@@ -169,14 +169,13 @@ export function NearYouSection({
           </div>
         )}
 
-        <div className="mt-10 flex justify-center">
-          <Button asChild variant="outline" size="lg" className="rounded-full bg-card">
-            <Link href="/search">
-              See all stays
-              <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          </Button>
-        </div>
+        {!isEmpty && !error && (
+          <div className="mt-10 flex justify-center">
+            <Button asChild variant="outline" size="lg" className="rounded-xl bg-card">
+              <Link href="/search">See all stays</Link>
+            </Button>
+          </div>
+        )}
       </div>
 
       <LocationModal

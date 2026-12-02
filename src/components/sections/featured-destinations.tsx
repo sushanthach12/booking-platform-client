@@ -5,17 +5,32 @@ import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
-/** Bento spans (12-col grid, 140px rows) for up to eight destinations. */
-const SPANS: Array<{ col: number; row: number }> = [
-  { col: 6, row: 3 },
-  { col: 3, row: 2 },
-  { col: 3, row: 2 },
-  { col: 3, row: 1 },
-  { col: 3, row: 1 },
-  { col: 4, row: 1 },
-  { col: 4, row: 1 },
-  { col: 4, row: 1 },
-];
+type Span = { col: number; row: number };
+
+/**
+ * Bento spans (12-col grid, 140px rows) per destination count, so every count
+ * from 1 to 8 tiles the grid without holes. The first tile is the lead.
+ */
+const LAYOUTS: Record<number, Span[]> = {
+  1: [{ col: 12, row: 3 }],
+  2: [{ col: 6, row: 3 }, { col: 6, row: 3 }],
+  3: [{ col: 6, row: 2 }, { col: 3, row: 2 }, { col: 3, row: 2 }],
+  4: [{ col: 6, row: 2 }, { col: 6, row: 1 }, { col: 3, row: 1 }, { col: 3, row: 1 }],
+  5: [{ col: 6, row: 2 }, { col: 3, row: 1 }, { col: 3, row: 1 }, { col: 3, row: 1 }, { col: 3, row: 1 }],
+  6: [
+    { col: 6, row: 2 }, { col: 3, row: 1 }, { col: 3, row: 1 }, { col: 3, row: 1 }, { col: 3, row: 1 },
+    { col: 12, row: 1 },
+  ],
+  7: [
+    { col: 6, row: 3 }, { col: 3, row: 2 }, { col: 3, row: 2 }, { col: 3, row: 1 }, { col: 3, row: 1 },
+    { col: 6, row: 1 }, { col: 6, row: 1 },
+  ],
+  8: [
+    { col: 6, row: 3 }, { col: 3, row: 2 }, { col: 3, row: 2 }, { col: 3, row: 1 }, { col: 3, row: 1 },
+    { col: 4, row: 1 }, { col: 4, row: 1 }, { col: 4, row: 1 },
+  ],
+};
+const MAX_TILES = 8;
 
 interface Tile {
   city: string;
@@ -27,12 +42,14 @@ interface Tile {
 }
 
 function toTiles(items: HomeDestination[]): Tile[] {
-  return items.slice(0, SPANS.length).map((d, i) => ({
+  const shown = items.slice(0, MAX_TILES);
+  const spans = LAYOUTS[shown.length];
+  return shown.map((d, i) => ({
     city: d.city,
     region: d.state ?? d.country ?? "",
     coverImage: d.coverImage ?? null,
     fromPrice: d.fromPrice ?? null,
-    span: SPANS[i],
+    span: spans[i],
     lead: i === 0,
   }));
 }
@@ -46,7 +63,7 @@ function DestinationTile({ tile }: { tile: Tile }) {
       href={`/search?location=${encodeURIComponent(tile.city)}`}
       // Mobile: 2-up with the lead tile full width; bento spans from `sm` up.
       className={cn(
-        "group relative flex flex-col justify-end overflow-hidden rounded-2xl p-5 max-sm:first:col-span-2 sm:[grid-column:span_var(--col-span)] sm:[grid-row:span_var(--row-span)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        "group relative flex flex-col justify-end overflow-hidden rounded-2xl p-5 max-sm:first:col-span-2 max-sm:even:last:col-span-2 sm:[grid-column:span_var(--col-span)] sm:[grid-row:span_var(--row-span)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
         tile.lead && "sm:p-7",
         hasImage ? "text-white" : "bg-muted text-foreground",
       )}
@@ -109,7 +126,7 @@ export function FeaturedDestinations({
     <section className="bg-background">
       <div className="mx-auto max-w-360 px-6 py-16 lg:px-12 lg:py-24">
         <div className="mb-10 flex items-end justify-between gap-6">
-          <h2 className="font-display text-[clamp(28px,3vw,40px)] font-medium leading-tight tracking-[-0.02em] text-foreground">
+          <h2 className="font-display text-section font-medium leading-tight tracking-[-0.02em] text-foreground">
             Pick a corner of the country
           </h2>
           <Link

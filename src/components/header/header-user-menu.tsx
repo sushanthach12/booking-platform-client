@@ -66,8 +66,8 @@ export function HeaderUserMenu({
   if (!mounted) {
     return (
       <div className={className ?? "flex items-center gap-1"}>
-        <div className="h-9 w-24 rounded-lg bg-transparent" />
-        <div className="h-9 w-20 rounded-lg bg-primary/10 animate-pulse" />
+        <div className="h-9 w-24" />
+        <div className="h-9 w-20" />
       </div>
     );
   }
@@ -75,34 +75,6 @@ export function HeaderUserMenu({
   return (
     <>
       <div className={className ?? "flex items-center gap-1"}>
-        {/* TODO: Become a host button — disabled, will improve in future */}
-        {/* {onBecomeHost ? (
-          <Button
-            variant='ghost'
-            size='sm'
-            onClick={onBecomeHost}
-            className={
-              becomeHostButtonClassName ??
-              'px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground rounded-lg transition-colors'
-            }
-          >
-            Become a host
-          </Button>
-        ) : (
-          <Link href='/become-host'>
-            <Button
-              variant='ghost'
-              size='sm'
-              className={
-                becomeHostButtonClassName ??
-                'text-sm font-medium text-muted-foreground hover:text-foreground'
-              }
-            >
-              Become a host
-            </Button>
-          </Link>
-        )} */}
-
         {/* ── Auth area ── */}
         {isAuthenticated && user ? (
           <DropdownMenu>
@@ -181,7 +153,7 @@ export function HeaderUserMenu({
 
               <DropdownMenuItem
                 onClick={handleLogout}
-                className="rounded-lg cursor-pointer gap-3 px-3 py-2.5 text-sm text-destructive focus:bg-red-50 focus:text-destructive"
+                className="rounded-lg cursor-pointer gap-3 px-3 py-2.5 text-sm text-destructive focus:bg-destructive/10 focus:text-destructive"
               >
                 <LogOut className="size-4 shrink-0" />
                 Log out
@@ -195,7 +167,7 @@ export function HeaderUserMenu({
             onClick={handleAuthClick}
             className={
               authButtonClassName ??
-              "rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold"
+              "rounded-xl bg-primary hover:bg-primary-dark text-primary-foreground font-semibold"
             }
           >
             Log in

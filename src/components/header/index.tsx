@@ -92,7 +92,7 @@ export function Header({ hostDashboard = false }: { hostDashboard?: boolean }) {
               onBecomeHost={handleBecomeAHost}
               onOpenAuth={() => setAuthOpen(true)}
               becomeHostButtonClassName="hidden"
-              authButtonClassName="rounded-lg bg-primary hover:bg-primary-dark text-primary-foreground text-sm font-semibold transition-colors"
+              authButtonClassName="rounded-xl bg-primary hover:bg-primary-dark text-primary-foreground text-sm font-semibold transition-colors"
             />
           </div>
 
@@ -130,6 +130,16 @@ export function Header({ hostDashboard = false }: { hostDashboard?: boolean }) {
                 {label}
               </Link>
             ))}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                handleBecomeAHost();
+              }}
+              className="px-3 py-3 text-left text-sm font-medium text-foreground hover:bg-muted rounded-lg transition-colors"
+            >
+              List your place
+            </button>
             {mounted && (
               <>
                 <div className="h-px bg-border my-2" />
@@ -161,7 +171,7 @@ export function Header({ hostDashboard = false }: { hostDashboard?: boolean }) {
                       variant="ghost"
                       size="lg"
                       onClick={handleMobileLogout}
-                      className="px-3 py-3 text-sm font-medium text-destructive hover:text-destructive hover:bg-red-50 rounded-lg text-left transition-colors w-full"
+                      className="px-3 py-3 text-sm font-medium text-destructive hover:text-destructive hover:bg-destructive/10 rounded-lg text-left transition-colors w-full"
                     >
                       Log out
                     </Button>

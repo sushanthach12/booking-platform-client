@@ -15,6 +15,10 @@
   --color-warm-accent: var(--warm-accent);
   --color-warm-accent-subtle: var(--warm-accent-subtle);
   --color-warm-accent-foreground: var(--warm-accent-foreground);
+  --color-surface-inverse: var(--surface-inverse);
+  --color-surface-inverse-foreground: var(--surface-inverse-foreground);
+  /* Section headings (h2) */
+  --text-section: clamp(28px, 3vw, 40px);
   --color-background-muted: var(--background-muted);
   --color-muted-subtle: var(--muted-subtle);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -81,6 +85,10 @@
   /* Text on amber surfaces; stays dark in both themes. */
   --warm-accent-foreground: #1F2E22;
 
+  /* Feature band surface; dark forest in both themes. */
+  --surface-inverse: #1F2E22;
+  --surface-inverse-foreground: #FBF8F2;
+
   /* ── Terracotta — italic highlights, annotations ── */
   --terracotta: #C2724A;
 
@@ -139,6 +147,8 @@
   --primary-dark: #C2D8C0;
   --warm-accent: #E2B077;
   --warm-accent-subtle: #2A241A;
+  --surface-inverse: #0B110D;
+  --surface-inverse-foreground: #ECEAE3;
   --terracotta: #DA8C66;
   --secondary: #223027;
   --secondary-foreground: #ECEAE3;
@@ -211,8 +221,10 @@
     @apply border-border outline-ring/50;
   }
 
-  html {
-    scroll-behavior: smooth;
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   html {

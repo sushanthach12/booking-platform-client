@@ -38,14 +38,15 @@ export function NearYouCard({ property }: { property: PropertyEntity }) {
   return (
     <Link
       href={`/properties/${property.id}`}
-      className="group block rounded-2xl bg-card p-3 shadow-[0_1px_2px_rgba(42,59,46,0.06)] transition-shadow hover:shadow-[0_8px_24px_-12px_rgba(42,59,46,0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      // Same matte frame as the hero cards.
+      // Concentric: frame radius (24) = image radius (16) + padding (8).
+      className="group block rounded-[24px] bg-background-muted p-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
-      <div className="relative aspect-4/5 overflow-hidden rounded-xl bg-muted">
+      <div className="relative aspect-4/5 overflow-hidden rounded-[16px] bg-muted shadow-[0_1px_2px_rgba(42,59,46,0.08),0_4px_12px_-6px_rgba(42,59,46,0.18)] ring-1 ring-foreground/5">
         <PropertyThumb
           src={property.images?.[0]}
           alt={property.title}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-          className="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
         />
         {isAuthed && (
           <Button
@@ -66,7 +67,7 @@ export function NearYouCard({ property }: { property: PropertyEntity }) {
         )}
       </div>
 
-      <div className="px-1.5 pt-4 pb-1.5">
+      <div className="px-2.5 pt-3.5 pb-2">
         <div className="mb-1 flex items-center justify-between gap-3 text-xs text-muted-foreground">
           <span className="truncate capitalize">
             {[property.type, place].filter(Boolean).join(" · ")}

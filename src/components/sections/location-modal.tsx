@@ -96,7 +96,7 @@ export function LocationModal({
 
           {filtered.length === 0 && trimmedQuery && (
             <p className="px-3 py-4 text-sm text-muted-foreground">
-              No saved destinations match “{trimmedQuery}”.
+              No listed cities match “{trimmedQuery}”.
             </p>
           )}
         </div>

@@ -11,11 +11,14 @@ export function PropertyThumb({
   alt,
   sizes,
   className,
+  eager = false,
 }: {
   src?: string | null;
   alt: string;
   sizes: string;
   className?: string;
+  /** Above-the-fold images: load immediately at high priority. */
+  eager?: boolean;
 }) {
   if (!src) {
     return (
@@ -35,6 +38,8 @@ export function PropertyThumb({
       alt={alt}
       fill
       sizes={sizes}
+      loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager ? "high" : undefined}
       className={cn("object-cover", className)}
     />
   );
