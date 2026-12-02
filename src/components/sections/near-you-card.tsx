@@ -42,7 +42,7 @@ export function NearYouCard({ property }: { property: PropertyEntity }) {
       // Concentric: frame radius (24) = image radius (16) + padding (8).
       className="group block rounded-[24px] bg-background-muted p-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
-      <div className="relative aspect-4/5 overflow-hidden rounded-[16px] bg-muted shadow-[0_1px_2px_rgba(42,59,46,0.08),0_4px_12px_-6px_rgba(42,59,46,0.18)] ring-1 ring-foreground/5">
+      <div className="relative aspect-4/3 overflow-hidden rounded-[16px] sm:aspect-4/5 bg-muted shadow-[0_1px_2px_rgba(42,59,46,0.08),0_4px_12px_-6px_rgba(42,59,46,0.18)] ring-1 ring-foreground/5">
         <PropertyThumb
           src={property.images?.[0]}
           alt={property.title}
