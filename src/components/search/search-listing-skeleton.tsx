@@ -36,7 +36,7 @@ export function SearchListingSkeleton({
   count = 10,
 }: SearchListingSkeletonProps) {
   return (
-    <div className="p-4 sm:p-6 grid grid-cols-1 gap-3 sm:gap-4 xl:gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+    <div className="p-4 sm:p-6 grid grid-cols-1 gap-3 sm:gap-4 xl:gap-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 min-[1680px]:grid-cols-5">
       {Array.from({ length: count }).map((_, i) => (
         <PropertyCardSkeleton key={i} />
       ))}

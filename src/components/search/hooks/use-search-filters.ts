@@ -1,25 +1,36 @@
 "use client";
 
-import { addDays } from "date-fns";
+import { addDays, format } from "date-fns";
 import { useCallback, useState } from "react";
 import type { DateRange } from "react-day-picker";
+import { PRICE_BOUNDS, RATING_STEPS } from "../filter-options";
 
+/** Initial filter values, parsed from the URL by the search template. */
 interface UseSearchFiltersParams {
   category?: string;
-  /** Initial property type from the `?type=` param, e.g. "villa". */
+  /** Property types from `?type=` (comma-separated), e.g. "villa,house". */
   propertyType?: string;
-  /** Initial destination, e.g. from the hero search bar's `?location=` param. */
+  /** Destination from `?location=`. */
   location?: string;
-  /** Initial latitude of the searched place from the `?lat=` param. */
+  /** Latitude of the searched place from `?lat=`. */
   latitude?: number;
-  /** Initial longitude of the searched place from the `?lng=` param. */
+  /** Longitude of the searched place from `?lng=`. */
   longitude?: number;
-  /** Initial check-in date (`yyyy-MM-dd`) from the `?checkIn=` param. */
+  /** Check-in date (`yyyy-MM-dd`) from `?checkIn=`. */
   checkIn?: string;
-  /** Initial check-out date (`yyyy-MM-dd`) from the `?checkOut=` param. */
+  /** Check-out date (`yyyy-MM-dd`) from `?checkOut=`. */
   checkOut?: string;
-  /** Initial total guest count from the `?guests=` param. */
+  /** Total guest count from `?guests=`. */
   guests?: number;
+  /** Amenity ids from `?amenities=` (comma-separated). */
+  amenities?: string;
+  /** Price bounds from `?minPrice=` / `?maxPrice=`. */
+  minPrice?: number;
+  maxPrice?: number;
+  /** Minimum rating step from `?rating=`, e.g. "4.0+". */
+  rating?: string;
+  /** Sort from `?sort=`. */
+  sort?: string;
 }
 
 export interface GuestCount {
@@ -29,14 +40,13 @@ export interface GuestCount {
 }
 
 export interface SearchFiltersState {
-  /** Location/destination query from the header search ("Where are you going?") */
+  /** Location/destination query ("Where are you going?"). */
   locationQuery: string;
   /** Latitude of the selected place; enables radius search instead of text match. */
   latitude: number | null;
   /** Longitude of the selected place; enables radius search instead of text match. */
   longitude: number | null;
   categoryQuery: string;
-  /** Guest counts (adults, children, infants) from the guest selector */
   guests: GuestCount;
   priceRange: [number, number];
   propertyTypes: string[];
@@ -45,15 +55,10 @@ export interface SearchFiltersState {
   sortBy: "price_asc" | "price_desc";
   bedrooms: number;
   bathrooms: number;
-  /** Check-in and check-out; stored in state only (not in URL) */
   dateRange: DateRange | undefined;
 }
 
-const defaultGuests: GuestCount = {
-  adults: 1,
-  children: 0,
-  infants: 0,
-};
+const defaultGuests: GuestCount = { adults: 1, children: 0, infants: 0 };
 
 const defaultFilters: Omit<SearchFiltersState, "dateRange"> = {
   locationQuery: "",
@@ -61,7 +66,7 @@ const defaultFilters: Omit<SearchFiltersState, "dateRange"> = {
   longitude: null,
   categoryQuery: "",
   guests: defaultGuests,
-  priceRange: [500, 5000],
+  priceRange: [PRICE_BOUNDS[0], PRICE_BOUNDS[1]],
   propertyTypes: [],
   amenities: [],
   rating: "",
@@ -70,22 +75,64 @@ const defaultFilters: Omit<SearchFiltersState, "dateRange"> = {
   bathrooms: 0,
 };
 
+/** True when the price slider is narrowed from its full bounds. */
+export const isPriceFiltered = (range: [number, number]) =>
+  range[0] > PRICE_BOUNDS[0] || range[1] < PRICE_BOUNDS[1];
+
+/**
+ * Number of active panel filters (price, types, amenities, rating, rooms).
+ * Location, dates, guests and sort are search inputs, not filters.
+ */
+export function countActiveFilters(f: SearchFiltersState): number {
+  return (
+    f.propertyTypes.length +
+    f.amenities.length +
+    (f.rating ? 1 : 0) +
+    (isPriceFiltered(f.priceRange) ? 1 : 0) +
+    (f.bedrooms > 0 ? 1 : 0) +
+    (f.bathrooms > 0 ? 1 : 0)
+  );
+}
+
+const totalGuests = (g: GuestCount) => g.adults + g.children + g.infants;
+
+/**
+ * Serialises filters to URL params so a search survives refresh and can be
+ * shared. Defaults are omitted to keep URLs short.
+ */
+export function filtersToSearchParams(f: SearchFiltersState): URLSearchParams {
+  const p = new URLSearchParams();
+  const location = f.locationQuery.trim();
+  if (location) p.set("location", location);
+  if (f.latitude != null && f.longitude != null) {
+    p.set("lat", f.latitude.toFixed(5));
+    p.set("lng", f.longitude.toFixed(5));
+  }
+  if (f.dateRange?.from) p.set("checkIn", format(f.dateRange.from, "yyyy-MM-dd"));
+  if (f.dateRange?.to) p.set("checkOut", format(f.dateRange.to, "yyyy-MM-dd"));
+  if (totalGuests(f.guests) > 1) p.set("guests", String(totalGuests(f.guests)));
+  if (f.propertyTypes.length) p.set("type", f.propertyTypes.join(","));
+  if (f.amenities.length) p.set("amenities", f.amenities.join(","));
+  if (f.priceRange[0] > PRICE_BOUNDS[0]) p.set("minPrice", String(f.priceRange[0]));
+  if (f.priceRange[1] < PRICE_BOUNDS[1]) p.set("maxPrice", String(f.priceRange[1]));
+  if (f.rating) p.set("rating", f.rating);
+  if (f.sortBy !== defaultFilters.sortBy) p.set("sort", f.sortBy);
+  if (f.categoryQuery) p.set("category", f.categoryQuery);
+  return p;
+}
+
 function getDefaultDateRange(): DateRange {
   const from = new Date();
   return { from, to: addDays(from, 7) };
 }
 
-/** Parse a `yyyy-MM-dd` param into a Date, or null if absent/invalid. */
+/** Parse a `yyyy-MM-dd` param into a local Date, or null if absent/invalid. */
 function parseDateParam(value?: string): Date | null {
   if (!value) return null;
   const date = new Date(`${value}T00:00:00`);
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-/**
- * Build the initial date range from URL params, falling back to the default
- * 7-day window when neither end is provided.
- */
 function getInitialDateRange(checkIn?: string, checkOut?: string): DateRange {
   const from = parseDateParam(checkIn);
   const to = parseDateParam(checkOut);
@@ -96,35 +143,59 @@ function getInitialDateRange(checkIn?: string, checkOut?: string): DateRange {
 /** Distribute a total guest count into adults, keeping it >= 1 adult. */
 function getInitialGuests(total?: number): GuestCount {
   if (!total || total < 1) return defaultGuests;
-  return { adults: total, children: 0, infants: 0 };
+  return { adults: Math.min(total, 16), children: 0, infants: 0 };
+}
+
+const splitList = (value?: string) =>
+  (value ?? "")
+    .split(",")
+    .map((v) => v.trim().toLowerCase())
+    .filter(Boolean);
+
+/** Clamp a parsed price param into the slider bounds, or fall back. */
+function clampPrice(value: number | undefined, fallback: number): number {
+  if (value == null || !Number.isFinite(value)) return fallback;
+  return Math.min(PRICE_BOUNDS[1], Math.max(PRICE_BOUNDS[0], value));
 }
 
 export function useSearchFilters(data: UseSearchFiltersParams) {
-  const [filters, setFilters] = useState<SearchFiltersState>(() => ({
-    ...defaultFilters,
-    dateRange: getInitialDateRange(data.checkIn, data.checkOut),
-    categoryQuery: data.category || "",
-    propertyTypes: data.propertyType ? [data.propertyType.toLowerCase()] : [],
-    locationQuery: data.location || "",
-    latitude: data.latitude ?? null,
-    longitude: data.longitude ?? null,
-    guests: getInitialGuests(data.guests),
-  }));
-
-  // // update category query from url params
-  // useEffect(() => {
-  //   setFilters((prev) => ({ ...prev, categoryQuery: data.category || '' }));
-  // }, [data.category]);
+  const [filters, setFilters] = useState<SearchFiltersState>(() => {
+    const min = clampPrice(data.minPrice, PRICE_BOUNDS[0]);
+    const max = clampPrice(data.maxPrice, PRICE_BOUNDS[1]);
+    const rating = (RATING_STEPS as readonly string[]).includes(data.rating ?? "")
+      ? (data.rating as string)
+      : "";
+    return {
+      ...defaultFilters,
+      dateRange: getInitialDateRange(data.checkIn, data.checkOut),
+      categoryQuery: data.category || "",
+      propertyTypes: splitList(data.propertyType),
+      amenities: splitList(data.amenities),
+      priceRange: min <= max ? [min, max] : [max, min],
+      rating: rating === "Any" ? "" : rating,
+      sortBy: data.sort === "price_desc" ? "price_desc" : "price_asc",
+      locationQuery: data.location || "",
+      latitude: data.latitude ?? null,
+      longitude: data.longitude ?? null,
+      guests: getInitialGuests(data.guests),
+    };
+  });
 
   const updateFilters = useCallback((next: Partial<SearchFiltersState>) => {
     setFilters((prev) => ({ ...prev, ...next }));
   }, []);
 
+  /** Resets the filter panel only; keeps where, when, who and sort. */
   const clearFilters = useCallback(() => {
-    setFilters({
-      ...defaultFilters,
-      dateRange: getDefaultDateRange(),
-    });
+    setFilters((prev) => ({
+      ...prev,
+      priceRange: [PRICE_BOUNDS[0], PRICE_BOUNDS[1]],
+      propertyTypes: [],
+      amenities: [],
+      rating: "",
+      bedrooms: 0,
+      bathrooms: 0,
+    }));
   }, []);
 
   return { filters, updateFilters, clearFilters };

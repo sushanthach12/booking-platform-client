@@ -1,23 +1,22 @@
 import { SearchTemplate } from "@/components/search";
+import { SearchListingSkeleton } from "@/components/search/search-listing-skeleton";
 import { Suspense } from "react";
 
+/**
+ * Loading shell that mirrors SearchTemplate's real geometry (64px header and
+ * toolbar rows, 288px sidebar, framed card grid) so nothing jumps on hydrate.
+ */
 function SearchPageFallback() {
   return (
-    <div className="min-h-screen w-full flex flex-col bg-background animate-pulse">
-      <div className="h-16 bg-stone-100" />
-      <main className="flex-1 flex">
-        <div className="hidden lg:block w-64 shrink-0 bg-stone-50 border-r border-stone-200" />
-        <div className="flex-1 p-6">
-          <div className="h-8 w-48 bg-stone-100 rounded mb-4" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-64 bg-stone-100 rounded-lg"
-                aria-hidden
-              />
-            ))}
-          </div>
+    <div className="flex min-h-screen w-full flex-col bg-background" aria-busy>
+      <div className="h-16 shrink-0 border-b border-border" />
+      <main className="flex flex-1">
+        <div className="hidden w-72 shrink-0 border-r border-border lg:block">
+          <div className="h-16 border-b border-border" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="h-16 border-b border-border" />
+          <SearchListingSkeleton count={8} />
         </div>
       </main>
     </div>

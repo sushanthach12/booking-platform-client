@@ -1,70 +1,39 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Separator } from "@/components/ui/separator";
 import { Slider } from "@/components/ui/slider";
 import { formatCurrency } from "@/lib/utils/currency";
-import { cn } from "@/lib/utils";
 import {
-  Car,
-  Droplets,
-  SlidersHorizontal,
-  Star,
-  Tv,
-  Utensils,
-  Waves,
-  Wifi,
-  Wind,
-} from "lucide-react";
-import { SearchFiltersState } from "./hooks/use-search-filters";
+  AMENITY_OPTIONS,
+  PRICE_BOUNDS,
+  PRICE_STEP,
+  PROPERTY_TYPE_OPTIONS,
+  RATING_STEPS,
+} from "./filter-options";
+import {
+  countActiveFilters,
+  isPriceFiltered,
+  type SearchFiltersState,
+} from "./hooks/use-search-filters";
+import {
+  FilterChip,
+  FilterSection,
+  RatingSegmentedControl,
+} from "./search-filter-controls";
 
 interface SearchFilterSidebarProps {
   mobileSidebarOpen: boolean;
   filters: SearchFiltersState;
   onFiltersChange: (filters: SearchFiltersState) => void;
   onClearFilters: () => void;
+  /** Mobile drawer: closes the drawer to reveal results. */
   onShowResults?: () => void;
+  /** Mobile drawer: live result count shown on its primary button. */
+  resultCount?: number;
+  /** Mobile drawer: extra controls rendered above the filters (dates, guests). */
+  topSlot?: React.ReactNode;
 }
 
-const propertyTypes = [
-  { id: "apartment", label: "Apartment" },
-  { id: "house", label: "House" },
-  { id: "condo", label: "Condo" },
-  { id: "villa", label: "Villa" },
-  { id: "studio", label: "Studio" },
-  { id: "loft", label: "Loft" },
-];
-
-const amenities = [
-  { id: "wifi", label: "Wi-Fi", icon: Wifi },
-  { id: "kitchen", label: "Kitchen", icon: Utensils },
-  { id: "parking", label: "Free parking", icon: Car },
-  { id: "air_conditioning", label: "Air conditioning", icon: Wind },
-  { id: "washer", label: "Washer", icon: Droplets },
-  { id: "tv", label: "TV", icon: Tv },
-  { id: "pool", label: "Pool", icon: Waves },
-  { id: "heating", label: "Heating", icon: Wind },
-];
-
-const RATING_STEPS = ["Any", "3.0+", "3.5+", "4.0+", "4.5+"] as const;
-
-function FilterSection({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="py-6">
-      <h3 className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground mb-4">
-        {title}
-      </h3>
-      {children}
-    </div>
-  );
-}
 
 export function SearchFilterSidebar({
   mobileSidebarOpen,
@@ -72,6 +41,8 @@ export function SearchFilterSidebar({
   onFiltersChange,
   onClearFilters,
   onShowResults,
+  resultCount,
+  topSlot,
 }: SearchFilterSidebarProps) {
   const handleCheckbox = (
     key: "propertyTypes" | "amenities",
@@ -91,210 +62,135 @@ export function SearchFilterSidebar({
   );
   const effectiveRatingIndex = ratingIndex === -1 ? 0 : ratingIndex;
 
-  const activeFilterCount =
-    filters.propertyTypes.length +
-    filters.amenities.length +
-    (filters.rating ? 1 : 0) +
-    (filters.priceRange[0] > 0 || filters.priceRange[1] < 1000 ? 1 : 0) +
-    ((filters.bedrooms ?? 0) > 0 ? 1 : 0) +
-    ((filters.bathrooms ?? 0) > 0 ? 1 : 0);
+  const activeFilterCount = countActiveFilters(filters);
 
   return (
-    <aside className="w-full lg:w-72 h-full flex flex-col bg-white border-r border-border">
-      {/* ── Header ── */}
+    <aside className="flex h-full w-full flex-col border-r border-border bg-background lg:w-72">
+      {/* Header: 64px row (h-16) so its bottom rule meets the toolbar's. */}
       {!mobileSidebarOpen && (
-        <div className="px-5 py-4 shrink-0">
-          <div className="flex items-center justify-between w-full">
-            <div className="flex items-center gap-2.5">
-              <div className="size-8 rounded-lg bg-primary-subtle border border-border flex items-center justify-center shrink-0">
-                <SlidersHorizontal className="size-4 text-primary" />
-              </div>
-              <h2 className="font-semibold text-foreground text-sm">Filters</h2>
-              {activeFilterCount > 0 && (
-                <span className="min-w-5 h-5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center px-1">
-                  {activeFilterCount}
-                </span>
-              )}
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onClearFilters}
-              disabled={activeFilterCount === 0}
-              className="text-xs text-muted-foreground hover:text-primary disabled:opacity-0 h-7 px-2"
-            >
-              Clear all
-            </Button>
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-border px-6">
+          <div className="flex items-center gap-2">
+            <h2 className="font-sans text-base font-semibold tracking-normal text-foreground">
+              Filters
+            </h2>
+            {activeFilterCount > 0 && (
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold tabular-nums text-primary-foreground">
+                {activeFilterCount}
+              </span>
+            )}
           </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onClearFilters}
+            disabled={activeFilterCount === 0}
+            className="h-8 rounded-lg px-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground disabled:invisible"
+          >
+            Clear all
+          </Button>
         </div>
       )}
 
-      <Separator className="shrink-0" />
-
-      {/* ── Scrollable body ── */}
-      <div className="flex-1 overflow-y-auto px-5 scrollbar-hide">
-        {/* Price range */}
-        <FilterSection title="Price per night">
-          <div className="space-y-4">
-            <Slider
-              value={filters.priceRange}
-              onValueChange={(v) =>
-                onFiltersChange({
-                  ...filters,
-                  priceRange: v as [number, number],
-                })
-              }
-              max={10000}
-              min={500}
-              step={50}
-              className="w-full"
-            />
-            <div className="flex items-center gap-2">
-              <div className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground text-center">
-                {formatCurrency(filters.priceRange[0])}
-              </div>
-              <span className="text-muted-subtle text-sm">—</span>
-              <div className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground text-center">
-                {formatCurrency(filters.priceRange[1])}
-              </div>
-            </div>
-          </div>
+      {/* Body: scrolls with a visible thin scrollbar so lower groups are discoverable. */}
+      <div className="flex-1 divide-y divide-border overflow-y-auto px-6 [scrollbar-width:thin]">
+        {topSlot}
+        <FilterSection
+          title="Price per night"
+          value={
+            isPriceFiltered(filters.priceRange)
+              ? `${formatCurrency(filters.priceRange[0])} – ${formatCurrency(filters.priceRange[1])}${filters.priceRange[1] >= PRICE_BOUNDS[1] ? "+" : ""}`
+              : "Any price"
+          }
+        >
+          <Slider
+            value={filters.priceRange}
+            onValueChange={(v) =>
+              onFiltersChange({
+                ...filters,
+                priceRange: v as [number, number],
+              })
+            }
+            min={PRICE_BOUNDS[0]}
+            max={PRICE_BOUNDS[1]}
+            step={PRICE_STEP}
+            minStepsBetweenThumbs={1}
+            className="w-full py-2"
+            aria-label="Price per night"
+          />
         </FilterSection>
 
-        <Separator />
-
-        {/* Property type */}
         <FilterSection title="Property type">
           <div className="flex flex-wrap gap-1.5">
-            {propertyTypes.map(({ id, label }) => {
+            {PROPERTY_TYPE_OPTIONS.map(({ id, label }) => {
               const active = filters.propertyTypes.includes(id);
               return (
-                <button
+                <FilterChip
                   key={id}
-                  type="button"
+                  active={active}
                   onClick={() => handleCheckbox("propertyTypes", id, !active)}
-                  className={cn(
-                    "rounded-lg px-3 py-1.5 text-xs font-medium border transition-all duration-150",
-                    active
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-white text-muted-foreground border-border hover:border-primary/40 hover:text-foreground",
-                  )}
                 >
                   {label}
-                </button>
+                </FilterChip>
               );
             })}
           </div>
         </FilterSection>
 
-        <Separator />
-
-        {/* Amenities */}
         <FilterSection title="Amenities">
-          <div className="space-y-0.5">
-            {amenities.map(({ id, label, icon: Icon }) => {
-              const checked = filters.amenities.includes(id);
+          <div className="flex flex-wrap gap-1.5">
+            {AMENITY_OPTIONS.map(({ id, label, icon }) => {
+              const active = filters.amenities.includes(id);
               return (
-                <label
+                <FilterChip
                   key={id}
-                  htmlFor={`amenity-${id}`}
-                  className={cn(
-                    "flex items-center gap-3 px-2 py-2.5 rounded-lg cursor-pointer transition-colors",
-                    checked ? "bg-primary-subtle" : "hover:bg-background-muted",
-                  )}
+                  active={active}
+                  icon={icon}
+                  onClick={() => handleCheckbox("amenities", id, !active)}
                 >
-                  <Checkbox
-                    id={`amenity-${id}`}
-                    checked={checked}
-                    onCheckedChange={(c) =>
-                      handleCheckbox("amenities", id, c === true)
-                    }
-                    className={cn(
-                      "rounded-md shrink-0",
-                      checked
-                        ? "border-primary bg-primary text-white"
-                        : "border-border",
-                    )}
-                  />
-                  <Icon
-                    className={cn(
-                      "size-3.5 shrink-0",
-                      checked ? "text-primary" : "text-muted-subtle",
-                    )}
-                  />
-                  <span
-                    className={cn(
-                      "text-sm",
-                      checked
-                        ? "font-medium text-primary"
-                        : "text-muted-foreground",
-                    )}
-                  >
-                    {label}
-                  </span>
-                </label>
+                  {label}
+                </FilterChip>
               );
             })}
           </div>
         </FilterSection>
 
-        <Separator />
-
-        {/* Minimum rating */}
         <FilterSection title="Guest rating">
-          <div className="space-y-3">
-            <div className="flex gap-1">
-              {RATING_STEPS.map((step, i) => (
-                <button
-                  key={step}
-                  type="button"
-                  onClick={() =>
-                    onFiltersChange({ ...filters, rating: i === 0 ? "" : step })
-                  }
-                  className={cn(
-                    "flex-1 py-2 rounded-lg text-xs font-semibold border transition-all duration-150",
-                    effectiveRatingIndex === i
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-white text-muted-foreground border-border hover:border-primary/30 hover:text-foreground",
-                  )}
-                >
-                  {step}
-                </button>
-              ))}
-            </div>
-            {filters.rating && (
-              <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                <Star className="size-3.5 fill-warm-accent text-warm-accent shrink-0" />
-                <span>{filters.rating} and above</span>
-              </div>
-            )}
-          </div>
+          <RatingSegmentedControl
+            steps={RATING_STEPS}
+            activeIndex={effectiveRatingIndex}
+            onSelect={(i) =>
+              onFiltersChange({
+                ...filters,
+                rating: i === 0 ? "" : RATING_STEPS[i],
+              })
+            }
+          />
+          {filters.rating && (
+            <p className="mt-2.5 text-sm text-muted-foreground">
+              Rated {filters.rating.replace("+", "")} and above
+            </p>
+          )}
         </FilterSection>
       </div>
 
-      {/* ── Footer CTA ── */}
-      <Separator className="shrink-0" />
-      {!mobileSidebarOpen ? (
-        <div className="shrink-0 px-5 py-4">
+      {/* Mobile drawer footer. Desktop needs none: results update live. */}
+      {mobileSidebarOpen && (
+        <div className="flex shrink-0 gap-3 border-t border-border px-6 py-4">
           <Button
-            variant="default"
-            size="default"
-            onClick={onShowResults}
-            className="w-full rounded-lg font-semibold text-sm"
-          >
-            Show results
-          </Button>
-        </div>
-      ) : (
-        <div className="shrink-0 px-5 py-4">
-          <Button
-            variant="outline"
-            size="default"
+            variant="ghost"
             onClick={onClearFilters}
             disabled={activeFilterCount === 0}
-            className="w-full rounded-lg text-sm disabled:opacity-50"
+            className="h-11 rounded-xl px-3 text-sm font-medium text-muted-foreground hover:text-foreground disabled:opacity-40"
           >
-            Clear all filters
+            Clear all
+          </Button>
+          <Button
+            onClick={onShowResults}
+            className="h-11 flex-1 rounded-xl text-sm font-semibold"
+          >
+            {resultCount == null
+              ? "Show stays"
+              : `Show ${resultCount.toLocaleString("en-IN")} ${resultCount === 1 ? "stay" : "stays"}`}
           </Button>
         </div>
       )}

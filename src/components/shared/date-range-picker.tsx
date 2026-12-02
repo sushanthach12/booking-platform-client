@@ -134,23 +134,23 @@ export function DateRangePicker({
           <button
             type="button"
             className={cn(
-              "flex items-center gap-2 h-9 px-3.5 rounded-xl border text-sm font-medium transition-colors",
+              "flex items-center gap-2 h-10 px-3.5 rounded-xl border text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               open
-                ? "bg-orange-50 border-orange-200 text-orange-700"
-                : "bg-white border-stone-200 text-stone-600 hover:border-stone-300 hover:text-stone-800",
+                ? "bg-background-muted border-foreground/20 text-foreground"
+                : "bg-background border-border text-foreground hover:border-foreground/25",
               className,
             )}
           >
             <CalendarDays
               className={cn(
                 "size-3.5 shrink-0",
-                open ? "text-orange-400" : "text-stone-400",
+                "text-muted-foreground",
               )}
             />
             {displayDateRange()}
             <ChevronDown
               className={cn(
-                "size-3 shrink-0 transition-transform text-stone-300",
+                "size-3 shrink-0 transition-transform text-muted-foreground",
                 open && "rotate-180",
               )}
             />
@@ -159,14 +159,14 @@ export function DateRangePicker({
         <PopoverContent
           align={popoverAlign}
           sideOffset={popoverSideOffset}
-          className="w-auto p-0 rounded-2xl border border-stone-200 shadow-xl shadow-stone-900/10 overflow-hidden"
+          className="w-auto p-0 rounded-2xl border border-border shadow-xl shadow-foreground/10 overflow-hidden"
         >
-          <div className="flex items-center justify-between px-5 py-3.5 border-b border-stone-100 bg-stone-50/80">
+          <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-background-muted">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-stone-400">
+              <p className="text-xs font-medium text-muted-foreground">
                 Select dates
               </p>
-              <p className="text-sm font-semibold text-stone-800 mt-0.5">
+              <p className="text-sm font-semibold text-foreground mt-0.5">
                 {date?.from && date?.to
                   ? `${format(date.from, "MMM d")} – ${format(date.to, "MMM d, yyyy")}`
                   : date?.from
@@ -181,7 +181,7 @@ export function DateRangePicker({
                   setDate(undefined);
                   onChange?.(undefined);
                 }}
-                className="text-xs text-stone-400 hover:text-stone-600 flex items-center gap-1 ml-8 transition-colors"
+                className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 ml-8 transition-colors"
               >
                 <X className="size-3" />
                 Clear
@@ -189,8 +189,8 @@ export function DateRangePicker({
             )}
           </div>
           {calendarEl}
-          <div className="flex items-center justify-between px-5 py-3.5 border-t border-stone-100 bg-stone-50/80">
-            <span className="text-xs text-stone-400">
+          <div className="flex items-center justify-between px-5 py-3.5 border-t border-border bg-background-muted">
+            <span className="text-xs text-muted-foreground">
               {nights !== null
                 ? `${nights} nights selected`
                 : "Select check-in & check-out"}
@@ -199,7 +199,7 @@ export function DateRangePicker({
               size="sm"
               disabled={!date?.from || !date?.to}
               onClick={() => setOpen(false)}
-              className="rounded-xl h-8 px-4 text-xs font-semibold bg-stone-900 hover:bg-stone-800 text-white disabled:opacity-40"
+              className="rounded-xl h-8 px-4 text-xs font-semibold bg-primary hover:bg-primary-dark text-primary-foreground disabled:opacity-40"
             >
               Apply
             </Button>
@@ -228,7 +228,7 @@ export function DateRangePicker({
         <PopoverContent
           align={popoverAlign}
           sideOffset={popoverSideOffset}
-          className="w-auto p-0 rounded-2xl border border-stone-200 shadow-xl shadow-stone-900/10 overflow-hidden"
+          className="w-auto p-0 rounded-2xl border border-border shadow-xl shadow-foreground/10 overflow-hidden"
         >
           {calendarEl}
         </PopoverContent>

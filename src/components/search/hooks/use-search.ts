@@ -4,6 +4,7 @@ import { getPropertyUseCase } from "@/domain/di";
 import type { PropertyEntity, PropertySearchParams } from "@/domain/entities";
 import { format } from "date-fns";
 import { useCallback, useMemo, useRef, useState } from "react";
+import { PRICE_BOUNDS } from "../filter-options";
 import type { SearchFiltersState } from "./use-search-filters";
 
 export interface SearchState {
@@ -16,8 +17,15 @@ export interface SearchState {
   setTotalCount: (totalCount: number) => void;
 }
 
-const DEFAULT_PRICE_MIN = 500;
-const DEFAULT_PRICE_MAX = 5000;
+const [DEFAULT_PRICE_MIN, DEFAULT_PRICE_MAX] = PRICE_BOUNDS;
+
+/** Plain-language message for a failed search; never surfaces raw errors. */
+function searchErrorMessage(): string {
+  if (typeof navigator !== "undefined" && !navigator.onLine) {
+    return "You appear to be offline. Check your connection and try again.";
+  }
+  return "We couldn't load stays right now. Please try again.";
+}
 
 function mapFiltersToParams(filters: SearchFiltersState): PropertySearchParams {
   const guestsTotal =
@@ -79,22 +87,27 @@ export function useSearch(filters: SearchFiltersState): SearchState {
   const propertyUseCase = useMemo(() => getPropertyUseCase(), []);
   const filtersRef = useRef(filters);
   filtersRef.current = filters;
+  /** Increments per request so a slow, older response can't overwrite a newer one. */
+  const requestIdRef = useRef(0);
 
   const fetchProperties = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
     setIsLoading(true);
     setError(null);
     try {
       const { results, total } = await propertyUseCase.searchProperties(
         mapFiltersToParams(filtersRef.current),
       );
+      if (requestId !== requestIdRef.current) return;
       setProperties(results);
       setTotalCount(total);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Search failed");
+    } catch {
+      if (requestId !== requestIdRef.current) return;
+      setError(searchErrorMessage());
       setProperties([]);
       setTotalCount(0);
     } finally {
-      setIsLoading(false);
+      if (requestId === requestIdRef.current) setIsLoading(false);
     }
   }, [propertyUseCase]);
 
