@@ -15,27 +15,22 @@ interface InfoBodyProps {
 
 /**
  * Two-column reading layout for the legal/help pages: a sticky "On this page"
- * table of contents on the left and the content (accordions) filling the rest
- * of the width on the right.
+ * table of contents on the left and the content filling the rest of the width.
  */
 export function InfoBody({ toc, children }: InfoBodyProps) {
   return (
-    <div className="grid gap-10 lg:gap-16 lg:grid-cols-[230px_1fr]">
+    <div className="grid gap-10 lg:grid-cols-[230px_1fr] lg:gap-16">
       <aside className="hidden lg:block">
         <div className="sticky top-28">
-          <p
-            className="font-sans uppercase mb-4"
-            style={{ fontSize: "10px", letterSpacing: "0.16em", color: "#6B7A6E" }}
-          >
+          <p className="mb-3 px-3 text-sm font-medium text-foreground">
             On this page
           </p>
-          <nav className="flex flex-col gap-1">
+          <nav aria-label="On this page" className="flex flex-col gap-0.5">
             {toc.map((item) => (
               <a
                 key={item.id}
                 href={`#${item.id}`}
-                className="rounded-lg px-3 py-1.5 transition-colors hover:bg-muted hover:text-foreground"
-                style={{ fontSize: "13.5px", color: "#4A5A4D", textDecoration: "none" }}
+                className="rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
               >
                 {item.label}
               </a>

@@ -58,9 +58,16 @@ export function Header({ hostDashboard = false }: { hostDashboard?: boolean }) {
   return (
     <>
       <header
-        className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-md"
+        className="sticky top-0 z-50 isolate"
         data-header
       >
+        {/* Soft edge instead of a hard border: one frosted layer that runs
+            40px past the bar and is masked out with an eased falloff, so
+            content dissolves under the header rather than meeting a line. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[calc(100%+2.5rem)] bg-background/92 backdrop-blur-lg mask-[linear-gradient(to_bottom,black_calc(100%-2.5rem),rgb(0_0_0/0.75)_calc(100%-1.75rem),rgb(0_0_0/0.35)_calc(100%-1rem),transparent)]"
+        />
         <div className="max-w-360 mx-auto px-6 lg:px-12 h-16 flex items-center justify-between gap-6">
           <div className="flex items-center gap-11">
             <AppLogo light={false} />
@@ -118,7 +125,7 @@ export function Header({ hostDashboard = false }: { hostDashboard?: boolean }) {
         {/* Mobile drawer */}
         <div
           id="mobile-menu"
-          className={`md:hidden overflow-hidden border-t border-border bg-background transition-all duration-300 ease-out ${
+          className={`md:hidden overflow-hidden bg-background transition-all duration-300 ease-out ${
             mobileOpen ? "max-h-96 opacity-100" : "invisible max-h-0 opacity-0"
           }`}
         >

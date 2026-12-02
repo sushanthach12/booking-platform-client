@@ -10,7 +10,7 @@ import {
   SUPPORT_HOURS,
   SUPPORT_PHONE,
 } from "@/constant/app.constant";
-import { CheckCircle2, Clock, Mail, MapPin, Phone, Send } from "lucide-react";
+import { CheckCircle2, Clock, Mail, MapPin, Phone } from "lucide-react";
 import { useState } from "react";
 
 interface ContactMethod {
@@ -61,31 +61,18 @@ export function ContactView() {
   return (
     <div className="grid gap-10 md:gap-14 lg:grid-cols-[0.8fr_1fr] items-start">
       {/* Contact methods */}
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         {CONTACT_METHODS.map(({ icon: Icon, label, value, href }) => {
           const content = (
-            <div className="flex items-start gap-4 bg-card border border-border rounded-2xl p-5 transition-colors hover:border-warm-accent/40">
-              <span
-                className="flex size-10 shrink-0 items-center justify-center rounded-xl"
-                style={{ background: "var(--background-muted)" }}
-              >
-                <Icon className="size-5" style={{ color: "#C2724A" }} />
+            <div
+              className={`flex items-start gap-4 rounded-2xl border border-border bg-card p-4 ${href ? "transition-colors hover:border-foreground/20" : ""}`}
+            >
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-background-muted">
+                <Icon className="size-4.5 text-foreground/70" aria-hidden />
               </span>
-              <div>
-                <p
-                  className="font-sans uppercase mb-1"
-                  style={{
-                    fontSize: "10px",
-                    letterSpacing: "0.14em",
-                    color: "#6B7A6E",
-                  }}
-                >
-                  {label}
-                </p>
-                <p
-                  className="text-foreground font-medium"
-                  style={{ fontSize: "15px", lineHeight: "1.5" }}
-                >
+              <div className="min-w-0 pt-0.5">
+                <p className="mb-0.5 text-sm text-muted-foreground">{label}</p>
+                <p className="wrap-break-word text-[15px] font-medium leading-normal text-foreground">
                   {value}
                 </p>
               </div>
@@ -93,7 +80,11 @@ export function ContactView() {
           );
 
           return href ? (
-            <a key={label} href={href} className="block no-underline">
+            <a
+              key={label}
+              href={href}
+              className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+            >
               {content}
             </a>
           ) : (
@@ -106,14 +97,11 @@ export function ContactView() {
       <div className="bg-card border border-border rounded-3xl p-6 md:p-8">
         {sent ? (
           <div className="flex flex-col items-center text-center py-12">
-            <CheckCircle2 className="size-12 mb-4" style={{ color: "#059669" }} />
-            <h2
-              className="font-display font-semibold text-foreground mb-2"
-              style={{ fontSize: "22px", letterSpacing: "-0.02em" }}
-            >
+            <CheckCircle2 className="mb-4 size-10 text-primary" aria-hidden />
+            <h2 className="mb-2 font-display text-[22px] font-medium tracking-[-0.02em] text-foreground">
               Thanks for reaching out
             </h2>
-            <p style={{ fontSize: "15px", color: "#6B7A6E", maxWidth: "340px" }}>
+            <p className="max-w-85 text-pretty text-[15px] leading-relaxed text-muted-foreground">
               Your email client should have opened with your message ready to
               send. We typically reply within one business day.
             </p>
@@ -188,10 +176,9 @@ export function ContactView() {
             <Button
               type="submit"
               size="lg"
-              className="bg-primary hover:bg-primary-dark text-primary-foreground rounded-xl h-12 font-semibold mt-1"
+              className="mt-1 h-12 rounded-xl bg-primary font-semibold text-primary-foreground hover:bg-primary-dark"
             >
               Send message
-              <Send className="ml-2 size-4" />
             </Button>
           </form>
         )}

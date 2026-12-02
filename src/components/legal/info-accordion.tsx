@@ -22,66 +22,41 @@ interface InfoAccordionProps {
   sections: InfoSection[];
   /** Item id to open on first paint. Defaults to the first section. */
   defaultOpenId?: string;
-  /** Continue the running number from a previous group (Help groups its FAQs). */
-  startIndex?: number;
 }
 
-/**
- * Card-styled accordion used across the legal/help pages. Numbered triggers and
- * the warm-accent index keep it visually consistent with the marketing sections.
- */
-export function InfoAccordion({
-  sections,
-  defaultOpenId,
-  startIndex = 0,
-}: InfoAccordionProps) {
+/** Card-styled accordion used across the legal/help pages. */
+export function InfoAccordion({ sections, defaultOpenId }: InfoAccordionProps) {
   return (
     <Accordion
       type="single"
       collapsible
       defaultValue={defaultOpenId ?? sections[0]?.id}
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-2.5"
     >
-      {sections.map((section, index) => (
+      {sections.map((section) => (
         <AccordionItem
           key={section.id}
           id={section.id}
           value={section.id}
-          className="scroll-mt-28 bg-card border border-border rounded-2xl px-5 md:px-6 overflow-hidden transition-colors hover:border-warm-accent/40"
+          className="scroll-mt-28 overflow-hidden rounded-2xl border border-border bg-card px-5 transition-colors hover:border-foreground/20 md:px-6"
         >
-          <AccordionTrigger className="py-5 text-base md:text-[17px] font-semibold text-foreground hover:no-underline">
-            <span className="flex items-baseline gap-4">
-              <span
-                className="font-sans shrink-0"
-                style={{
-                  fontSize: "12px",
-                  letterSpacing: "0.1em",
-                  color: "#D9A05B",
-                }}
-              >
-                {String(startIndex + index + 1).padStart(2, "0")}
-              </span>
-              <span style={{ letterSpacing: "-0.01em" }}>{section.title}</span>
-            </span>
+          <AccordionTrigger className="items-center py-4.5 text-base font-medium text-foreground hover:no-underline">
+            {section.title}
           </AccordionTrigger>
 
-          <AccordionContent className="pb-6 md:pl-10 md:pr-8">
-            <div
-              className="flex flex-col gap-3.5 text-muted-foreground"
-              style={{ fontSize: "15px", lineHeight: "1.7" }}
-            >
+          <AccordionContent className="pb-5 md:pr-10">
+            <div className="flex max-w-[68ch] flex-col gap-3 text-[15px] leading-relaxed text-muted-foreground">
               {section.body?.map((paragraph, i) => (
                 <p key={i}>{paragraph}</p>
               ))}
 
               {section.bullets?.length ? (
-                <ul className="flex flex-col gap-2 pl-1">
+                <ul className="flex flex-col gap-1.5">
                   {section.bullets.map((bullet, i) => (
                     <li key={i} className="flex gap-3">
                       <span
                         aria-hidden
-                        className="mt-2 size-1.5 shrink-0 rounded-full"
-                        style={{ background: "#C2724A" }}
+                        className="mt-[0.6em] size-1 shrink-0 rounded-full bg-foreground/40"
                       />
                       <span>{bullet}</span>
                     </li>

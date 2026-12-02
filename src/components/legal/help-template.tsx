@@ -10,29 +10,22 @@ export function HelpTemplate() {
 
   return (
     <InfoShell
-      eyebrow="Help Center"
       title="How can we"
       titleAccent="help you?"
       intro="Answers to the questions guests and hosts ask us most. Can’t find what you need? We’re one message away."
     >
       <InfoBody toc={toc}>
-        <div className="flex flex-col gap-12 md:gap-16">
+        <div className="flex flex-col gap-12 md:gap-14">
           {HELP_CATEGORIES.map((category) => (
             <div key={category.id} id={category.id} className="scroll-mt-28">
               <div className="mb-5">
-              <h2
-                className="font-display font-semibold text-foreground"
-                style={{ fontSize: "24px", letterSpacing: "-0.02em" }}
-              >
-                {category.title}
-              </h2>
-              <p
-                className="mt-1"
-                style={{ fontSize: "15px", color: "#6B7A6E" }}
-              >
-                {category.description}
-              </p>
-            </div>
+                <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-foreground">
+                  {category.title}
+                </h2>
+                <p className="mt-1.5 text-[15px] text-muted-foreground">
+                  {category.description}
+                </p>
+              </div>
               <InfoAccordion sections={category.faqs} defaultOpenId="" />
             </div>
           ))}

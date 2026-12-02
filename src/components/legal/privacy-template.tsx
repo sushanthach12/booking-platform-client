@@ -10,7 +10,6 @@ export function PrivacyTemplate() {
 
   return (
     <InfoShell
-      eyebrow="Legal — Privacy"
       title="Your privacy,"
       titleAccent="respected."
       intro="This policy explains what we collect, how we use it, and the control you have over your information on Stayly."

@@ -14,9 +14,10 @@ import {
   GoogleAuthProvider,
 } from "@/components/providers/google-auth-provider";
 import { toastSuccess } from "@/lib/utils/toast";
-import { GoogleLogin } from "@react-oauth/google";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Modal } from "../shared/modal";
+import { GoogleButton } from "./google-button";
 import { OtpVerificationForm } from "./otp-verification-form";
 
 interface AuthDialogProps {
@@ -38,12 +39,12 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
 
   const title =
     mode === "login"
-      ? "Log in"
+      ? "Welcome back"
       : mode === "signup"
-        ? "Sign up"
+        ? "Create your account"
         : mode === "otp"
           ? "Check your email"
-          : "Reset password";
+          : "Reset your password";
 
   const startOtpStep = (email: string, context: OtpContext) => {
     setPendingOtp({ email, context });
@@ -161,26 +162,26 @@ function LoginForm({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="space-y-2 flex flex-col">
+        <div className="flex flex-col gap-2">
           <Label htmlFor="login-email">Email</Label>
           <Input
             id="login-email"
             name="email"
             type="email"
-            placeholder="Enter your email"
+            placeholder="you@example.com"
             required
             disabled={isLoading}
           />
         </div>
-        <div className="space-y-2 flex flex-col">
+        <div className="flex flex-col gap-2">
           <Label htmlFor="login-password">Password</Label>
           <Input
             id="login-password"
             name="password"
             type="password"
-            placeholder="Enter your password"
+            placeholder="********"
             required
             disabled={isLoading}
           />
@@ -188,7 +189,7 @@ function LoginForm({
         {error && <p className="text-sm text-destructive">{error}</p>}
         <Button
           type="submit"
-          className="w-full rounded-lg"
+          className="h-10 w-full rounded-lg font-semibold"
           disabled={isLoading}
         >
           {isLoading ? "Logging in…" : "Log in"}
@@ -199,7 +200,7 @@ function LoginForm({
         <button
           type="button"
           onClick={() => onModeChange("reset")}
-          className="text-sm text-primary hover:underline"
+          className="text-sm font-medium text-primary underline-offset-4 hover:underline"
         >
           Forgot password?
         </button>
@@ -207,32 +208,17 @@ function LoginForm({
 
       {GOOGLE_LOGIN_ENABLED && (
         <>
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-border" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">
-                or
-              </span>
-            </div>
+          <div className="flex items-center gap-3 text-sm text-muted-foreground">
+            <span className="h-px flex-1 bg-border" />
+            or
+            <span className="h-px flex-1 bg-border" />
           </div>
 
-          <div className="mx-auto w-fit overflow-hidden rounded-lg">
-            <GoogleLogin
-              onSuccess={(credentialResponse) => {
-                if (credentialResponse.credential) {
-                  void handleGoogleLogin(credentialResponse.credential);
-                } else {
-                  setError("Google login failed");
-                }
-              }}
-              onError={() => setError("Google login failed")}
-              text="continue_with"
-              size="large"
-              width="400"
-            />
-          </div>
+          <GoogleButton
+            text="continue_with"
+            onCredential={(credential) => void handleGoogleLogin(credential)}
+            onError={() => setError("Google login failed")}
+          />
         </>
       )}
 
@@ -241,7 +227,7 @@ function LoginForm({
         <button
           type="button"
           onClick={() => onModeChange("signup")}
-          className="text-primary hover:underline"
+          className="font-medium text-primary underline-offset-4 hover:underline"
         >
           Sign up
         </button>
@@ -307,52 +293,52 @@ function SignupForm({
   };
 
   return (
-    <div className="space-y-4">
-      <form onSubmit={handleSubmit} className="space-y-5">
-        <div className="grid grid-cols-2 gap-4">
-          <div className="space-y-2 flex flex-col">
-            <Label htmlFor="signup-firstName">First Name</Label>
+    <div className="space-y-5">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="signup-firstName">First name</Label>
             <Input
               id="signup-firstName"
               name="firstName"
               type="text"
-              placeholder="First name"
+              placeholder="Aarav"
               required
               disabled={isLoading}
             />
           </div>
-          <div className="space-y-2 flex flex-col">
-            <Label htmlFor="signup-lastName">Last Name</Label>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="signup-lastName">Last name</Label>
             <Input
               id="signup-lastName"
               name="lastName"
               type="text"
-              placeholder="Last name"
+              placeholder="Sharma"
               required
               disabled={isLoading}
             />
           </div>
         </div>
 
-        <div className="space-y-2 flex flex-col">
+        <div className="flex flex-col gap-2">
           <Label htmlFor="signup-email">Email</Label>
           <Input
             id="signup-email"
             name="email"
             type="email"
-            placeholder="Email"
+            placeholder="you@example.com"
             required
             disabled={isLoading}
           />
         </div>
 
-        <div className="space-y-2 flex flex-col">
+        <div className="flex flex-col gap-2">
           <Label htmlFor="signup-password">Password</Label>
           <Input
             id="signup-password"
             name="password"
             type="password"
-            placeholder="Password"
+            placeholder="********"
             required
             disabled={isLoading}
           />
@@ -360,48 +346,49 @@ function SignupForm({
 
         {error && <p className="text-sm text-destructive">{error}</p>}
 
-        <div className="space-y-2 flex flex-col">
+        <div className="flex flex-col gap-2">
           <Button
             type="submit"
-            className="w-full rounded-lg"
+            className="h-10 w-full rounded-lg font-semibold"
             disabled={isLoading}
           >
-            {isLoading ? "Signing up…" : "Sign up"}
+            {isLoading ? "Creating account…" : "Create account"}
           </Button>
-          <p className="text-xs text-muted-foreground text-center">
-            By signing up, you agree to our Terms of Service and Privacy Policy.
+          <p className="text-balance text-center text-xs leading-relaxed text-muted-foreground">
+            By creating an account, you agree to Stayly&apos;s{" "}
+            <Link
+              href="/terms"
+              target="_blank"
+              className="text-foreground underline underline-offset-2 hover:text-primary"
+            >
+              Terms
+            </Link>{" "}
+            and{" "}
+            <Link
+              href="/privacy"
+              target="_blank"
+              className="text-foreground underline underline-offset-2 hover:text-primary"
+            >
+              Privacy Policy
+            </Link>
+            .
           </p>
         </div>
       </form>
 
       {GOOGLE_LOGIN_ENABLED && (
         <>
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-border" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">
-                or
-              </span>
-            </div>
+          <div className="flex items-center gap-3 text-sm text-muted-foreground">
+            <span className="h-px flex-1 bg-border" />
+            or
+            <span className="h-px flex-1 bg-border" />
           </div>
 
-          <div className="mx-auto w-fit overflow-hidden rounded-lg">
-            <GoogleLogin
-              onSuccess={(credentialResponse) => {
-                if (credentialResponse.credential) {
-                  void handleGoogleSignup(credentialResponse.credential);
-                } else {
-                  setError("Google signup failed");
-                }
-              }}
-              onError={() => setError("Google signup failed")}
-              text="signup_with"
-              size="large"
-              width="400"
-            />
-          </div>
+          <GoogleButton
+            text="signup_with"
+            onCredential={(credential) => void handleGoogleSignup(credential)}
+            onError={() => setError("Google signup failed")}
+          />
         </>
       )}
 
@@ -410,7 +397,7 @@ function SignupForm({
         <button
           type="button"
           onClick={() => onModeChange("login")}
-          className="text-primary hover:underline"
+          className="font-medium text-primary underline-offset-4 hover:underline"
         >
           Log in
         </button>
@@ -452,12 +439,12 @@ function ResetForm({
     return (
       <div className="space-y-4 text-center">
         <p className="text-sm text-muted-foreground">
-          Check your inbox — we&apos;ve sent a reset link.
+          If an account exists for that email, a reset link is on its way. Check your inbox.
         </p>
         <button
           type="button"
           onClick={() => onModeChange("login")}
-          className="text-sm text-primary hover:underline"
+          className="text-sm font-medium text-primary underline-offset-4 hover:underline"
         >
           Back to log in
         </button>
@@ -468,20 +455,21 @@ function ResetForm({
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Enter your email and we&apos;ll send you a link to reset your password.
+        Enter the email you signed up with and we&apos;ll send you a link to set a new password.
       </p>
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input
           name="email"
           type="email"
-          placeholder="Email"
+          aria-label="Email"
+          placeholder="you@example.com"
           required
           disabled={isLoading}
         />
         {error && <p className="text-sm text-destructive">{error}</p>}
         <Button
           type="submit"
-          className="w-full rounded-full"
+          className="h-10 w-full rounded-lg font-semibold"
           disabled={isLoading}
         >
           {isLoading ? "Sending…" : "Send reset link"}
@@ -491,7 +479,7 @@ function ResetForm({
         <button
           type="button"
           onClick={() => onModeChange("login")}
-          className="text-sm text-primary hover:underline"
+          className="text-sm font-medium text-primary underline-offset-4 hover:underline"
         >
           Back to log in
         </button>

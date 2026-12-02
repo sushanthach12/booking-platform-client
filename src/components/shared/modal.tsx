@@ -24,7 +24,7 @@ function Modal({
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 duration-150" />
         <DialogPrimitive.Content
           className={cn(
-            "fixed left-[50%] top-[50%] z-50 w-full max-w-[480px] translate-x-[-50%] translate-y-[-50%]",
+            "fixed left-[50%] top-[50%] z-50 w-[calc(100%-2rem)] max-w-[480px] translate-x-[-50%] translate-y-[-50%]",
             "overflow-visible rounded-3xl bg-background shadow-xl",
             "flex flex-col",
             "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 duration-150",
@@ -54,7 +54,7 @@ function ModalHeader({
 }) {
   return (
     <div className={cn("px-6 pt-6 pb-4", className)}>
-      <DialogPrimitive.Title className="text-2xl font-semibold">
+      <DialogPrimitive.Title className="font-display text-2xl font-medium tracking-[-0.02em] text-foreground">
         {children}
       </DialogPrimitive.Title>
     </div>

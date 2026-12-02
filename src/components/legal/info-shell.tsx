@@ -3,26 +3,23 @@ import { Header } from "@/components/header";
 import type { ReactNode } from "react";
 
 interface InfoShellProps {
-  /** Small uppercase label above the title, e.g. "Legal — Privacy". */
-  eyebrow: string;
-  /** Leading part of the headline, rendered in the sans display weight. */
+  /** Leading part of the headline. */
   title: string;
-  /** Optional trailing word(s) rendered in italic terracotta to echo the marketing sections. */
+  /** Optional trailing word(s), set in a quieter tone to form a two-tone headline. */
   titleAccent?: string;
   /** Short standfirst paragraph under the headline. */
   intro?: string;
-  /** "Last updated …" / "Effective …" line, rendered as a small caps label. */
+  /** "Last updated …" / "Effective …" line shown under the intro. */
   meta?: string;
   children: ReactNode;
 }
 
 /**
  * Shared page chrome for the static information pages (Help, Contact, Privacy,
- * Terms). Reuses the site Header/Footer and mirrors the hero typography of the
- * marketing sections so the pages feel native to Stayly.
+ * Terms, How it works). Reuses the site Header/Footer and the homepage's
+ * display typography so the pages feel native to Stayly.
  */
 export function InfoShell({
-  eyebrow,
   title,
   titleAccent,
   intro,
@@ -30,84 +27,35 @@ export function InfoShell({
   children,
 }: InfoShellProps) {
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="flex min-h-screen flex-col bg-background">
       <Header />
 
       <main className="flex-1">
-        {/* Hero band */}
-        <section
-          style={{
-            background: "var(--background-muted)",
-            borderBottom: "1px solid rgba(42,59,46,0.08)",
-          }}
-        >
-          <div className="max-w-360 mx-auto px-6 lg:px-12 py-18 md:py-24">
+        <section className="bg-background-muted">
+          <div className="mx-auto max-w-360 px-6 py-16 md:py-20 lg:px-12">
             <div className="max-w-3xl">
-              <p
-                className="font-sans uppercase mb-6"
-                style={{
-                  fontSize: "11px",
-                  letterSpacing: "0.18em",
-                  color: "#C2724A",
-                }}
-              >
-                {eyebrow}
-              </p>
-
-              <h1
-                className="font-display font-semibold text-foreground mb-6"
-                style={{
-                  fontSize: "clamp(34px,5vw,60px)",
-                  lineHeight: "1.03",
-                  letterSpacing: "-0.04em",
-                }}
-              >
+              <h1 className="mb-5 text-balance font-display text-[clamp(34px,4.5vw,56px)] font-medium leading-[1.06] tracking-[-0.025em] text-foreground">
                 {title}
                 {titleAccent ? (
-                  <>
-                    {" "}
-                    <span
-                      className="font-display italic"
-                      style={{ color: "#C2724A", fontWeight: 400 }}
-                    >
-                      {titleAccent}
-                    </span>
-                  </>
+                  <span className="text-muted-foreground"> {titleAccent}</span>
                 ) : null}
               </h1>
 
               {intro ? (
-                <p
-                  style={{
-                    fontSize: "18px",
-                    lineHeight: "1.6",
-                    color: "#4A5A4D",
-                    maxWidth: "640px",
-                  }}
-                >
+                <p className="max-w-160 text-pretty text-base leading-relaxed text-foreground/75 sm:text-lg">
                   {intro}
                 </p>
               ) : null}
 
               {meta ? (
-                <p
-                  className="font-sans mt-7"
-                  style={{
-                    fontSize: "11px",
-                    letterSpacing: "0.1em",
-                    color: "#6B7A6E",
-                  }}
-                >
-                  {meta}
-                </p>
+                <p className="mt-6 text-sm text-muted-foreground">{meta}</p>
               ) : null}
             </div>
           </div>
         </section>
 
-        {/* Body */}
         <section className="bg-background">
-          <div className="max-w-360 mx-auto px-6 lg:px-12 py-16 md:py-20">
+          <div className="mx-auto max-w-360 px-6 py-14 md:py-20 lg:px-12">
             {children}
           </div>
         </section>

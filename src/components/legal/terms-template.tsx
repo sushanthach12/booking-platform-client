@@ -10,7 +10,6 @@ export function TermsTemplate() {
 
   return (
     <InfoShell
-      eyebrow="Legal — Terms"
       title="The terms we"
       titleAccent="play by."
       intro="The agreement between you and Stayly when you book a stay or list your place. Plain language, no surprises."
