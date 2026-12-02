@@ -1,11 +1,10 @@
-"use client";
-
 import { HeroSearchBar } from "@/components/shared/hero-search-bar";
+import { PropertyThumb } from "@/components/shared/property-thumb";
 import type { PropertyEntity } from "@/domain/entities";
-import Image from "next/image";
+import { cn } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils/currency";
+import { Check } from "lucide-react";
 import Link from "next/link";
-
-const PLACEHOLDER_IMAGE = "/next.svg";
 
 const TRUST_CAPABILITIES = [
   "Book directly with hosts",
@@ -13,73 +12,17 @@ const TRUST_CAPABILITIES = [
   "No hidden fees",
 ] as const;
 
-/**
- * Fixed polaroid placements for the hero stack. Real featured properties from
- * the homepage API are mapped onto these slots (up to three) — no demo data.
- */
-const POLAROID_SLOTS = [
-  {
-    style: {
-      top: "40px",
-      right: "220px",
-      width: "280px",
-      transform: "rotate(-7deg)",
-      padding: "12px 12px 36px",
-      boxShadow: "0 24px 48px -16px rgba(42,59,46,0.20), 0 1px 0 rgba(42,59,46,0.06)",
-      zIndex: 1,
-    },
-    aspectRatio: "4/5",
-    sizes: "280px",
-    captionSize: "17px",
-    showPrice: false,
-  },
-  {
-    style: {
-      top: "0",
-      right: "0",
-      width: "320px",
-      transform: "rotate(4deg)",
-      padding: "14px 14px 44px",
-      boxShadow: "0 28px 56px -16px rgba(42,59,46,0.28), 0 1px 0 rgba(42,59,46,0.08)",
-      zIndex: 2,
-    },
-    aspectRatio: "4/5",
-    sizes: "320px",
-    captionSize: "19px",
-    showPrice: true,
-  },
-  {
-    style: {
-      bottom: "0",
-      right: "170px",
-      width: "230px",
-      transform: "rotate(-3deg)",
-      padding: "10px 10px 32px",
-      boxShadow: "0 20px 40px -16px rgba(42,59,46,0.18), 0 1px 0 rgba(42,59,46,0.06)",
-      zIndex: 3,
-    },
-    aspectRatio: "5/4",
-    sizes: "230px",
-    captionSize: "15px",
-    showPrice: false,
-  },
-] as const;
+/** Max featured listings shown beside the hero copy. */
+const MAX_FEATURED = 3;
 
-type PolaroidSlot = (typeof POLAROID_SLOTS)[number];
-
-function priceLabel(p: PropertyEntity): string {
-  return `₹${Math.round(p.pricing.amount).toLocaleString("en-IN")}`;
-}
-
-/** A single featured-property polaroid linking to its detail page. */
-function FeaturedPolaroid({
+/** One featured listing: straight photo card with title, place and nightly price. */
+function FeaturedCard({
   property,
-  slot,
+  tall = false,
 }: {
   property: PropertyEntity;
-  slot: PolaroidSlot;
+  tall?: boolean;
 }) {
-  const image = property.images?.[0] ?? PLACEHOLDER_IMAGE;
   const location = [property.location.city, property.location.state]
     .filter(Boolean)
     .join(", ");
@@ -87,175 +30,94 @@ function FeaturedPolaroid({
   return (
     <Link
       href={`/properties/${property.id}`}
-      className="absolute block bg-white rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-      style={{ ...slot.style, textDecoration: "none" }}
+      className={cn(
+        "group flex flex-col rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4",
+        tall && "row-span-2",
+      )}
     >
-      <div
-        className="rounded-sm overflow-hidden bg-[#E8E2D5] relative"
-        style={{ aspectRatio: slot.aspectRatio }}
-      >
-        <Image
-          src={image}
+      <div className="relative min-h-40 flex-1 overflow-hidden rounded-2xl bg-muted">
+        <PropertyThumb
+          src={property.images?.[0]}
           alt={property.title}
-          fill
-          className="object-cover"
-          sizes={slot.sizes}
+          sizes="(max-width: 1024px) 50vw, 320px"
+          className="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
         />
       </div>
-      <div
-        className="flex items-baseline justify-between gap-2 mt-3"
-        style={{ padding: "0 4px" }}
-      >
-        <p
-          className="font-display italic truncate"
-          style={{ color: "#2A3B2E", fontSize: slot.captionSize }}
-        >
+      <div className="flex items-baseline justify-between gap-3 pt-3">
+        <p className="truncate font-display text-[15px] font-medium text-foreground">
           {property.title}
         </p>
-        {slot.showPrice && (
-          <p
-            className="font-sans font-semibold shrink-0"
-            style={{ color: "#2A3B2E", fontSize: "15px" }}
-          >
-            {priceLabel(property)}
-            <span style={{ fontSize: "10px", color: "#6B7A6E", fontWeight: 400 }}>
-              /n
-            </span>
-          </p>
-        )}
+        <p className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
+          {formatCurrency(property.pricing.amount)}
+          <span className="font-normal text-muted-foreground"> / night</span>
+        </p>
       </div>
       {location && (
-        <p
-          className="truncate"
-          style={{ padding: "0 4px", color: "#6B7A6E", fontSize: "11px" }}
-        >
-          {location}
-        </p>
+        <p className="truncate text-[13px] text-muted-foreground">{location}</p>
       )}
     </Link>
   );
 }
 
+/**
+ * Homepage hero: headline, price promise, inline search. When the API returns
+ * featured listings they sit in the right column as plain photo cards; with
+ * none, the hero is a single column (no placeholder imagery).
+ */
 export function HeroSection({ featured = [] }: { featured?: PropertyEntity[] }) {
-  const polaroids = featured.slice(0, POLAROID_SLOTS.length);
-  const hasFeatured = polaroids.length > 0;
+  const listings = featured.slice(0, MAX_FEATURED);
+  const hasFeatured = listings.length > 0;
 
   return (
     <section className="bg-background">
       <div
-        className={`max-w-360 mx-auto px-6 lg:px-12 pt-12 pb-16 sm:pt-16 sm:pb-20 lg:pt-24 lg:pb-28${
-          hasFeatured
-            ? " grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-16 items-center"
-            : ""
-        }`}
+        className={cn(
+          "mx-auto max-w-360 px-6 pt-12 pb-16 sm:pt-16 sm:pb-20 lg:px-12 lg:pt-24 lg:pb-28",
+          hasFeatured &&
+            "grid grid-cols-1 items-center gap-16 lg:grid-cols-[1.05fr_1fr]",
+        )}
       >
-        {/* ── Hero content ── */}
-        <div className={hasFeatured ? undefined : "max-w-200"}>
-          {/* H1 */}
-          <h1
-            className="font-display font-semibold text-foreground mb-6"
-            style={{
-              fontSize: "clamp(44px, 6.5vw, 96px)",
-              lineHeight: "1",
-              letterSpacing: "-0.035em",
-            }}
-          >
-            Find a stay
-            <br />
-            that feels
-            <br />
-            like{" "}
-            <span
-              className="font-display italic"
-              style={{ color: "#C2724A", fontWeight: 500 }}
-            >
-              India
-            </span>
-            .
+        <div className={hasFeatured ? undefined : "max-w-180"}>
+          <h1 className="mb-6 max-w-[14ch] text-balance font-display text-[clamp(40px,5vw,68px)] font-medium leading-[1.04] tracking-[-0.025em] text-foreground">
+            Find a stay that feels like{" "}
+            <span className="italic text-terracotta">India</span>.
           </h1>
 
-          {/* Subcopy */}
-          <p
-            className="text-[#4A5A4D] mb-10 max-w-120 text-pretty text-base sm:text-lg"
-            style={{ lineHeight: "1.6" }}
-          >
+          <p className="mb-10 max-w-120 text-pretty text-base leading-relaxed text-foreground/75 sm:text-lg">
             Heritage havelis, beach villas and homestays you book directly with
             the host. You pay in INR, and the price you see is the price you pay.
           </p>
 
-          {/* Inline search bar */}
           <div className="max-w-160">
             <HeroSearchBar />
           </div>
 
-          {/* Trust line — capabilities, not numbers */}
-          <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-6 text-[13px] text-muted-foreground">
+          <ul className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-muted-foreground">
             {TRUST_CAPABILITIES.map((cap) => (
               <li key={cap} className="flex items-center gap-2">
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-                  <path
-                    d="M3 7l3 3 5-6"
-                    stroke="#5C8A6B"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                <span>{cap}</span>
+                <Check className="size-3.5 text-primary" aria-hidden />
+                {cap}
               </li>
             ))}
           </ul>
         </div>
 
-        {/* ── Right column: featured-property polaroid stack ── */}
         {hasFeatured && (
-          <div className="relative hidden lg:block" style={{ height: "720px" }}>
-            {polaroids.map((property, i) => (
-              <FeaturedPolaroid
+          <div
+            className={cn(
+              "hidden h-130 gap-5 lg:grid",
+              listings.length === 1 && "grid-cols-1",
+              listings.length === 2 && "grid-cols-2",
+              listings.length === 3 && "grid-cols-2 grid-rows-2",
+            )}
+          >
+            {listings.map((property, i) => (
+              <FeaturedCard
                 key={property.id}
                 property={property}
-                slot={POLAROID_SLOTS[i]}
+                tall={i === 0 && listings.length === 3}
               />
             ))}
-
-            {/* Handwritten annotation */}
-            <div
-              className="absolute"
-              style={{ top: "480px", right: "430px", transform: "rotate(-6deg)", zIndex: 4 }}
-              aria-hidden
-            >
-              <p
-                className="font-display italic text-right"
-                style={{ color: "#C2724A", fontSize: "18px", lineHeight: "1.2", maxWidth: "160px" }}
-              >
-                a few hand-picked
-                <br />
-                stays for you →
-              </p>
-              <svg
-                width="80"
-                height="40"
-                viewBox="0 0 80 40"
-                fill="none"
-                style={{ position: "absolute", right: "-68px", top: "36px" }}
-              >
-                <path
-                  d="M2 4c20 0 50 18 72 32"
-                  stroke="#C2724A"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  fill="none"
-                />
-                <path
-                  d="M68 28l8 8-10 2"
-                  stroke="#C2724A"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  fill="none"
-                />
-              </svg>
-            </div>
           </div>
         )}
       </div>

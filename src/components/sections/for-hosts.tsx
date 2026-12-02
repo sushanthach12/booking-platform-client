@@ -1,10 +1,10 @@
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 const PROMISES = [
   {
     title: "No setup fee",
-    description: "Listing is free, always.",
+    description: "Listing your place is free.",
   },
   {
     title: "Flat commission",
@@ -20,26 +20,22 @@ const PROMISES = [
 export function ForHostsSection() {
   return (
     <section className="bg-background">
-      <div className="mx-auto max-w-360 px-4 py-16 sm:px-6 lg:px-12 lg:py-24">
+      <div className="mx-auto max-w-360 px-6 py-16 lg:px-12 lg:py-24">
         <div className="relative overflow-hidden rounded-[28px] bg-primary-dark px-6 py-12 sm:px-10 sm:py-14 lg:px-16 lg:py-18">
           <div className="relative max-w-170">
-            <h2 className="mb-6 text-balance font-display text-[clamp(32px,4vw,60px)] font-semibold leading-none tracking-[-0.04em] text-primary-foreground">
-              Got a place you&apos;d love to share?{" "}
-              <span className="block font-display font-medium italic text-warm-accent">
-                Tell us about it.
-              </span>
+            <h2 className="mb-5 text-balance font-display text-[clamp(28px,3.2vw,44px)] font-medium leading-tight tracking-[-0.02em] text-primary-foreground">
+              Got a place you&apos;d love to share? List it on Stayly.
             </h2>
 
-            <p className="mb-9 max-w-130 text-[17px] leading-[1.55] text-primary-foreground/70">
-              We&apos;re new and looking for our first hosts. Listing is free and
-              there&apos;s no subscription. We take a small flat commission only when
-              a guest books, and pay you in INR, straight to your bank.
+            <p className="mb-9 max-w-130 text-pretty text-[17px] leading-relaxed text-primary-foreground/75">
+              We&apos;re new and looking for our first hosts. There&apos;s no
+              subscription, and we only earn when a guest books.
             </p>
 
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="/become-host"
-                className="inline-flex items-center gap-2.5 rounded-full bg-warm-accent px-6.5 py-4 text-base font-semibold tracking-[-0.01em] text-primary-dark transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent focus-visible:ring-offset-2 focus-visible:ring-offset-primary-dark"
+                className="inline-flex items-center gap-2.5 rounded-full bg-warm-accent px-6.5 py-4 text-base font-semibold tracking-[-0.01em] text-warm-accent-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent focus-visible:ring-offset-2 focus-visible:ring-offset-primary-dark"
               >
                 List your place
                 <ArrowRight className="size-4" />
@@ -52,17 +48,13 @@ export function ForHostsSection() {
               </Link>
             </div>
 
-            {/* Promises, not stats */}
             <ul className="mt-12 grid max-w-145 grid-cols-1 gap-5 border-t border-primary-foreground/12 pt-7 sm:grid-cols-3 sm:gap-8">
               {PROMISES.map((p) => (
                 <li key={p.title}>
-                  <div className="mb-1.5 flex items-center gap-2">
-                    <Check className="size-4 shrink-0 text-warm-accent" strokeWidth={2.25} />
-                    <span className="text-[15px] font-semibold text-primary-foreground">
-                      {p.title}
-                    </span>
-                  </div>
-                  <p className="text-[13px] leading-normal text-primary-foreground/70">
+                  <p className="mb-1 text-[15px] font-semibold text-primary-foreground">
+                    {p.title}
+                  </p>
+                  <p className="text-sm leading-normal text-primary-foreground/75">
                     {p.description}
                   </p>
                 </li>

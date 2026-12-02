@@ -215,9 +215,10 @@ export function DateRangePicker({
         <PopoverTrigger asChild>
           <button
             type="button"
+            aria-label={`Check-in and check-out dates: ${displayDateRange()}`}
             className={cn(
               "w-full text-left text-base font-semibold text-foreground truncate outline-none",
-              !date?.from && "text-muted-foreground/50",
+              !date?.from && "font-normal text-muted-foreground",
               className,
             )}
           >

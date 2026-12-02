@@ -124,7 +124,7 @@ export function HeaderUserMenu({
             <DropdownMenuContent
               align="end"
               sideOffset={8}
-              className="w-60 p-1.5 rounded-xl border border-border shadow-[0_8px_30px_rgba(61,111,142,0.12)]"
+              className="w-60 p-1.5 rounded-xl border border-border shadow-[0_12px_32px_-12px_rgba(42,59,46,0.22)]"
             >
               {/* User identity block */}
               <div className="flex items-center gap-3 px-3 py-3 mb-1">

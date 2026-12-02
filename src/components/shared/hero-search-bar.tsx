@@ -12,7 +12,8 @@ import {
   setLocation,
   setLocationWithCoords,
 } from "@/store/slices/search-slice";
-import { CalendarDays, MapPin, Search } from "lucide-react";
+import { format } from "date-fns";
+import { CalendarDays, MapPin, Search, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { DateRange } from "react-day-picker";
 
@@ -40,9 +41,9 @@ export function HeroSearchBar() {
       params.set("lng", filters.longitude.toString());
     }
     if (filters.checkIn)
-      params.set("checkIn", filters.checkIn.toISOString().split("T")[0]);
+      params.set("checkIn", format(filters.checkIn, "yyyy-MM-dd"));
     if (filters.checkOut)
-      params.set("checkOut", filters.checkOut.toISOString().split("T")[0]);
+      params.set("checkOut", format(filters.checkOut, "yyyy-MM-dd"));
     const total =
       filters.guests.adults + filters.guests.children + filters.guests.infants;
     if (total > 1) params.set("guests", total.toString());
@@ -50,13 +51,13 @@ export function HeroSearchBar() {
   };
 
   return (
-    <div className="bg-white rounded-2xl border-2 border-primary/20 shadow-[0_12px_32px_-12px_rgba(42,59,46,0.18)] overflow-hidden">
+    <div className="bg-card rounded-2xl border border-border shadow-[0_12px_32px_-12px_rgba(42,59,46,0.18)] overflow-hidden">
       {/* Mobile: stacked rows / Desktop: single row */}
       <div className="flex flex-col lg:flex-row lg:items-stretch">
         {/* Where */}
         <div className="flex-[1.4] min-w-0 px-5 py-4 border-b border-border/60 lg:border-b-0 lg:border-r">
-          <p className="text-[11px] font-bold uppercase tracking-[0.8px] text-primary mb-1.5 flex items-center gap-1.5">
-            <MapPin className="size-3" />
+          <p className="text-xs font-medium text-muted-foreground mb-1 flex items-center gap-1.5">
+            <MapPin className="size-3.5" aria-hidden />
             Where
           </p>
           <LocationSearchInput
@@ -74,9 +75,9 @@ export function HeroSearchBar() {
                 : dispatch(setLocation(value))
             }
             onClear={() => dispatch(setLocation(""))}
-            placeholder="City or suburb…"
+            placeholder="City or area"
             showSearchIcon={false}
-            inputClassName="h-auto py-0 pl-0 pr-7 border-0 shadow-none ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 text-base font-semibold text-foreground placeholder:text-muted-foreground/50 bg-transparent"
+            inputClassName="h-auto py-0 pl-0 pr-7 border-0 shadow-none ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 text-base font-semibold text-foreground placeholder:font-normal placeholder:text-muted-foreground bg-transparent"
             popoverClassName="w-80 max-w-[90vw]"
             popoverSideOffset={24}
           />
@@ -84,8 +85,8 @@ export function HeroSearchBar() {
 
         {/* When — single date-range cell */}
         <div className="flex-1 min-w-0 px-5 py-4 border-b border-border/60 lg:border-b-0 lg:border-r">
-          <p className="text-[11px] font-bold uppercase tracking-[0.8px] text-primary mb-1.5 flex items-center gap-1.5">
-            <CalendarDays className="size-3" />
+          <p className="text-xs font-medium text-muted-foreground mb-1 flex items-center gap-1.5">
+            <CalendarDays className="size-3.5" aria-hidden />
             When
           </p>
           <DateRangePicker
@@ -100,7 +101,8 @@ export function HeroSearchBar() {
         {/* Guests + Search button — side by side on mobile */}
         <div className="flex lg:contents">
           <div className="flex-1 min-w-0 px-5 py-4 border-r border-border/60 lg:border-r">
-            <p className="text-[11px] font-bold uppercase tracking-[0.8px] text-primary mb-1.5">
+            <p className="text-xs font-medium text-muted-foreground mb-1 flex items-center gap-1.5">
+              <Users className="size-3.5" aria-hidden />
               Guests
             </p>
             <GuestSelector
@@ -114,7 +116,7 @@ export function HeroSearchBar() {
           <div className="p-2 flex items-stretch">
             <Button
               onClick={handleSearch}
-              className="bg-primary hover:bg-primary-dark text-white font-semibold px-6 gap-2 rounded-xl transition-colors duration-150 h-full text-base w-full lg:w-auto"
+              className="bg-primary hover:bg-primary-dark text-primary-foreground font-semibold px-6 gap-2 rounded-xl transition-colors duration-150 h-full text-base w-full lg:w-auto"
             >
               <Search className="size-5 shrink-0" />
               <span>Search</span>

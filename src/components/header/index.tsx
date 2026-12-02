@@ -58,13 +58,7 @@ export function Header({ hostDashboard = false }: { hostDashboard?: boolean }) {
   return (
     <>
       <header
-        className="sticky top-0 z-50 border-b"
-        style={{
-          background: "rgba(255,255,255,0.86)",
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)",
-          borderColor: "rgba(42,59,46,0.06)",
-        }}
+        className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-md"
         data-header
       >
         <div className="max-w-360 mx-auto px-6 lg:px-12 h-16 flex items-center justify-between gap-6">
@@ -77,16 +71,8 @@ export function Header({ hostDashboard = false }: { hostDashboard?: boolean }) {
                   <Link
                     key={href}
                     href={href}
-                    className="relative text-sm font-medium transition-colors text-[#5A6A5C] hover:text-foreground"
-                    style={
-                      isActive(href)
-                        ? {
-                            color: "#1F2E22",
-                            paddingBottom: "4px",
-                            borderBottom: "1.5px solid #1F2E22",
-                          }
-                        : {}
-                    }
+                    aria-current={isActive(href) ? "page" : undefined}
+                    className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:underline-offset-8"
                   >
                     {label}
                   </Link>
@@ -114,7 +100,9 @@ export function Header({ hostDashboard = false }: { hostDashboard?: boolean }) {
             variant="ghost"
             className="md:hidden p-2 rounded-lg transition-colors text-muted-foreground hover:bg-muted"
             onClick={() => setMobileOpen((v) => !v)}
-            aria-label="Toggle menu"
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-menu"
           >
             {mobileOpen ? (
               <X className="size-5" />
@@ -126,13 +114,10 @@ export function Header({ hostDashboard = false }: { hostDashboard?: boolean }) {
 
         {/* Mobile drawer */}
         <div
-          className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out border-t ${
-            mobileOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
+          id="mobile-menu"
+          className={`md:hidden overflow-hidden border-t border-border bg-background transition-all duration-300 ease-out ${
+            mobileOpen ? "max-h-96 opacity-100" : "invisible max-h-0 opacity-0"
           }`}
-          style={{
-            background: "rgba(255,255,255,0.96)",
-            borderColor: "rgba(42,59,46,0.06)",
-          }}
         >
           <div className="px-6 py-5 flex flex-col gap-1">
             {NAV_LINKS.map(({ href, label }) => (
@@ -140,7 +125,7 @@ export function Header({ hostDashboard = false }: { hostDashboard?: boolean }) {
                 key={href}
                 href={href}
                 onClick={() => setMobileOpen(false)}
-                className="px-3 py-3 text-sm font-medium text-[#5A6A5C] hover:text-foreground hover:bg-muted rounded-lg transition-colors"
+                className="px-3 py-3 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors"
               >
                 {label}
               </Link>
@@ -191,7 +176,7 @@ export function Header({ hostDashboard = false }: { hostDashboard?: boolean }) {
                     }}
                     className="w-full py-3 text-sm font-bold rounded-xl bg-primary hover:bg-primary-dark text-primary-foreground transition-all"
                   >
-                    Sign in
+                    Log in
                   </Button>
                 )}
               </>

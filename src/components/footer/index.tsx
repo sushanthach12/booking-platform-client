@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AppLogo from "../shared/app-logo";
 
 const FOOTER_LINKS = [
   { label: "Help", href: "/help" },
@@ -8,33 +9,19 @@ const FOOTER_LINKS = [
   { label: "Terms", href: "/terms" },
 ] as const;
 
+/** Site footer: wordmark, utility links and copyright. */
 export function Footer() {
   return (
-    <footer
-      style={{
-        background: "var(--background-muted)",
-        borderTop: "1px solid rgba(42,59,46,0.08)",
-      }}
-    >
-      <div
-        className="max-w-360 mx-auto px-6 lg:px-12 py-9 flex items-center justify-between flex-wrap gap-6"
-      >
-        {/* Left: wordmark + links */}
-        <div className="flex items-center gap-8 flex-wrap">
-          <Link
-            href="/"
-            className="font-sans font-extrabold text-foreground"
-            style={{ fontSize: "18px", letterSpacing: "-0.04em", textDecoration: "none" }}
-          >
-            stayly
-          </Link>
-          <nav className="flex gap-5 flex-wrap">
+    <footer className="border-t border-border bg-background-muted">
+      <div className="mx-auto flex max-w-360 flex-wrap items-center justify-between gap-6 px-6 py-9 lg:px-12">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+          <AppLogo className="[&>span]:text-lg" />
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
             {FOOTER_LINKS.map(({ label, href }) => (
               <Link
                 key={label}
                 href={href}
-                className="transition-colors hover:text-foreground"
-                style={{ fontSize: "13px", color: "#4A5A4D", textDecoration: "none" }}
+                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
               >
                 {label}
               </Link>
@@ -42,12 +29,8 @@ export function Footer() {
           </nav>
         </div>
 
-        {/* Right: copyright */}
-        <p
-          className="font-sans"
-          style={{ fontSize: "11px", letterSpacing: "0.10em", color: "#6B7A6E" }}
-        >
-          © STAYLY · 2026
+        <p className="text-[13px] text-muted-foreground">
+          © {new Date().getFullYear()} Stayly
         </p>
       </div>
     </footer>
