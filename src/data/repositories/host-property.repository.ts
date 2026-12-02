@@ -4,7 +4,7 @@ import type {
   IImageUploadMetadata,
   IOnboardingDraftResume,
 } from '@/domain/entities';
-import { AMENITIES } from '@/domain/entities';
+import { AMENITIES, DEFAULT_PROPERTY_COORDINATES } from '@/domain/entities';
 import { ApiError, request, requestVoid } from '@/domain/http';
 import type { IHostPropertyRepository } from '@/domain/interfaces';
 import { getJsonHeaders } from '@/lib/utils/auth-headers';
@@ -265,10 +265,10 @@ function normalizePublishedResponse(
     state: loc.state ?? '',
     country: loc.country ?? '',
     postalCode: loc.postalCode ?? '',
-    latitude: Number(loc.latitude ?? 40.7128),
-    longitude: Number(loc.longitude ?? -74.006),
+    latitude: Number(loc.latitude ?? DEFAULT_PROPERTY_COORDINATES.latitude),
+    longitude: Number(loc.longitude ?? DEFAULT_PROPERTY_COORDINATES.longitude),
     basePrice: Number(pp.basePrice ?? 0),
-    currency: pp.currency ?? 'USD',
+    currency: pp.currency ?? 'INR',
     minNights: Number(pp.minNights ?? 1),
     maxNights: Number(pp.maxNights ?? 30),
     maxGuests: Number(pp.maxGuests ?? 1),

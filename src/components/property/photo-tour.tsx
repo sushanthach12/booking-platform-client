@@ -189,7 +189,6 @@ export default function PhotoTour({
                     fill
                     className="object-cover transition-transform duration-1000 group-hover:scale-[1.04]"
                     sizes="(min-width: 768px) 576px, 100vw"
-                    priority={index < 2}
                     loading={index < 2 ? "eager" : "lazy"}
                   />
                 </div>

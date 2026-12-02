@@ -13,6 +13,8 @@ interface PropertyListingCardProps {
   property: PropertyEntity;
   queryString?: string;
   className?: string;
+  /** Load the image eagerly — set for cards in the first visible row. */
+  eager?: boolean;
 }
 
 function formatPriceParts(p: PropertyEntity["pricing"]): {
@@ -34,6 +36,7 @@ export function PropertyListingCard({
   property,
   queryString,
   className,
+  eager = false,
 }: PropertyListingCardProps) {
   const imageUrl = property.images[0];
   const location = [property.location.city, property.location.state]
@@ -73,6 +76,7 @@ export function PropertyListingCard({
             fill
             className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1536px) 25vw, 20vw"
+            loading={eager ? "eager" : "lazy"}
           />
         ) : (
           <div className="flex size-full items-center justify-center bg-muted text-muted-subtle">

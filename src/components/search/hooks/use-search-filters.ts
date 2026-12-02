@@ -6,6 +6,8 @@ import type { DateRange } from "react-day-picker";
 
 interface UseSearchFiltersParams {
   category?: string;
+  /** Initial property type from the `?type=` param, e.g. "villa". */
+  propertyType?: string;
   /** Initial destination, e.g. from the hero search bar's `?location=` param. */
   location?: string;
   /** Initial latitude of the searched place from the `?lat=` param. */
@@ -102,6 +104,7 @@ export function useSearchFilters(data: UseSearchFiltersParams) {
     ...defaultFilters,
     dateRange: getInitialDateRange(data.checkIn, data.checkOut),
     categoryQuery: data.category || "",
+    propertyTypes: data.propertyType ? [data.propertyType.toLowerCase()] : [],
     locationQuery: data.location || "",
     latitude: data.latitude ?? null,
     longitude: data.longitude ?? null,

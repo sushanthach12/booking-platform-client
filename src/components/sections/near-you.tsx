@@ -10,14 +10,18 @@ import { LocationModal } from "./location-modal";
 
 const PLACEHOLDER_IMAGE = "/next.svg";
 
-/** Short "5 guests · 2 beds" line, falling back to the property type. */
-function detailLine(p: PropertyEntity): string {
+const plural = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+
+/**
+ * Short "5 guests · 2 beds" line, or null when the listing has no capacity
+ * data (the type already shows in the location label above it).
+ */
+function detailLine(p: PropertyEntity): string | null {
   const parts: string[] = [];
-  if (p.maxGuests) parts.push(`${p.maxGuests} guests`);
-  if (p.beds) parts.push(`${p.beds} beds`);
-  if (p.bathrooms) parts.push(`${p.bathrooms} baths`);
-  if (parts.length > 0) return parts.join(" · ");
-  return p.type ?? "Entire place";
+  if (p.maxGuests) parts.push(plural(p.maxGuests, "guest"));
+  if (p.beds) parts.push(plural(p.beds, "bed"));
+  if (p.bathrooms) parts.push(plural(Number(p.bathrooms), "bath"));
+  return parts.length > 0 ? parts.join(" · ") : null;
 }
 
 function NearYouCard({ property }: { property: PropertyEntity }) {
@@ -28,6 +32,7 @@ function NearYouCard({ property }: { property: PropertyEntity }) {
     .filter(Boolean)
     .join(" · ")
     .toUpperCase();
+  const details = detailLine(property);
 
   return (
     <Link
@@ -96,9 +101,13 @@ function NearYouCard({ property }: { property: PropertyEntity }) {
         >
           {property.title}
         </p>
-        <p className="text-muted-foreground mb-3.5" style={{ fontSize: "13px" }}>
-          {detailLine(property)}
-        </p>
+        {details ? (
+          <p className="text-muted-foreground mb-3.5" style={{ fontSize: "13px" }}>
+            {details}
+          </p>
+        ) : (
+          <div className="mb-3.5" />
+        )}
         <div className="flex items-baseline justify-between">
           <div>
             <span className="font-semibold text-foreground" style={{ fontSize: "17px" }}>

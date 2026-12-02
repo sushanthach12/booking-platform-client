@@ -8,6 +8,10 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { useAuthGuard } from "@/hooks/use-auth-guard";
 import { getBookingUseCase } from "@/domain/di";
 import { buildBookingQuery } from "@/lib/utils/booking-params";
+import {
+  CANCELLATION_POLICY_SUMMARY,
+  resolveCancellationPolicy,
+} from "@/lib/utils/cancellation-policy";
 import type { PropertyDetailViewState } from "@/lib/utils/map-property";
 import { addDays, differenceInDays, startOfDay } from "date-fns";
 import { useRouter } from "next/navigation";
@@ -21,6 +25,9 @@ function getDefaultDateRange(): DateRange {
     to: addDays(today, 2),
   };
 }
+
+/** Fallback guest cap when a listing doesn't report its own maximum. */
+const DEFAULT_MAX_GUESTS = 16;
 
 interface GuestCount {
   adults: number;
@@ -97,7 +104,7 @@ export function BookingWidget({
   };
 
   const calculateNights = () => {
-    if (!dateRange?.from || !dateRange?.to) return 1;
+    if (!dateRange?.from || !dateRange?.to) return 0;
     return differenceInDays(dateRange.to, dateRange.from);
   };
 
@@ -119,10 +126,10 @@ export function BookingWidget({
       <Card className={className}>
         <CardHeader>
           <div className="flex justify-start items-end">
-            <span className="text-2xl font-bold underline lg:text-3xl">
+            <span className="text-2xl font-bold tabular-nums lg:text-3xl">
               ₹{property.pricing.amount.toLocaleString("en-IN")}
             </span>
-            <span className="pl-2 text-lg lg:text-xl">/night</span>
+            <span className="pl-1.5 text-base text-muted-foreground">/ night</span>
           </div>
         </CardHeader>
         <CardContent className="space-y-4 pt-2">
@@ -138,26 +145,32 @@ export function BookingWidget({
               <GuestSelector
                 value={guestCount}
                 onChange={setGuestCount}
-                maxGuests={16}
+                maxGuests={property.maxGuests ?? DEFAULT_MAX_GUESTS}
                 variant="block"
               />
             </div>
           </div>
 
-          {/* Cancellation policy */}
-          <div className="rounded-lg bg-muted/50 px-3 py-2 text-center text-sm text-muted-foreground lg:text-base">
-            Free cancellation before 48 hours
-          </div>
+          {/* Cancellation policy — summary of this listing's actual tier */}
+          <p className="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
+            {
+              CANCELLATION_POLICY_SUMMARY[
+                resolveCancellationPolicy(property.cancellationPolicy)
+              ]
+            }
+          </p>
 
           {/* Availability feedback */}
           {availabilityError ? (
-            <p className="text-xs text-destructive text-center">
+            <p role="alert" className="text-xs text-destructive text-center">
               {availabilityError}
             </p>
           ) : (
-            <p className="text-xs text-muted-foreground text-center">
-              Select dates to check availability
-            </p>
+            (!dateRange?.from || !dateRange?.to) && (
+              <p className="text-xs text-muted-foreground text-center">
+                Select check-in and checkout to see the total
+              </p>
+            )
           )}
 
           {/* Reserve: checks availability then navigates to book page */}
@@ -205,9 +218,9 @@ export function BookingWidget({
           )}
 
           {/* Additional Info */}
-          <div className="text-xs text-muted-foreground space-y-1 lg:text-sm">
-            <p>You won&apos;t be charged yet</p>
-          </div>
+          <p className="text-center text-xs text-muted-foreground">
+            You won&apos;t be charged yet
+          </p>
         </CardContent>
       </Card>
       <AuthDialog open={authOpen} onOpenChange={setAuthOpen} />

@@ -239,9 +239,9 @@ export function DateRangePicker({
     const checkInLabel = "CHECK-IN";
     const checkOutLabel = "CHECKOUT";
     const checkInValue = date?.from
-      ? format(date.from, "M/d/yyyy")
+      ? format(date.from, "d MMM yyyy")
       : "Add date";
-    const checkOutValue = date?.to ? format(date.to, "M/d/yyyy") : "Add date";
+    const checkOutValue = date?.to ? format(date.to, "d MMM yyyy") : "Add date";
     return (
       <Popover>
         <PopoverTrigger asChild>

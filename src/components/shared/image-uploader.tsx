@@ -249,7 +249,7 @@ export const ImageUploader = ({
                   fill
                   className="object-cover transition-transform duration-500 hover:scale-105"
                   sizes="(min-width: 1024px) 60vw, 100vw"
-                  priority
+                  loading="eager"
                 />
                 <span className="absolute top-3 left-3 bg-black/60 text-white text-xs font-semibold px-2.5 py-1 rounded-full pointer-events-none">
                   {labels[0]}

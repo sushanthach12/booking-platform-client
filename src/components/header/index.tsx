@@ -14,13 +14,9 @@ import UserAvatar from "../shared/user-avatar";
 import { Button } from "../ui/button";
 import { HeaderUserMenu } from "./header-user-menu";
 import { LanguageSwitcher } from "./language-switcher";
+import { STAY_NAV_LINKS } from "./nav-links";
 
-const NAV_LINKS = [
-  { href: "/search", label: "Stays" },
-  { href: "/search?type=heritage", label: "Heritage" },
-  { href: "/search?type=villa", label: "Villas" },
-  { href: "/search?type=homestay", label: "Homestays" },
-];
+const NAV_LINKS = STAY_NAV_LINKS;
 
 export function Header({ hostDashboard = false }: { hostDashboard?: boolean }) {
   const router = useRouter();

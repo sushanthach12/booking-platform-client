@@ -2,7 +2,10 @@
 
 import { Button } from "@/components/ui/button";
 import { getAuthUseCase, getHostPropertyUseCase } from "@/domain/di";
-import { IBecomeHostPropertyFormData } from "@/domain/entities";
+import {
+  DEFAULT_PROPERTY_COORDINATES,
+  IBecomeHostPropertyFormData,
+} from "@/domain/entities";
 import { useAppSelector } from "@/hooks/redux";
 
 import { COOKIE_KEYS, getCookie } from "@/lib/utils/cookies";
@@ -53,8 +56,8 @@ export function BecomeAHostTemplate() {
     state: "",
     country: "",
     postalCode: "",
-    latitude: 12.9716,
-    longitude: 77.5946,
+    latitude: DEFAULT_PROPERTY_COORDINATES.latitude,
+    longitude: DEFAULT_PROPERTY_COORDINATES.longitude,
     basePrice: 0,
     currency: "INR",
     minNights: 1,

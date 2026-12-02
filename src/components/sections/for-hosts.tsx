@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import Link from "next/link";
 
 const PROMISES = [
@@ -16,108 +16,62 @@ const PROMISES = [
   },
 ] as const;
 
+/** Homepage host-acquisition band: the flat-commission pitch and CTAs. */
 export function ForHostsSection() {
   return (
     <section className="bg-background">
-      <div className="max-w-360 mx-auto px-6 lg:px-12 py-24">
-        <div
-          className="relative overflow-hidden"
-          style={{ background: "#1F2E22", borderRadius: "28px", padding: "72px 64px" }}
-        >
-          {/* Content */}
+      <div className="mx-auto max-w-360 px-4 py-16 sm:px-6 lg:px-12 lg:py-24">
+        <div className="relative overflow-hidden rounded-[28px] bg-primary-dark px-6 py-12 sm:px-10 sm:py-14 lg:px-16 lg:py-18">
           <div className="relative max-w-170">
-            <p
-              className="font-mono uppercase mb-6"
-              style={{ fontSize: "11px", letterSpacing: "0.18em", color: "#D9A05B" }}
-            >
+            <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.18em] text-warm-accent">
               04 — For hosts
             </p>
 
-            <h2
-              className="font-sans font-semibold text-primary-foreground mb-6"
-              style={{ fontSize: "clamp(32px,4vw,60px)", lineHeight: "1", letterSpacing: "-0.04em" }}
-            >
-              Got a place you&apos;d
-              <br />
-              love to share?
-              <br />
-              <span className="font-display italic" style={{ color: "#D9A05B", fontWeight: 400 }}>
+            <h2 className="mb-6 text-balance font-sans text-[clamp(32px,4vw,60px)] font-semibold leading-none tracking-[-0.04em] text-primary-foreground">
+              Got a place you&apos;d love to share?{" "}
+              <span className="block font-display font-normal italic text-warm-accent">
                 Tell us about it.
               </span>
             </h2>
 
-            <p
-              className="mb-9 max-w-130"
-              style={{ fontSize: "17px", lineHeight: "1.55", color: "#B5B4AF" }}
-            >
+            <p className="mb-9 max-w-130 text-[17px] leading-[1.55] text-primary-foreground/70">
               We&apos;re a new platform looking for our first hosts. No setup fee, no
               subscription — we only earn a small flat commission when your property
               gets booked. Payouts in INR, straight to your bank.
             </p>
 
-            <div className="flex gap-3 items-center flex-wrap">
+            <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="/become-host"
-                className="inline-flex items-center gap-2.5 font-semibold transition-opacity hover:opacity-90"
-                style={{
-                  padding: "16px 26px",
-                  background: "#D9A05B",
-                  color: "#1F2E22",
-                  borderRadius: "999px",
-                  fontSize: "16px",
-                  textDecoration: "none",
-                  letterSpacing: "-0.01em",
-                }}
+                className="inline-flex items-center gap-2.5 rounded-full bg-warm-accent px-6.5 py-4 text-base font-semibold tracking-[-0.01em] text-primary-dark transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent focus-visible:ring-offset-2 focus-visible:ring-offset-primary-dark"
               >
                 List your place
                 <ArrowRight className="size-4" />
               </Link>
               <Link
                 href="/how-it-works"
-                className="inline-flex items-center gap-2 font-medium transition-colors hover:text-primary-foreground"
-                style={{
-                  padding: "16px 22px",
-                  color: "#FBF8F2",
-                  border: "1px solid rgba(251,248,242,0.20)",
-                  borderRadius: "999px",
-                  fontSize: "16px",
-                  textDecoration: "none",
-                }}
+                className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/20 px-5.5 py-4 text-base font-medium text-primary-foreground transition-colors hover:border-primary-foreground/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/60"
               >
                 How it works
               </Link>
             </div>
 
             {/* Promises, not stats */}
-            <div
-              className="grid grid-cols-3 gap-8 mt-12 pt-7"
-              style={{ borderTop: "1px solid rgba(251,248,242,0.12)", maxWidth: "580px" }}
-            >
+            <ul className="mt-12 grid max-w-145 grid-cols-1 gap-5 border-t border-primary-foreground/12 pt-7 sm:grid-cols-3 sm:gap-8">
               {PROMISES.map((p) => (
-                <div key={p.title}>
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                      <path
-                        d="M3 8l3 3 7-7"
-                        stroke="#D9A05B"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                    <span
-                      className="font-sans font-semibold text-primary-foreground"
-                      style={{ fontSize: "15px" }}
-                    >
+                <li key={p.title}>
+                  <div className="mb-1.5 flex items-center gap-2">
+                    <Check className="size-4 shrink-0 text-warm-accent" strokeWidth={2.25} />
+                    <span className="text-[15px] font-semibold text-primary-foreground">
                       {p.title}
                     </span>
                   </div>
-                  <p style={{ fontSize: "12px", color: "#B5B4AF", lineHeight: "1.5" }}>
+                  <p className="text-[13px] leading-normal text-primary-foreground/70">
                     {p.description}
                   </p>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </div>
       </div>

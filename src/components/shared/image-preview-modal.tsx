@@ -146,7 +146,7 @@ export function ImagePreviewModal({
                   fill
                   className="object-contain"
                   sizes="(min-width: 1024px) 80vw, 100vw"
-                  priority={open}
+                  loading={open ? "eager" : "lazy"}
                 />
               </div>
             </div>

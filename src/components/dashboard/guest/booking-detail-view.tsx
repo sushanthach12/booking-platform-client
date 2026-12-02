@@ -378,7 +378,7 @@ export function BookingDetailView({ bookingId }: Props) {
             fill
             sizes="100vw"
             className="object-cover"
-            priority
+            loading="eager"
           />
           <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent" />
           <div className="absolute bottom-0 left-0 right-0 p-6">

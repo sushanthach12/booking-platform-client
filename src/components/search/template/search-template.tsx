@@ -29,6 +29,7 @@ export const SearchTemplate = () => {
 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const categoryParam = params.get("category") ?? "";
+  const typeParam = params.get("type") ?? "";
   const locationParam = params.get("location") ?? "";
   const latParam = Number(params.get("lat"));
   const lngParam = Number(params.get("lng"));
@@ -43,6 +44,7 @@ export const SearchTemplate = () => {
 
   const { filters, updateFilters, clearFilters } = useSearchFilters({
     category: categoryParam,
+    propertyType: typeParam,
     location: locationParam,
     latitude: hasGeoParams ? latParam : undefined,
     longitude: hasGeoParams ? lngParam : undefined,
@@ -104,10 +106,9 @@ export const SearchTemplate = () => {
   return (
     <div className="min-h-screen w-full flex flex-col bg-background">
       <SearchHeader
-        locationQuery={filters.locationQuery}
-        categoryQuery={filters.categoryQuery}
-        onLocationQueryChange={(value) =>
-          updateFilters({ locationQuery: value })
+        propertyTypes={filters.propertyTypes}
+        onPropertyTypesChange={(types) =>
+          updateFilters({ propertyTypes: types })
         }
       />
 

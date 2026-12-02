@@ -28,7 +28,7 @@ export function ImageGallery({
     return (
       <div
         className={cn(
-          "relative aspect-3/1 max-h-[340px] w-full overflow-hidden rounded-xl bg-stone-100 flex items-center justify-center border border-stone-200",
+          "relative aspect-3/1 max-h-[340px] w-full overflow-hidden rounded-xl bg-muted flex items-center justify-center border border-border",
           className,
         )}
       >
@@ -42,7 +42,7 @@ export function ImageGallery({
       <Link
         href={photosHref}
         className={cn(
-          "grid gap-2 w-full overflow-hidden rounded-xl bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2",
+          "grid gap-2 w-full overflow-hidden rounded-xl bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           occupied === 1 && "grid-cols-1 aspect-16/7",
           occupied === 2 && "grid-cols-2 aspect-16/7",
           occupied === 3 &&
@@ -55,7 +55,7 @@ export function ImageGallery({
         <div
           className={cn(
             "relative min-h-0 overflow-hidden group",
-            occupied > 1 ? "row-span-2 rounded-l-xl" : "rounded-xl",
+            occupied >= 3 && "row-span-2",
           )}
         >
           <Image
@@ -63,7 +63,8 @@ export function ImageGallery({
             alt={`${title} - Cover`}
             fill
             className="object-cover transition-transform duration-500 group-hover:scale-105"
-            priority
+            loading="eager"
+            fetchPriority="high"
             sizes="(min-width: 1024px) 60vw, 100vw"
           />
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors pointer-events-none" />
@@ -74,21 +75,15 @@ export function ImageGallery({
 
         {/* Subsequent images (up to 4 more) */}
         {images.slice(1, 5).map((url, i) => {
-          const isTopRight = i === 1 || (occupied === 3 && i === 0);
-          const isBottomRight =
-            (occupied === 3 && i === 1) ||
-            (occupied >= 5 && i === 3) ||
-            (occupied === 4 && i === 2);
+          // With exactly 4 photos the last one spans the bottom-right pair.
           const isWideBottom = occupied === 4 && i === 2;
 
           return (
             <div
               key={`${url}-${i}`}
               className={cn(
-                "relative min-h-0 overflow-hidden group bg-stone-200",
-                isTopRight ? "rounded-tr-xl" : "",
-                isBottomRight ? "rounded-br-xl" : "",
-                isWideBottom ? "col-span-2" : "",
+                "relative min-h-0 overflow-hidden group bg-secondary",
+                isWideBottom && "col-span-2",
               )}
             >
               <Image
@@ -108,7 +103,7 @@ export function ImageGallery({
         <Button
           variant="secondary"
           size="sm"
-          className="absolute bottom-4 right-4 rounded-lg shadow-lg bg-white/90 backdrop-blur-sm border-stone-200 hover:bg-white gap-2 font-semibold"
+          className="absolute bottom-4 right-4 rounded-lg shadow-lg bg-card/95 border-border hover:bg-card gap-2 font-semibold"
           asChild
         >
           <Link href={photosHref}>

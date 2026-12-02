@@ -1,4 +1,13 @@
 /** Values must match backend `EPropertyType` enum exactly. */
+/**
+ * Map centre used before a host pins their property (Bengaluru). Shared by the
+ * onboarding wizard and the listing editor so neither invents a location.
+ */
+export const DEFAULT_PROPERTY_COORDINATES = {
+  latitude: 12.9716,
+  longitude: 77.5946,
+} as const;
+
 export const PROPERTY_TYPES = [
   "apartment",
   "house",

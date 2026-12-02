@@ -153,10 +153,12 @@ function BentoTile({ dest }: { dest: Destination }) {
   return (
     <Link
       href={`/search?location=${encodeURIComponent(dest.city)}`}
-      className="group relative block overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      // Mobile: 2-up tiles with the lead tile full width; the authored bento
+      // spans apply from `sm` up via CSS variables.
+      className="group relative block overflow-hidden max-sm:first:col-span-2 sm:[grid-column:span_var(--col-span)] sm:[grid-row:span_var(--row-span)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       style={{
-        gridColumn: `span ${dest.span.col}`,
-        gridRow: `span ${dest.span.row}`,
+        ["--col-span" as string]: dest.span.col,
+        ["--row-span" as string]: dest.span.row,
         borderRadius: "18px",
         color: isImage ? "#FBF8F2" : undefined,
         textDecoration: "none",
@@ -170,7 +172,7 @@ function BentoTile({ dest }: { dest: Destination }) {
           alt={dest.city}
           fill
           className="object-cover transition-transform duration-500 group-hover:scale-105"
-          sizes={`${Math.round((dest.span.col / 12) * 1440)}px`}
+          sizes={`(max-width: 640px) 50vw, ${Math.round((dest.span.col / 12) * 1440)}px`}
         />
       )}
       {/* Gradient overlay */}
@@ -225,11 +227,8 @@ export function FeaturedDestinations({
           </Link>
         </div>
 
-        {/* 12-col bento grid, 140px auto rows */}
-        <div
-          className="grid gap-4"
-          style={{ gridTemplateColumns: "repeat(12, 1fr)", gridAutoRows: "140px" }}
-        >
+        {/* 2-col on mobile; 12-col bento grid with 140px auto rows from `sm` */}
+        <div className="grid auto-rows-[140px] grid-cols-2 gap-3 sm:grid-cols-12 sm:gap-4">
           {tiles.map((dest) => (
             <BentoTile key={dest.slug} dest={dest} />
           ))}

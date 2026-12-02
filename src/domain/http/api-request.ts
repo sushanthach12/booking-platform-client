@@ -74,9 +74,9 @@ async function send(
   // Debug aid: log the exact server-side request as a curl command (includes
   // the resolved origin URL and any x-origin-key header) so it can be replayed
   // from the deploy host. Server-only; opt-in per call via `logCurl`.
-  if (logCurl && typeof window === 'undefined') {
-    console.info('[api] curl:', toCurl(url, init));
-  }
+  // if (logCurl && typeof window === 'undefined') {
+  //   console.info('[api] curl:', toCurl(url, init));
+  // }
 
   let res: Response;
   try {

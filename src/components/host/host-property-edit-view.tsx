@@ -12,7 +12,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getHostPropertyUseCase } from "@/domain/di";
-import type { IBecomeHostPropertyFormData } from "@/domain/entities";
+import {
+  DEFAULT_PROPERTY_COORDINATES,
+  type IBecomeHostPropertyFormData,
+} from "@/domain/entities";
 import { useAppDispatch, useAppSelector } from "@/hooks/redux";
 import { uploadActions } from "@/store/actions/upload.actions";
 import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
@@ -40,8 +43,8 @@ const DEFAULT_FORM: IBecomeHostPropertyFormData = {
   state: "",
   country: "",
   postalCode: "",
-  latitude: 40.7128,
-  longitude: -74.006,
+  latitude: DEFAULT_PROPERTY_COORDINATES.latitude,
+  longitude: DEFAULT_PROPERTY_COORDINATES.longitude,
   basePrice: 0,
   currency: "INR",
   minNights: 1,
@@ -67,8 +70,10 @@ function EditLocationStep({
   >;
 }) {
   const mapValue: MapLocation = {
-    latitude: Number(formData.latitude) || 40.7128,
-    longitude: Number(formData.longitude) || -74.006,
+    latitude:
+      Number(formData.latitude) || DEFAULT_PROPERTY_COORDINATES.latitude,
+    longitude:
+      Number(formData.longitude) || DEFAULT_PROPERTY_COORDINATES.longitude,
     addressLine1: formData.addressLine1,
     addressLine2: formData.addressLine2,
     city: formData.city,

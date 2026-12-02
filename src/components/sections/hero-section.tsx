@@ -51,15 +51,15 @@ const POLAROID_SLOTS = [
   {
     style: {
       bottom: "0",
-      right: "180px",
-      width: "240px",
+      right: "170px",
+      width: "230px",
       transform: "rotate(-3deg)",
       padding: "10px 10px 32px",
       boxShadow: "0 20px 40px -16px rgba(42,59,46,0.18), 0 1px 0 rgba(42,59,46,0.06)",
       zIndex: 3,
     },
     aspectRatio: "5/4",
-    sizes: "240px",
+    sizes: "230px",
     captionSize: "15px",
     showPrice: false,
   },
@@ -225,7 +225,7 @@ export function HeroSection({ featured = [] }: { featured?: PropertyEntity[] }) 
 
         {/* ── Right column: featured-property polaroid stack ── */}
         {hasFeatured && (
-          <div className="relative hidden lg:block" style={{ height: "580px" }}>
+          <div className="relative hidden lg:block" style={{ height: "720px" }}>
             {polaroids.map((property, i) => (
               <FeaturedPolaroid
                 key={property.id}
@@ -237,7 +237,7 @@ export function HeroSection({ featured = [] }: { featured?: PropertyEntity[] }) 
             {/* Handwritten annotation */}
             <div
               className="absolute"
-              style={{ top: "140px", right: "360px", transform: "rotate(-6deg)" }}
+              style={{ top: "480px", right: "430px", transform: "rotate(-6deg)", zIndex: 4 }}
               aria-hidden
             >
               <p
