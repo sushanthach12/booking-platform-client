@@ -68,18 +68,17 @@ export function PropertyListingCard({
   } = useWishlistToggle(property.id, property.isWishlisted ?? false);
 
   return (
-    <Link
-      href={href}
-      // Matte frame shared with the homepage cards.
-      // Concentric: frame radius (22) = image radius (16) + padding (6).
-      // Mobile: compact row (text left, square photo right). `sm`+: stacked.
+    // Matte frame shared with the homepage cards.
+    // Concentric: frame radius (22) = image radius (16) + padding (6).
+    // Mobile (compact): row with text left, square photo right. `sm`+: stacked.
+    // The title link stretches over the card (::after) so the save button sits
+    // above it instead of being nested inside a link.
+    <article
       className={cn(
-        "group flex cursor-pointer flex-col rounded-[22px] bg-background-muted p-1.5 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        "group relative flex flex-col rounded-[22px] bg-background-muted p-1.5 transition-colors hover:bg-muted has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring has-[a:focus-visible]:ring-offset-2",
         compact && "max-sm:flex-row-reverse",
         className,
       )}
-      target="_blank"
-      rel="noopener noreferrer"
     >
       {/* Image */}
       <div
@@ -90,7 +89,7 @@ export function PropertyListingCard({
       >
         <PropertyThumb
           src={imageUrl}
-          alt={property.title}
+          alt=""
           sizes={`(max-width: 640px) ${compact ? "112px" : "100vw"}, (max-width: 1024px) 50vw, (max-width: 1536px) 25vw, 20vw`}
           eager={eager}
         />
@@ -106,12 +105,14 @@ export function PropertyListingCard({
             size="icon"
             disabled={wishlistLoading}
             className={cn(
-              "absolute top-2 right-2 size-11 rounded-full bg-card/95 text-foreground shadow-sm hover:bg-card",
+              "absolute top-2 right-2 z-10 size-11 rounded-full bg-card/95 text-foreground shadow-sm hover:bg-card",
               compact && "max-sm:top-1 max-sm:right-1 max-sm:size-10",
             )}
             aria-pressed={wishlisted}
             aria-label={
-              wishlisted ? "Remove from wishlist" : "Save to wishlist"
+              wishlisted
+                ? `Remove ${property.title} from wishlist`
+                : `Save ${property.title} to wishlist`
             }
             onClick={toggle}
           >
@@ -150,7 +151,14 @@ export function PropertyListingCard({
             compact && "max-sm:line-clamp-2 max-sm:whitespace-normal",
           )}
         >
-          {property.title}
+          <Link
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="outline-none after:absolute after:inset-0 after:rounded-[22px]"
+          >
+            {property.title}
+          </Link>
         </p>
 
         <p className={cn("text-sm font-semibold text-foreground", compact && "max-sm:mt-auto")}>
@@ -160,6 +168,6 @@ export function PropertyListingCard({
           </span>
         </p>
       </div>
-    </Link>
+    </article>
   );
 }

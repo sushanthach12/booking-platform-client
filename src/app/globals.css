@@ -60,6 +60,8 @@
 }
 
 :root {
+  /* Light only: keep native controls and scrollbars light on dark-mode OSes. */
+  color-scheme: light;
   /* Default header height for complex header (home/search pages) */
   --header-height: 9.6rem;
   --radius: 0.625rem;
@@ -132,52 +134,6 @@
   --nav-underline: #1F2E22;
 }
 
-.dark {
-  /* Forest at night: same hues as light mode, lifted for dark surfaces. */
-  --background: #111915;
-  --background-muted: #16201A;
-  --foreground: #ECEAE3;
-  --card: #19241D;
-  --card-foreground: #ECEAE3;
-  --popover: #19241D;
-  --popover-foreground: #ECEAE3;
-  --primary: #A9C6A8;
-  --primary-foreground: #111915;
-  --primary-subtle: #223027;
-  --primary-dark: #C2D8C0;
-  --warm-accent: #E2B077;
-  --warm-accent-subtle: #2A241A;
-  --surface-inverse: #0B110D;
-  --surface-inverse-foreground: #ECEAE3;
-  --terracotta: #DA8C66;
-  --secondary: #223027;
-  --secondary-foreground: #ECEAE3;
-  --muted: #1E2922;
-  --muted-foreground: #A4AEA5;
-  --muted-subtle: #7D887F;
-  --accent: #223027;
-  --accent-foreground: #ECEAE3;
-  --destructive: #F06B5F;
-  --success: #4CC38A;
-  --warning: #E9A23B;
-  --border: rgba(236, 234, 227, 0.10);
-  --input: rgba(236, 234, 227, 0.14);
-  --ring: #A9C6A8;
-  --chart-1: #A9C6A8;
-  --chart-2: #E2B077;
-  --chart-3: #DA8C66;
-  --chart-4: #4CC38A;
-  --chart-5: #A99BE0;
-  --sidebar: #16201A;
-  --sidebar-foreground: #ECEAE3;
-  --sidebar-primary: #A9C6A8;
-  --sidebar-primary-foreground: #111915;
-  --sidebar-accent: #223027;
-  --sidebar-accent-foreground: #ECEAE3;
-  --sidebar-border: rgba(236, 234, 227, 0.10);
-  --sidebar-ring: #A9C6A8;
-  --nav-underline: #E2B077;
-}
 
 @custom-variant 3xl (@media (width >=120rem));
 @custom-variant 4xl (@media (width >=160rem));

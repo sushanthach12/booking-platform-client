@@ -1,5 +1,7 @@
 import type { HomeDestination } from "@/domain/entities";
+import { cityCoverUrl } from "@/lib/server/city-covers";
 import { cn } from "@/lib/utils";
+import { mergeDestinations } from "@/lib/utils/destinations";
 import { formatCurrency } from "@/lib/utils/currency";
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
@@ -41,13 +43,17 @@ interface Tile {
   lead: boolean;
 }
 
+/**
+ * Merges city aliases, then maps up to eight cities onto the bento. A curated
+ * photo in /public/cities/<slug>.<ext> wins over the listing photo.
+ */
 function toTiles(items: HomeDestination[]): Tile[] {
-  const shown = items.slice(0, MAX_TILES);
+  const shown = mergeDestinations(items).slice(0, MAX_TILES);
   const spans = LAYOUTS[shown.length];
   return shown.map((d, i) => ({
     city: d.city,
     region: d.state ?? d.country ?? "",
-    coverImage: d.coverImage ?? null,
+    coverImage: cityCoverUrl(d.city) ?? d.coverImage ?? null,
     fromPrice: d.fromPrice ?? null,
     span: spans[i],
     lead: i === 0,
@@ -63,7 +69,7 @@ function DestinationTile({ tile }: { tile: Tile }) {
       href={`/search?location=${encodeURIComponent(tile.city)}`}
       // Mobile: 2-up with the lead tile full width; bento spans from `sm` up.
       className={cn(
-        "group relative flex flex-col justify-end overflow-hidden rounded-2xl p-5 max-sm:first:col-span-2 max-sm:even:last:col-span-2 sm:[grid-column:span_var(--col-span)] sm:[grid-row:span_var(--row-span)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        "group relative flex flex-col justify-end overflow-hidden rounded-[22px] p-5 max-sm:first:col-span-2 max-sm:even:last:col-span-2 sm:[grid-column:span_var(--col-span)] sm:[grid-row:span_var(--row-span)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
         tile.lead && "sm:p-7",
         hasImage ? "text-white" : "bg-muted text-foreground",
       )}
@@ -81,16 +87,11 @@ function DestinationTile({ tile }: { tile: Tile }) {
             className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
             sizes={`(max-width: 640px) 50vw, ${Math.round((tile.span.col / 12) * 1440)}px`}
           />
-          <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/10 to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/25 to-transparent" />
         </>
       )}
 
       <div className="relative">
-        {tile.region && (
-          <p className={cn("mb-1 text-[13px]", hasImage ? "text-white/85" : "text-muted-foreground")}>
-            {tile.region}
-          </p>
-        )}
         <p
           className={cn(
             "font-display font-medium leading-none tracking-[-0.02em]",
@@ -99,6 +100,11 @@ function DestinationTile({ tile }: { tile: Tile }) {
         >
           {tile.city}
         </p>
+        {tile.region && (
+          <p className={cn("mt-1.5 text-[13px]", hasImage ? "text-white/90" : "text-muted-foreground")}>
+            {tile.region}
+          </p>
+        )}
         {tile.lead && tile.fromPrice != null && (
           <p className={cn("mt-2 text-sm", hasImage ? "text-white/85" : "text-muted-foreground")}>
             From {formatCurrency(tile.fromPrice)} a night
@@ -124,7 +130,7 @@ export function FeaturedDestinations({
 
   return (
     <section className="bg-background">
-      <div className="mx-auto max-w-360 px-6 py-16 lg:px-12 lg:py-24">
+      <div className="mx-auto max-w-360 px-6 pt-8 pb-10 lg:px-12 lg:pt-12 lg:pb-14">
         <div className="mb-10 flex items-end justify-between gap-6">
           <h2 className="font-display text-section font-medium leading-tight tracking-[-0.02em] text-foreground">
             Pick a corner of the country

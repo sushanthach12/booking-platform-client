@@ -83,8 +83,9 @@ export function Header({ hostDashboard = false }: { hostDashboard?: boolean }) {
 
           <div className="hidden md:flex items-center gap-3.5">
             <button
+              type="button"
               onClick={handleBecomeAHost}
-                className="text-sm font-medium text-foreground hover:text-primary transition-colors"
+              className="rounded-md text-sm font-medium text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
             >
               List your place
             </button>
@@ -96,20 +97,22 @@ export function Header({ hostDashboard = false }: { hostDashboard?: boolean }) {
             />
           </div>
 
-          <Button
-            variant="ghost"
-            className="md:hidden p-2 rounded-lg transition-colors text-muted-foreground hover:bg-muted"
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-menu"
-          >
-            {mobileOpen ? (
-              <X className="size-5" />
-            ) : (
-              <Menu className="size-5" />
-            )}
-          </Button>
+          <div className="flex items-center gap-1 md:hidden">
+            <Button
+              variant="ghost"
+              className="size-10 rounded-xl transition-colors text-muted-foreground hover:bg-muted"
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-menu"
+            >
+              {mobileOpen ? (
+                <X className="size-5" />
+              ) : (
+                <Menu className="size-5" />
+              )}
+            </Button>
+          </div>
         </div>
 
         {/* Mobile drawer */}

@@ -43,17 +43,15 @@ export function NearYouCard({
   const rating = property.stats?.reviewCount ? property.stats : null;
 
   return (
-    <Link
-      href={`/properties/${property.id}`}
-      // Same matte frame as the hero cards.
-      // Concentric: frame radius (22) = image radius (16) + padding (6).
-      // Mobile: compact row (text left, square photo right). `sm`+: stacked.
-      className="group flex flex-row-reverse rounded-[22px] bg-background-muted p-1.5 sm:flex-col transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-    >
-      <div className="relative aspect-square w-28 shrink-0 overflow-hidden rounded-[16px] sm:aspect-4/5 sm:w-auto bg-muted shadow-[0_1px_2px_rgba(42,59,46,0.08),0_4px_12px_-6px_rgba(42,59,46,0.18)] ring-1 ring-foreground/5">
+    // Concentric frame: radius (22) = image radius (16) + padding (6).
+    // Mobile: compact row (text left, square photo right). `sm`+: stacked.
+    // The title link stretches over the whole card (::after), so the save
+    // button can sit above it without nesting a button inside a link.
+    <article className="group relative flex flex-row-reverse rounded-[22px] bg-background-muted p-1.5 transition-colors hover:bg-muted has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring has-[a:focus-visible]:ring-offset-2 sm:flex-col">
+      <div className="relative aspect-square w-28 shrink-0 overflow-hidden rounded-[16px] bg-muted shadow-[0_1px_2px_rgba(42,59,46,0.08),0_4px_12px_-6px_rgba(42,59,46,0.18)] ring-1 ring-foreground/5 sm:aspect-4/3 sm:w-auto">
         <PropertyThumb
           src={property.images?.[0]}
-          alt={property.title}
+          alt=""
           sizes="(max-width: 640px) 112px, (max-width: 1024px) 50vw, 25vw"
           eager={eager}
         />
@@ -65,8 +63,8 @@ export function NearYouCard({
             disabled={loading}
             onClick={toggle}
             aria-pressed={wishlisted}
-            aria-label={wishlisted ? "Remove from wishlist" : "Save to wishlist"}
-            className="absolute top-1 right-1 size-10 rounded-full bg-card/95 text-foreground shadow-sm hover:bg-card sm:top-2 sm:right-2 sm:size-11"
+            aria-label={wishlisted ? `Remove ${property.title} from wishlist` : `Save ${property.title} to wishlist`}
+            className="absolute top-1 right-1 z-10 size-10 rounded-full bg-card/95 text-foreground shadow-sm hover:bg-card sm:top-2 sm:right-2 sm:size-11"
           >
             <Heart
               className={cn("size-4", wishlisted && "fill-terracotta text-terracotta")}
@@ -76,7 +74,7 @@ export function NearYouCard({
         )}
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col px-2.5 py-1.5 sm:block sm:pt-3.5 sm:pb-2">
+      <div className="flex min-w-0 flex-1 flex-col px-2.5 py-1.5 sm:block sm:pt-3 sm:pb-2">
         <div className="mb-1 flex items-center justify-between gap-3 text-xs text-muted-foreground">
           <span className="truncate capitalize">
             {[property.type, place].filter(Boolean).join(" · ")}
@@ -89,19 +87,30 @@ export function NearYouCard({
             </span>
           )}
         </div>
-        <p className="truncate font-display text-base font-medium text-foreground sm:text-[17px]">
-          {property.title}
+        <h3 className="truncate font-display text-base font-medium text-foreground">
+          <Link
+            href={`/properties/${property.id}`}
+            className="outline-none after:absolute after:inset-0 after:rounded-[22px]"
+          >
+            {property.title}
+          </Link>
+        </h3>
+        {/* Always reserves its line from `sm` up so cards in a row align. */}
+        <p
+          className={cn(
+            "mt-0.5 truncate text-[13px] text-muted-foreground",
+            !details && "max-sm:hidden",
+          )}
+        >
+          {details ?? " "}
         </p>
-        {details && (
-          <p className="mt-0.5 text-[13px] text-muted-foreground">{details}</p>
-        )}
-        <p className="mt-auto pt-2 tabular-nums sm:mt-3 sm:pt-0">
+        <p className="mt-auto pt-2 tabular-nums sm:mt-2 sm:pt-0">
           <span className="font-semibold text-foreground">
             {formatCurrency(property.pricing.amount)}
           </span>
           <span className="text-sm text-muted-foreground"> / night</span>
         </p>
       </div>
-    </Link>
+    </article>
   );
 }

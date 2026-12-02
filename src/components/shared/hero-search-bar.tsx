@@ -57,10 +57,10 @@ export function HeroSearchBar() {
       <div className="flex flex-col lg:flex-row lg:items-stretch">
         {/* Where */}
         <div className="flex-[1.4] min-w-0 px-5 py-4 border-b border-border/60 lg:border-b-0 lg:border-r">
-          <p className="text-xs font-medium text-muted-foreground mb-1 flex items-center gap-1.5">
+          <label htmlFor="hero-where" className="text-xs font-medium text-muted-foreground mb-1 flex items-center gap-1.5">
             <MapPin className="size-3.5" aria-hidden />
             Where
-          </p>
+          </label>
           <LocationSearchInput
             value={filters.location ?? ""}
             onChange={(value) => dispatch(setLocation(value))}
@@ -77,6 +77,7 @@ export function HeroSearchBar() {
             }
             onClear={() => dispatch(setLocation(""))}
             placeholder="City or area"
+            inputId="hero-where"
             showSearchIcon={false}
             inputClassName="h-auto py-0 pl-0 pr-7 border-0 shadow-none ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 text-base font-semibold text-foreground placeholder:font-normal placeholder:text-muted-foreground bg-transparent"
             popoverClassName="w-80 max-w-[90vw]"
@@ -86,7 +87,7 @@ export function HeroSearchBar() {
 
         {/* When — single date-range cell */}
         <div className="flex-1 min-w-0 px-5 py-4 border-b border-border/60 lg:border-b-0 lg:border-r">
-          <p className="text-xs font-medium text-muted-foreground mb-1 flex items-center gap-1.5">
+          <p aria-hidden className="text-xs font-medium text-muted-foreground mb-1 flex items-center gap-1.5">
             <CalendarDays className="size-3.5" aria-hidden />
             When
           </p>
@@ -102,7 +103,7 @@ export function HeroSearchBar() {
         {/* Guests + Search button — side by side on mobile */}
         <div className="flex lg:contents">
           <div className="flex-1 min-w-0 px-5 py-4 border-r border-border/60 lg:border-r">
-            <p className="text-xs font-medium text-muted-foreground mb-1 flex items-center gap-1.5">
+            <p id="hero-guests-label" className="text-xs font-medium text-muted-foreground mb-1 flex items-center gap-1.5">
               <Users className="size-3.5" aria-hidden />
               Guests
             </p>
@@ -110,6 +111,8 @@ export function HeroSearchBar() {
               value={filters.guests}
               onChange={(g) => dispatch(setGuests(g))}
               maxGuests={16}
+              id="hero-guests"
+              aria-labelledby="hero-guests-label hero-guests"
               className="border-0 shadow-none p-0 h-auto text-base font-semibold text-foreground hover:bg-transparent justify-start w-full"
               showUserIcon={false}
             />

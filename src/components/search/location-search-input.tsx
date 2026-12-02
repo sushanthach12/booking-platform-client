@@ -101,6 +101,8 @@ export interface LocationSearchInputProps {
    * clears a tall surrounding container, e.g. the hero search bar. Defaults to 6.
    */
   popoverSideOffset?: number;
+  /** `id` for the inner input, so an external `<label htmlFor>` can name it. */
+  inputId?: string;
 }
 
 export function LocationSearchInput({
@@ -114,6 +116,7 @@ export function LocationSearchInput({
   showSearchIcon = true,
   popoverClassName,
   popoverSideOffset = 6,
+  inputId,
 }: LocationSearchInputProps) {
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
@@ -204,6 +207,7 @@ export function LocationSearchInput({
           )}
           <Input
             ref={inputRef}
+            id={inputId}
             type="text"
             value={value}
             onChange={handleChange}
@@ -212,7 +216,7 @@ export function LocationSearchInput({
             onBlur={() => setTimeout(() => setOpen(false), 150)}
             placeholder={placeholder}
             autoComplete="off"
-            aria-label="Search location"
+            aria-label={inputId ? undefined : "Search location"}
             aria-autocomplete="list"
             aria-expanded={open}
             className={cn(

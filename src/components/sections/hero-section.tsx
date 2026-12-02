@@ -41,19 +41,20 @@ function FeaturedCard({
           eager
         />
       </div>
-      <div className="px-2.5 pt-3 pb-1.5">
-        <div className="flex items-baseline justify-between gap-3">
-          <p className="truncate font-display text-[15px] font-medium text-foreground">
-            {property.title}
-          </p>
-          <p className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
-            {formatCurrency(property.pricing.amount)}
-            <span className="font-normal text-muted-foreground"> / night</span>
-          </p>
-        </div>
+      {/* Same text order as the near-you cards: place, title, price. */}
+      <div className="px-2.5 pt-3 pb-2">
         {location && (
-          <p className="truncate text-[13px] text-muted-foreground">{location}</p>
+          <p className="mb-1 truncate text-xs text-muted-foreground">{location}</p>
         )}
+        <p className="truncate font-display text-base font-medium text-foreground">
+          {property.title}
+        </p>
+        <p className="mt-2 text-sm tabular-nums">
+          <span className="font-semibold text-foreground">
+            {formatCurrency(property.pricing.amount)}
+          </span>
+          <span className="text-muted-foreground"> / night</span>
+        </p>
       </div>
     </Link>
   );
@@ -72,7 +73,7 @@ export function HeroSection({ featured = [] }: { featured?: PropertyEntity[] }) 
     <section className="bg-background">
       <div
         className={cn(
-          "mx-auto max-w-360 px-6 pt-12 pb-16 sm:pt-16 sm:pb-20 lg:px-12 lg:pt-24 lg:pb-28",
+          "mx-auto max-w-360 px-6 pt-10 pb-10 sm:pt-14 sm:pb-12 lg:px-12 lg:pt-20 lg:pb-12",
           hasFeatured &&
             "grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16",
         )}

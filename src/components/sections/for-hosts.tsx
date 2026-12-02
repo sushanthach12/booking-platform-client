@@ -8,10 +8,10 @@ import Link from "next/link";
 export function ForHostsSection() {
   return (
     <section className="bg-background">
-      <div className="mx-auto max-w-360 px-6 py-16 lg:px-12 lg:py-24">
-        <div className="flex flex-col gap-8 rounded-3xl bg-surface-inverse px-6 py-12 text-surface-inverse-foreground sm:px-10 sm:py-14 lg:flex-row lg:items-end lg:justify-between lg:gap-16 lg:px-16">
+      <div className="mx-auto max-w-360 px-6 pt-12 pb-16 lg:px-12 lg:pt-16 lg:pb-24">
+        <div className="flex flex-col gap-8 rounded-[22px] bg-surface-inverse px-6 py-12 text-surface-inverse-foreground sm:px-10 sm:py-14 lg:flex-row lg:items-end lg:justify-between lg:gap-16 lg:px-16">
           <div className="max-w-140">
-            <h2 className="mb-4 text-balance font-display text-section font-medium leading-tight tracking-[-0.02em]">
+            <h2 className="mb-4 text-pretty font-display text-section font-medium leading-tight tracking-[-0.02em]">
               Host your place on Stayly
             </h2>
             <p className="text-pretty text-[17px] leading-relaxed text-surface-inverse-foreground/75">

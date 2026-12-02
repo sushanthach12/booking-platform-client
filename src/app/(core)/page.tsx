@@ -5,6 +5,7 @@ import { ForHostsSection } from "@/components/sections/for-hosts";
 import { HeroSection } from "@/components/sections/hero-section";
 import { NearYouSection } from "@/components/sections/near-you";
 import { getPropertyUseCase } from "@/domain/di";
+import { mergeDestinations } from "@/lib/utils/destinations";
 
 /** Default location for the "stays near …" rail until the guest picks another. */
 const DEFAULT_LOCATION = "Mumbai";
@@ -19,7 +20,8 @@ export default async function Home() {
   // location so the nearby rail matches its label on first paint. The use case
   // degrades to empty rails on failure; each section falls back gracefully.
   const home = await getPropertyUseCase().getHomeData(DEFAULT_LOCATION);
-  const cities = home.destinations.map((d) => d.city);
+  // Alias-merged (Bangalore/Bengaluru/"Belandur, Bengaluru" → one city).
+  const cities = mergeDestinations(home.destinations).map((d) => d.city);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">

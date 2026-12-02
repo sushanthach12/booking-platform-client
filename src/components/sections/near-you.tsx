@@ -66,7 +66,7 @@ export function NearYouSection({
 
   return (
     <section className="bg-background">
-      <div className="mx-auto max-w-360 px-6 py-16 lg:px-12 lg:py-24">
+      <div className="mx-auto max-w-360 px-6 pt-10 pb-12 lg:px-12 lg:pt-14 lg:pb-16">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
             <h2 className="font-display text-section font-medium leading-tight tracking-[-0.02em] text-foreground">

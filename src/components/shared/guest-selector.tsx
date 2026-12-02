@@ -24,6 +24,10 @@ interface GuestSelectorProps {
   showUserIcon?: boolean;
   /** "block" = single row with GUESTS label + value + chevron, for combined date+guest block */
   variant?: "default" | "block";
+  /** `id` for the trigger button. */
+  id?: string;
+  /** Space-separated ids naming the trigger (e.g. an external caption + itself). */
+  "aria-labelledby"?: string;
 }
 
 export function GuestSelector({
@@ -33,6 +37,8 @@ export function GuestSelector({
   className,
   showUserIcon = true,
   variant = "default",
+  id,
+  "aria-labelledby": ariaLabelledBy,
 }: GuestSelectorProps) {
   const [guestCount, setGuestCount] = React.useState<GuestCount>(
     value ?? { adults: 1, children: 0, infants: 0 },
@@ -104,6 +110,8 @@ export function GuestSelector({
     <Popover>
       <PopoverTrigger asChild>
         <Button
+          id={id}
+          aria-labelledby={ariaLabelledBy}
           variant={variant === "block" ? "ghost" : "outline"}
           className={cn(
             "w-full justify-between text-left font-normal bg-transparent",
