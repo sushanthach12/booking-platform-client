@@ -1,5 +1,6 @@
 "use client";
 
+import AppLogo from "@/components/shared/app-logo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { User } from "@/domain/entities";
 import type { NavItem } from "@/domain/hooks/dashboard/use-dashboard";
@@ -14,12 +15,12 @@ import {
   Home,
   LayoutDashboard,
   List,
-  LogOut,
   Settings,
   Star,
   User as UserIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { SidebarLogoutButton } from "./sidebar-logout-button";
 
 const ICON_MAP: Record<string, React.ElementType> = {
   profile: UserIcon,
@@ -40,13 +41,18 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
     <Link
       href={item.href}
       className={cn(
-        "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors",
+        "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         active
-          ? "bg-white text-primary font-semibold"
-          : "text-white/70 hover:bg-white/10 hover:text-white",
+          ? "bg-card text-foreground shadow-[0_1px_2px_rgb(31_46_34/0.06),0_2px_8px_rgb(31_46_34/0.04)]"
+          : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
       )}
+      aria-current={active ? "page" : undefined}
     >
-      <Icon className="size-4 shrink-0" />
+      <Icon
+        className={cn("size-4.5 shrink-0", active && "text-primary")}
+        strokeWidth={1.75}
+        aria-hidden
+      />
       {item.label}
     </Link>
   );
@@ -60,7 +66,6 @@ export function DashboardSidebar({
   user: User | null;
 }) {
   const { guestNav, hostNav, activeRoute } = useDashboard(isHost);
-
   const displayName = user
     ? `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim()
     : "";
@@ -73,17 +78,15 @@ export function DashboardSidebar({
   const avatarUrl = user?.avatar;
 
   return (
-    <aside className="flex flex-col h-full w-64 bg-primary border-r border-primary py-6 px-4">
-      {/* Logo / brand */}
-      <div className="mb-6 px-2">
-        <Link href="/" className="text-xl font-bold text-white tracking-tight">
-          Stayly
-        </Link>
+    <aside className="flex h-full w-64 flex-col border-r border-border bg-background-muted px-4 py-6">
+      {/* Logo / brand — same wordmark as the site header */}
+      <div className="mb-8 px-3">
+        <AppLogo />
       </div>
 
       {/* Guest nav section */}
-      <div className="mb-4">
-        <p className="px-3 mb-1 text-xs font-bold text-white/50 uppercase tracking-widest">
+      <div className="mb-6">
+        <p className="mb-1.5 px-3 text-[13px] font-medium text-muted-subtle">
           Guest
         </p>
         <nav className="flex flex-col gap-0.5">
@@ -99,8 +102,8 @@ export function DashboardSidebar({
 
       {/* Host nav section */}
       {isHost && (
-        <div className="mb-4">
-          <p className="px-3 mb-1 text-xs font-bold text-white/50 uppercase tracking-widest">
+        <div className="mb-6">
+          <p className="mb-1.5 px-3 text-[13px] font-medium text-muted-subtle">
             Host
           </p>
           <nav className="flex flex-col gap-0.5">
@@ -128,28 +131,23 @@ export function DashboardSidebar({
       <div className="flex-1" />
 
       {/* User info at bottom */}
-      <div className="border-t border-white/20 pt-4">
+      <div className="border-t border-border pt-4">
         <div className="flex items-center gap-3 px-2">
           <Avatar className="size-9 shrink-0">
             <AvatarImage src={avatarUrl} alt={displayName} />
-            <AvatarFallback className="bg-white/20 text-white text-sm font-bold">
+            <AvatarFallback className="bg-primary-subtle font-display text-sm font-medium text-primary-dark">
               {initials || "?"}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-white truncate">
+            <p className="truncate text-sm font-semibold text-foreground">
               {displayName || "Guest"}
             </p>
-            <p className="text-xs text-white/60 truncate">
+            <p className="truncate text-xs text-muted-foreground">
               {user?.email ?? ""}
             </p>
           </div>
-          <Link
-            href="/"
-            className="text-white/60 hover:text-white transition-colors"
-          >
-            <LogOut className="size-4" />
-          </Link>
+          <SidebarLogoutButton />
         </div>
       </div>
     </aside>

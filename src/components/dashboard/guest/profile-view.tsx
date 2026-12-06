@@ -1,148 +1,187 @@
 "use client";
 
-import { EditProfileDialog } from "@/components/account/edit-profile-modal";
+import { PhoneInput } from "@/components/shared/phone-input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import type { GuestProfile } from "@/domain/entities";
-import { useProfile } from "@/domain/hooks/dashboard/use-profile";
-import { format, parseISO } from "date-fns";
-import { Calendar, Camera, Edit3, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { BIO_MAX_LENGTH, useProfileForm } from "@/domain/hooks/dashboard/use-profile";
+import { toastSuccess } from "@/lib/utils/toast";
+import { format, isValid, parseISO } from "date-fns";
+import { CalendarDays, MapPin, ShieldCheck } from "lucide-react";
+import { useEffect } from "react";
+import { FIELD_CLASS, ProfileFormSection, ProfileSaveBar } from "./profile-form-parts";
+
+const ICON_STROKE = 1.75;
+const LABEL_CLASS = "text-sm font-medium text-foreground";
 
 function getInitials(first: string, last: string) {
-  return `${first[0] ?? ""}${last[0] ?? ""}`.toUpperCase();
+  return `${first[0] ?? ""}${last[0] ?? ""}`.toUpperCase() || "?";
 }
 
-export function ProfileView({
-  profile: initialProfile,
-}: {
-  profile: GuestProfile;
-}) {
-  const { profile, setProfile } = useProfile(initialProfile);
-  const [editOpen, setEditOpen] = useState(false);
-  const fullName = `${profile.firstName} ${profile.lastName}`;
+function formatMemberSince(iso: string): string | null {
+  const date = parseISO(iso);
+  return isValid(date) ? format(date, "MMMM yyyy") : null;
+}
+
+/**
+ * Guest dashboard profile. A single page with inline fields: edits are held as
+ * a draft and saved together from the bar that appears once something changes.
+ */
+export function ProfileView({ profile: initialProfile }: { profile: GuestProfile }) {
+  const form = useProfileForm(initialProfile);
+  const { profile, draft, setField, isDirty, firstNameMissing } = form;
+  const fullName = `${profile.firstName} ${profile.lastName}`.trim() || "Guest";
+  const memberSince = formatMemberSince(profile.memberSince);
+
+  // Warn before a reload or tab close drops unsaved edits.
+  useEffect(() => {
+    if (!isDirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [isDirty]);
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (await form.save()) toastSuccess("Profile updated");
+  }
 
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <h1 className="text-2xl font-bold text-foreground mb-6">Profile</h1>
+    <form onSubmit={handleSubmit} noValidate className="flex min-h-full flex-col">
+      <div className="mx-auto w-full max-w-5xl flex-1 px-5 py-8 sm:px-8 lg:py-12">
+        <h1 className="font-display text-[clamp(28px,3vw,36px)] font-medium leading-tight tracking-[-0.02em] text-foreground">
+          Profile
+        </h1>
 
-      {/* Identity */}
-      <Card className="rounded-2xl border-border shadow-none mb-6 overflow-hidden">
-        <div className="h-20 bg-linear-to-r from-primary to-primary-dark" />
-        <CardContent className="pt-0">
-          <div className="flex flex-col sm:flex-row sm:items-end gap-4 -mt-10">
-            <div className="relative shrink-0">
-              <Avatar className="size-20 ring-4 ring-card shadow-md">
-                <AvatarImage
-                  src={profile.avatarUrl ?? undefined}
-                  alt={fullName}
-                />
-                <AvatarFallback className="bg-primary-subtle text-primary text-xl font-bold">
-                  {getInitials(profile.firstName, profile.lastName)}
-                </AvatarFallback>
-              </Avatar>
-              <button
-                aria-label="Change profile photo"
-                className="absolute -bottom-1 -right-1 size-7 rounded-full bg-card border border-border shadow-sm flex items-center justify-center hover:bg-muted transition-colors"
-              >
-                <Camera className="size-3.5 text-muted-foreground" />
-              </button>
-            </div>
-
-            <div className="flex-1 min-w-0 sm:pb-1">
-              <div className="flex flex-wrap items-center gap-2 mb-1">
-                <h2 className="text-xl font-bold text-foreground">
-                  {fullName}
-                </h2>
-                {profile.isVerified && (
-                  <Badge
-                    variant="outline"
-                    className="gap-1 text-primary border-primary/20 bg-primary/5 text-xs font-semibold"
-                  >
-                    <ShieldCheck className="size-3" />
-                    Verified
-                  </Badge>
-                )}
-              </div>
-              <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                {profile.location && (
-                  <span className="flex items-center gap-1">
-                    <MapPin className="size-3.5" />
-                    {profile.location}
-                  </span>
-                )}
-                <span className="flex items-center gap-1">
-                  <Calendar className="size-3.5" />
-                  Member since{" "}
-                  {format(parseISO(profile.memberSince), "MMMM yyyy")}
-                </span>
-              </div>
-            </div>
-
-            <Button
-              variant="outline"
-              size="sm"
-              className="gap-2 rounded-lg sm:pb-1 self-start sm:self-end"
-              onClick={() => setEditOpen(true)}
-            >
-              <Edit3 className="size-3.5" />
-              Edit
-            </Button>
-          </div>
-
-          {profile.bio && (
-            <p className="text-sm leading-relaxed text-foreground/80 mt-4 pt-4 border-t border-border">
-              {profile.bio}
-            </p>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Contact */}
-      <Card className="rounded-2xl border-border shadow-none">
-        <CardHeader className="pb-0">
-          <CardTitle className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
-            Contact Info
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="pt-4 divide-y divide-border">
-          <div className="flex items-center gap-3 pb-3">
-            <span className="flex size-9 items-center justify-center rounded-full bg-muted text-muted-foreground shrink-0">
-              <Mail className="size-4" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs text-muted-subtle">Email</p>
-              <p className="text-sm font-medium text-foreground truncate">
-                {profile.email}
+        {/* Identity */}
+        <div className="mt-8 flex items-center gap-5 pb-8 sm:gap-6 lg:pb-10">
+          <Avatar className="size-16 shrink-0 sm:size-20">
+            <AvatarImage src={profile.avatarUrl ?? undefined} alt={fullName} />
+            <AvatarFallback className="bg-primary-subtle font-display text-xl font-medium text-primary-dark sm:text-2xl">
+              {getInitials(profile.firstName, profile.lastName)}
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <p className="truncate font-display text-xl font-medium tracking-[-0.02em] text-foreground sm:text-2xl">
+                {fullName}
               </p>
+              {profile.isVerified && (
+                <Badge
+                  variant="outline"
+                  className="gap-1 rounded-full border-transparent bg-primary-subtle/60 px-2.5 py-0.5 text-xs font-medium text-primary-dark"
+                >
+                  <ShieldCheck className="size-3.5" strokeWidth={ICON_STROKE} aria-hidden />
+                  Verified
+                </Badge>
+              )}
+            </div>
+            <div className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
+              {profile.location && (
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="size-4" strokeWidth={ICON_STROKE} aria-hidden />
+                  {profile.location}
+                </span>
+              )}
+              {memberSince && (
+                <span className="inline-flex items-center gap-1.5">
+                  <CalendarDays className="size-4" strokeWidth={ICON_STROKE} aria-hidden />
+                  Member since {memberSince}
+                </span>
+              )}
             </div>
           </div>
-          {profile.phone && (
-            <div className="flex items-center gap-3 pt-3">
-              <span className="flex size-9 items-center justify-center rounded-full bg-muted text-muted-foreground shrink-0">
-                <Phone className="size-4" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-xs text-muted-subtle">Phone</p>
-                <p className="text-sm font-medium text-foreground truncate">
-                  {profile.phone}
-                </p>
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+        </div>
 
-      {editOpen && (
-        <EditProfileDialog
-          profile={profile}
-          open={editOpen}
-          onOpenChange={setEditOpen}
-          onSave={(updates) => setProfile((p) => ({ ...p, ...updates }))}
-        />
-      )}
-    </div>
+        <ProfileFormSection title="Name" description="How your name appears on your bookings.">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="firstName" className={LABEL_CLASS}>First name</Label>
+              <Input
+                id="firstName"
+                autoComplete="given-name"
+                value={draft.firstName}
+                onChange={(e) => setField("firstName", e.target.value)}
+                aria-invalid={firstNameMissing}
+                aria-describedby={firstNameMissing ? "firstName-error" : undefined}
+                className={FIELD_CLASS}
+              />
+              {firstNameMissing && (
+                <p id="firstName-error" className="text-[13px] text-destructive">
+                  Enter your first name.
+                </p>
+              )}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="lastName" className={LABEL_CLASS}>Last name</Label>
+              <Input
+                id="lastName"
+                autoComplete="family-name"
+                value={draft.lastName}
+                onChange={(e) => setField("lastName", e.target.value)}
+                className={FIELD_CLASS}
+              />
+            </div>
+          </div>
+        </ProfileFormSection>
+
+        <ProfileFormSection title="Contact" description="Where we reach you about your bookings.">
+          <div className="space-y-2">
+            <Label htmlFor="email" className={LABEL_CLASS}>Email</Label>
+            <Input
+              id="email"
+              type="email"
+              value={profile.email}
+              readOnly
+              aria-describedby="email-hint"
+              className={`${FIELD_CLASS} bg-background-muted text-muted-foreground`}
+            />
+            <p id="email-hint" className="text-[13px] text-muted-foreground">
+              Your sign-in email can&apos;t be changed here.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="phone" className={LABEL_CLASS}>Phone number</Label>
+            <PhoneInput
+              id="phone"
+              value={draft.phone}
+              onChange={(phone) => setField("phone", phone)}
+              className="h-11 rounded-xl"
+              triggerClassName="pl-3.5 pr-3 text-[15px]"
+              inputClassName="px-3.5 text-[15px]"
+            />
+          </div>
+        </ProfileFormSection>
+
+        <ProfileFormSection title="About you" description="A few lines so hosts know who's staying.">
+          <div className="space-y-2">
+            <Label htmlFor="bio" className={LABEL_CLASS}>Bio</Label>
+            <Textarea
+              id="bio"
+              rows={5}
+              maxLength={BIO_MAX_LENGTH}
+              value={draft.bio}
+              onChange={(e) => setField("bio", e.target.value)}
+              placeholder="Where you're from, how you like to travel…"
+              className="min-h-36 resize-none rounded-xl px-3.5 py-3 text-[15px] leading-relaxed shadow-none"
+            />
+            <p className="text-right text-[13px] tabular-nums text-muted-subtle">
+              {draft.bio.length}/{BIO_MAX_LENGTH}
+            </p>
+          </div>
+        </ProfileFormSection>
+      </div>
+
+      <ProfileSaveBar
+        visible={isDirty}
+        saving={form.saving}
+        error={form.error}
+        canSave={!firstNameMissing}
+        onDiscard={form.discard}
+      />
+    </form>
   );
 }

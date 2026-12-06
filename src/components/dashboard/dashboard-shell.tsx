@@ -6,6 +6,7 @@ import {
   DashboardSidebarProvider,
   useDashboardSidebar,
 } from "@/components/dashboard/sidebar-context";
+import AppLogo from "@/components/shared/app-logo";
 import type { User } from "@/domain/entities";
 import { cn } from "@/lib/utils";
 
@@ -35,9 +36,9 @@ function ShellInner({
       {/* Main area */}
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Mobile topbar */}
-        <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-3 border-b border-border bg-card px-4 lg:hidden">
+        <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background px-3 lg:hidden">
           <DashboardMobileNav isHost={isHost} user={user} />
-          <span className="text-base font-bold text-foreground">Stayly</span>
+          <AppLogo />
         </header>
 
         <main className="flex flex-1 flex-col overflow-y-auto">{children}</main>

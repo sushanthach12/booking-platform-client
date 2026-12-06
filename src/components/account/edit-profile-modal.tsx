@@ -15,12 +15,22 @@ export const EditProfileDialog = ({
   open,
   onOpenChange,
   onSave,
+  error,
 }: {
   profile: GuestProfile;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (updated: Partial<GuestProfile>) => void;
+  /**
+   * Persists the edits. Return (or resolve to) `false` to keep the dialog open,
+   * e.g. when the request failed; anything else closes it.
+   */
+  onSave: (
+    updated: Partial<GuestProfile>,
+  ) => void | boolean | Promise<void | boolean>;
+  /** Error from the last save attempt, shown above the actions. */
+  error?: string | null;
 }) => {
+  const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
     firstName: profile.firstName,
     lastName: profile.lastName,
@@ -29,9 +39,14 @@ export const EditProfileDialog = ({
     location: profile.location,
   });
 
-  function handleSave() {
-    onSave(form);
-    onOpenChange(false);
+  async function handleSave() {
+    setSaving(true);
+    try {
+      const result = await onSave(form);
+      if (result !== false) onOpenChange(false);
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -107,11 +122,17 @@ export const EditProfileDialog = ({
         </div>
       </Modal.Body>
       <Modal.Footer>
+        {error && (
+          <p role="alert" className="mb-3 text-sm text-destructive">
+            {error}
+          </p>
+        )}
         <div className="flex gap-2 pt-1">
           <Button
             variant="outline"
             className="flex-1 rounded-lg"
             size="lg"
+            disabled={saving}
             onClick={() => onOpenChange(false)}
           >
             Cancel
@@ -119,9 +140,10 @@ export const EditProfileDialog = ({
           <Button
             className="flex-1 rounded-lg"
             size="lg"
+            disabled={saving}
             onClick={handleSave}
           >
-            Save changes
+            {saving ? "Saving…" : "Save changes"}
           </Button>
         </div>
       </Modal.Footer>

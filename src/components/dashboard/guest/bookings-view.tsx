@@ -1,169 +1,158 @@
 "use client";
 
-import { BookingsTab } from "@/components/account/bookings-tab";
-import { API_CONSTANTS, apiUrl } from "@/domain/constants/api.constant";
-import type { GuestBooking } from "@/domain/entities";
-import { apiFetch } from "@/domain/http";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Pagination } from "@/components/ui/pagination";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  BOOKINGS_PAGE_SIZES,
+  type BookingListTab,
+  type BookingsSummary,
+  useBookingList,
+} from "@/domain/hooks/dashboard/use-booking-list";
+import { formatCurrency } from "@/lib/utils/currency";
+import { CalendarDays, CloudOff, History } from "lucide-react";
+import Link from "next/link";
+import { useRef } from "react";
+import { BookingListCard, BookingListCardSkeleton } from "./booking-list-card";
+import {
+  GUEST_CARD_GRID_CLASS,
+  GUEST_PAGE_CLASS,
+  GUEST_PRIMARY_BUTTON_CLASS,
+  GuestEmptyState,
+  GuestPageHeader,
+} from "./guest-page-parts";
 
-type BookingTab = "upcoming" | "past";
+// Re-exported for the legacy /account bookings tab.
+export type { BookingsSummary };
 
-export interface BookingsSummary {
-  upcomingCount: number;
-  pastCount: number;
-  totalSpent: number;
-  currency: string;
-  uniqueLocations: number;
+const TABS: { value: BookingListTab; label: string; count: (s: BookingsSummary) => number }[] = [
+  { value: "upcoming", label: "Upcoming", count: (s) => s.upcomingCount },
+  { value: "past", label: "Past", count: (s) => s.pastCount },
+];
+
+function plural(n: number, word: string) {
+  return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
 
-interface PaginationMeta {
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
-  length: number;
-}
-
-function mapRawToGuestBooking(raw: Record<string, unknown>): GuestBooking {
-  return {
-    id: String(raw.id ?? ""),
-    propertyId: String(raw.propertyId ?? ""),
-    propertyName: String(
-      raw.propertyTitle ?? raw.propertyName ?? "Unknown Property",
-    ),
-    location: String(raw.locationLabel ?? raw.location ?? ""),
-    checkIn: String(raw.checkInDate ?? raw.checkIn ?? ""),
-    checkOut: String(raw.checkOutDate ?? raw.checkOut ?? ""),
-    guests: typeof raw.guestCount === "number" ? raw.guestCount : 1,
-    totalAmount:
-      typeof raw.totalPrice === "number"
-        ? raw.totalPrice
-        : typeof raw.totalAmount === "number"
-          ? raw.totalAmount
-          : 0,
-    currency: String(raw.currency ?? "USD"),
-    status: (raw.status as GuestBooking["status"]) ?? "pending",
-    coverImage:
-      (typeof raw.propertyImage === "string" && raw.propertyImage) ||
-      "/next.svg",
-    reviewLeft:
-      typeof raw.reviewLeft === "boolean" ? raw.reviewLeft : undefined,
-  };
-}
-
-async function fetchBookings(tab: BookingTab, page: number, limit: number) {
-  const params = new URLSearchParams({
-    tab,
-    page: String(page),
-    limit: String(limit),
-  });
-  const res = await apiFetch(
-    `${apiUrl(API_CONSTANTS.ENDPOINTS.BOOKINGS.ROOT)}?${params}`,
-    { cache: "no-store" },
+function SummaryLine({ summary }: { summary: BookingsSummary | null }) {
+  if (!summary) return null;
+  const trips = summary.upcomingCount + summary.pastCount;
+  if (trips === 0) return <>Your stays will show up here once you book.</>;
+  return (
+    <>
+      {plural(trips, "trip")} · {plural(summary.uniqueLocations, "destination")} ·{" "}
+      <span className="tabular-nums">{formatCurrency(summary.totalSpent, summary.currency)}</span> spent
+    </>
   );
-  if (!res.ok) return { bookings: [], pagination: null };
-
-  try {
-    const json = (await res.json()) as {
-      data?: { bookings?: unknown[]; pagination?: PaginationMeta };
-    };
-    const rows = json.data?.bookings ?? [];
-    return {
-      bookings: rows.map((r) =>
-        mapRawToGuestBooking(
-          typeof r === "object" && r ? (r as Record<string, unknown>) : {},
-        ),
-      ),
-      pagination: json.data?.pagination ?? null,
-    };
-  } catch {
-    return { bookings: [], pagination: null };
-  }
 }
 
-async function fetchSummary(): Promise<BookingsSummary> {
-  const fallback: BookingsSummary = {
-    upcomingCount: 0,
-    pastCount: 0,
-    totalSpent: 0,
-    currency: "USD",
-    uniqueLocations: 0,
-  };
-
-  try {
-    const res = await apiFetch(
-      apiUrl(API_CONSTANTS.ENDPOINTS.BOOKINGS.SUMMARY),
-      {
-        cache: "no-store",
-      },
-    );
-    if (!res.ok) return fallback;
-    const json = (await res.json()) as { data?: BookingsSummary };
-    return json.data ?? fallback;
-  } catch {
-    return fallback;
-  }
-}
-
+/** Guest dashboard bookings: upcoming and past stays as a card grid. */
 export function BookingsView() {
-  const [activeTab, setActiveTab] = useState<BookingTab>("upcoming");
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(9);
-  const [bookings, setBookings] = useState<GuestBooking[]>([]);
-  const [pagination, setPagination] = useState<PaginationMeta | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [summary, setSummary] = useState<BookingsSummary | null>(null);
+  const list = useBookingList();
+  const { tab, bookings, pagination, loading, error, summary } = list;
+  const topRef = useRef<HTMLDivElement>(null);
 
-  const abortRef = useRef<AbortController | null>(null);
+  function goToPage(next: number) {
+    list.changePage(next);
+    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
-  const load = useCallback(async (tab: BookingTab, p: number, lim: number) => {
-    abortRef.current?.abort();
-    setLoading(true);
-    setBookings([]);
-    const data = await fetchBookings(tab, p, lim);
-    setBookings(data.bookings);
-    setPagination(data.pagination);
-    setLoading(false);
-  }, []);
-
-  useEffect(() => {
-    fetchSummary().then(setSummary);
-  }, []);
-
-  useEffect(() => {
-    load(activeTab, page, limit);
-  }, [activeTab, page, limit, load]);
-
-  const handleTabChange = (tab: BookingTab) => {
-    setActiveTab(tab);
-    setPage(1);
-  };
-
-  const handlePageChange = (p: number) => {
-    setPage(p);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const handleLimitChange = (lim: number) => {
-    setLimit(lim);
-    setPage(1);
-  };
+  let content: React.ReactNode;
+  if (loading) {
+    content = (
+      <div className={GUEST_CARD_GRID_CLASS} aria-busy>
+        {Array.from({ length: 6 }, (_, i) => (
+          <BookingListCardSkeleton key={i} />
+        ))}
+      </div>
+    );
+  } else if (error) {
+    content = (
+      <GuestEmptyState
+        icon={CloudOff}
+        title="Bookings didn't load"
+        description={error}
+        action={
+          <Button variant="outline" className="h-11 rounded-xl px-5" onClick={list.reload}>
+            Try again
+          </Button>
+        }
+      />
+    );
+  } else if (bookings.length === 0) {
+    content =
+      tab === "upcoming" ? (
+        <GuestEmptyState
+          icon={CalendarDays}
+          title="No upcoming stays"
+          description="When you book a stay, its dates and total will show up here."
+          action={
+            <Button asChild className={GUEST_PRIMARY_BUTTON_CLASS}>
+              <Link href="/search">Find a stay</Link>
+            </Button>
+          }
+        />
+      ) : (
+        <GuestEmptyState
+          icon={History}
+          title="No past stays yet"
+          description="Stays you've completed or cancelled will be listed here."
+        />
+      );
+  } else {
+    content = (
+      <>
+        <div className={GUEST_CARD_GRID_CLASS}>
+          {bookings.map((b) => (
+            <BookingListCard key={b.id} booking={b} />
+          ))}
+        </div>
+        {pagination && pagination.total > BOOKINGS_PAGE_SIZES[0] && (
+          <Pagination
+            page={list.page}
+            totalPages={pagination.totalPages}
+            total={pagination.total}
+            limit={list.limit}
+            onPageChange={goToPage}
+            onLimitChange={list.changeLimit}
+            rowsPerPageOptions={BOOKINGS_PAGE_SIZES}
+            className="mt-10"
+          />
+        )}
+      </>
+    );
+  }
 
   return (
-    <div className="flex flex-col flex-1 w-full px-6 lg:px-10 py-6">
-      <h1 className="text-2xl font-bold text-foreground mb-6">Bookings</h1>
-      <BookingsTab
-        bookings={bookings}
-        pagination={pagination}
-        summary={summary}
-        activeTab={activeTab}
-        onTabChange={handleTabChange}
-        page={page}
-        limit={limit}
-        onPageChange={handlePageChange}
-        onLimitChange={handleLimitChange}
-        loading={loading}
-      />
+    <div ref={topRef} className={GUEST_PAGE_CLASS}>
+      <GuestPageHeader title="Bookings" summary={<SummaryLine summary={summary} />} />
+
+      <Tabs
+        value={tab}
+        onValueChange={(v) => list.changeTab(v as BookingListTab)}
+        className="mt-8 border-b border-border"
+      >
+        <TabsList variant="line" className="h-auto gap-6 p-0">
+          {TABS.map((t) => (
+            <TabsTrigger
+              key={t.value}
+              value={t.value}
+              className="h-auto flex-none px-0 pb-3 pt-0 text-[15px] text-muted-foreground group-data-[orientation=horizontal]/tabs:after:-bottom-px after:bg-primary data-[state=active]:text-foreground"
+            >
+              {t.label}
+              {summary && (
+                <span className="rounded-full bg-background-muted px-2 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
+                  {t.count(summary)}
+                </span>
+              )}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+
+      <section className="mt-8 flex-1" aria-live="polite">
+        {content}
+      </section>
     </div>
   );
 }

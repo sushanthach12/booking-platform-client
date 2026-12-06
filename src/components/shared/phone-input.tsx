@@ -61,7 +61,12 @@ export interface PhoneInputProps {
   onChange: (value: string) => void;
   id?: string;
   placeholder?: string;
+  /** Classes for the outer field (height, radius, border). */
   className?: string;
+  /** Classes for the country-code trigger, e.g. to match a sibling input's inset. */
+  triggerClassName?: string;
+  /** Classes for the number input, e.g. to match a sibling input's text size. */
+  inputClassName?: string;
   disabled?: boolean;
 }
 
@@ -75,6 +80,8 @@ export function PhoneInput({
   id,
   placeholder = "98765 43210",
   className,
+  triggerClassName,
+  inputClassName,
   disabled,
 }: PhoneInputProps) {
   const initial = useMemo(() => splitPhone(value), [value]);
@@ -114,13 +121,16 @@ export function PhoneInput({
       <Select value={iso} onValueChange={handleCountry} disabled={disabled}>
         <SelectTrigger
           aria-label="Country code"
-          className="h-full w-fit gap-1 rounded-l-md rounded-r-none border-0 border-r border-input bg-transparent px-2.5 shadow-none focus-visible:ring-0"
+          // Inner corners inherit the field's radius so any outer rounding stays concentric.
+          className={cn(
+            // data-[size] overrides beat the base trigger's fixed h-9 so it fills the field.
+            "h-auto self-stretch data-[size=default]:h-auto w-fit gap-1.5 rounded-l-[inherit] rounded-r-none border-0 border-r border-input bg-transparent pl-3 pr-2.5 shadow-none focus-visible:ring-0",
+            triggerClassName,
+          )}
         >
-          <span className="flex items-center gap-1.5">
+          <span className="flex items-center gap-1.5 leading-none">
             <span className="text-base leading-none">{country.flag}</span>
-            <span className="text-sm font-medium text-foreground">
-              {country.dialCode}
-            </span>
+            <span className="tabular-nums text-foreground">{country.dialCode}</span>
           </span>
         </SelectTrigger>
         <SelectContent className="max-h-64">
@@ -147,7 +157,10 @@ export function PhoneInput({
         onChange={handleNumber}
         placeholder={placeholder}
         disabled={disabled}
-        className="min-w-0 flex-1 rounded-r-md bg-transparent px-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed"
+        className={cn(
+          "min-w-0 flex-1 rounded-r-[inherit] bg-transparent px-3 text-sm tabular-nums text-foreground placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed",
+          inputClassName,
+        )}
       />
     </div>
   );
