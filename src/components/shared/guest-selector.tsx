@@ -89,12 +89,10 @@ export function GuestSelector({
     variant === "block" ? (
       <>
         <div className="flex flex-1 flex-col items-start text-left">
-          <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground lg:text-sm">
-            GUESTS
-          </span>
-          <span className="text-sm mt-0.5 lg:text-base">{displayText}</span>
+          <span className="text-xs font-medium text-muted-foreground">Guests</span>
+          <span className="mt-0.5 text-[15px] font-medium text-foreground">{displayText}</span>
         </div>
-        <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground lg:size-5" />
+        <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground in-data-[state=open]:rotate-180 transition-transform" />
       </>
     ) : (
       <>
@@ -116,7 +114,7 @@ export function GuestSelector({
           className={cn(
             "w-full justify-between text-left font-normal bg-transparent",
             variant === "block" &&
-              "h-auto py-3 px-4 rounded-none border-0 rounded-b-lg hover:bg-muted/50",
+              "h-auto rounded-none border-0 px-4 py-3 hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-0",
             className,
           )}
         >

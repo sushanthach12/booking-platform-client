@@ -227,49 +227,39 @@ export function DateRangePicker({
   }
 
   if (variant === "split") {
-    const checkInLabel = "CHECK-IN";
-    const checkOutLabel = "CHECKOUT";
-    const checkInValue = date?.from
-      ? format(date.from, "d MMM yyyy")
-      : "Add date";
-    const checkOutValue = date?.to ? format(date.to, "d MMM yyyy") : "Add date";
+    const cells = [
+      { label: "Check-in", value: date?.from },
+      { label: "Checkout", value: date?.to },
+    ];
     return (
       <Popover>
         <PopoverTrigger asChild>
           <button
             type="button"
             className={cn(
-              "flex w-full text-left font-normal outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded-t-lg",
-              !date?.from && "text-muted-foreground",
+              "grid w-full grid-cols-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
               className,
             )}
           >
-            <div className="flex-1 py-3 px-4 lg:py-4 lg:px-4">
-              <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground lg:text-sm">
-                {checkInLabel}
-              </div>
+            {cells.map((cell, i) => (
               <div
+                key={cell.label}
                 className={cn(
-                  "text-sm mt-0.5 lg:text-base",
-                  !date?.from && "text-muted-foreground",
+                  "px-4 py-3 transition-colors hover:bg-background-muted",
+                  i === 1 && "border-l border-border",
                 )}
               >
-                {checkInValue}
+                <div className="text-xs font-medium text-muted-foreground">{cell.label}</div>
+                <div
+                  className={cn(
+                    "mt-0.5 text-[15px] font-medium tabular-nums text-foreground",
+                    !cell.value && "font-normal text-muted-foreground",
+                  )}
+                >
+                  {cell.value ? format(cell.value, "d MMM yyyy") : "Add date"}
+                </div>
               </div>
-            </div>
-            <div className="flex-1 py-3 px-4 border-l border-border lg:py-4 lg:px-4">
-              <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground lg:text-sm">
-                {checkOutLabel}
-              </div>
-              <div
-                className={cn(
-                  "text-sm mt-0.5 lg:text-base",
-                  !date?.to && "text-muted-foreground",
-                )}
-              >
-                {checkOutValue}
-              </div>
-            </div>
+            ))}
           </button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start">

@@ -28,7 +28,7 @@ export function ImageGallery({
     return (
       <div
         className={cn(
-          "relative aspect-3/1 max-h-[340px] w-full overflow-hidden rounded-xl bg-muted flex items-center justify-center border border-border",
+          "relative flex aspect-4/3 max-h-[460px] w-full items-center justify-center overflow-hidden rounded-[18px] bg-background-muted sm:aspect-[5/2]",
           className,
         )}
       >
@@ -42,20 +42,19 @@ export function ImageGallery({
       <Link
         href={photosHref}
         className={cn(
-          "grid gap-2 w-full overflow-hidden rounded-xl bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-          occupied === 1 && "grid-cols-1 aspect-16/7",
-          occupied === 2 && "grid-cols-2 aspect-16/7",
-          occupied === 3 &&
-            "grid-cols-[2fr_1fr] grid-rows-2 aspect-3/1 max-h-[340px]",
-          occupied >= 4 &&
-            "grid-cols-[2fr_1fr_1fr] grid-rows-2 aspect-3/1 max-h-[340px]",
+          // Phones show the cover alone (the rest is one tap away); wider
+          // screens get the mosaic, capped so it never fills the viewport.
+          "grid aspect-4/3 w-full grid-cols-1 gap-2 overflow-hidden rounded-[18px] bg-background-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:aspect-[5/2] sm:max-h-[460px] max-sm:[&>*:not(:first-child)]:hidden",
+          occupied === 2 && "sm:grid-cols-2",
+          occupied === 3 && "sm:grid-cols-[2fr_1fr] sm:grid-rows-2",
+          occupied >= 4 && "sm:grid-cols-[2fr_1fr_1fr] sm:grid-rows-2",
         )}
       >
         {/* Large image - left, spans 2 rows */}
         <div
           className={cn(
             "relative min-h-0 overflow-hidden group",
-            occupied >= 3 && "row-span-2",
+            occupied >= 3 && "sm:row-span-2",
           )}
         >
           <Image
@@ -68,9 +67,6 @@ export function ImageGallery({
             sizes="(min-width: 1024px) 60vw, 100vw"
           />
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors pointer-events-none" />
-          <span className="absolute top-3 left-3 bg-black/60 text-white text-xs font-semibold px-2.5 py-1 rounded-full pointer-events-none border border-white/20">
-            Cover
-          </span>
         </div>
 
         {/* Subsequent images (up to 4 more) */}
@@ -83,7 +79,7 @@ export function ImageGallery({
               key={`${url}-${i}`}
               className={cn(
                 "relative min-h-0 overflow-hidden group bg-secondary",
-                isWideBottom && "col-span-2",
+                isWideBottom && "sm:col-span-2",
               )}
             >
               <Image
@@ -99,16 +95,20 @@ export function ImageGallery({
         })}
       </Link>
 
-      {images.length > 5 && (
+      {images.length > 1 && (
         <Button
           variant="secondary"
           size="sm"
-          className="absolute bottom-4 right-4 rounded-lg shadow-lg bg-card/95 border-border hover:bg-card gap-2 font-semibold"
+          className={cn(
+            "absolute bottom-3 right-3 h-9 gap-2 rounded-full bg-card/95 px-3.5 font-medium text-foreground shadow-[0_4px_14px_-6px_rgba(42,59,46,0.35)] hover:bg-card sm:bottom-4 sm:right-4",
+            images.length <= 5 && "sm:hidden",
+          )}
           asChild
         >
           <Link href={photosHref}>
-            <ImageIcon className="size-4" />
-            Show all {images.length} photos
+            <ImageIcon className="size-4" strokeWidth={1.75} />
+            <span className="sm:hidden">{images.length} photos</span>
+            <span className="max-sm:hidden">Show all {images.length} photos</span>
           </Link>
         </Button>
       )}
