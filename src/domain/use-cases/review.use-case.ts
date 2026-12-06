@@ -17,7 +17,7 @@ export class ReviewUseCase {
     private readonly repo: IReviewRepository,
   ) {}
 
-  async getReviews(params?: { page?: number; limit?: number }): Promise<{
+  async getReviews(params?: { page?: number; limit?: number; propertyId?: string }): Promise<{
     items: IHostReview[];
     total: number;
     page: number;

@@ -14,14 +14,14 @@ import { StarRating } from "./star-rating";
 interface ReviewCardProps {
   review: IHostReview;
   onReply: (reviewId: string, text: string) => Promise<unknown>;
+  /** Hide the listing name when the page is already about one listing. */
+  showProperty?: boolean;
 }
 
 const AVATAR_TINTS = [
-  "bg-blue-100 text-blue-600",
-  "bg-emerald-100 text-emerald-600",
-  "bg-rose-100 text-rose-600",
-  "bg-amber-100 text-amber-600",
-  "bg-violet-100 text-violet-600",
+  "bg-primary-subtle text-primary-dark",
+  "bg-warm-accent-subtle text-foreground",
+  "bg-background-muted text-muted-foreground",
 ];
 
 function initials(name: string): string {
@@ -36,7 +36,11 @@ function tintFor(name: string): string {
 }
 
 /** A single review with star rating, body, and an inline host-reply flow. */
-export function ReviewCard({ review, onReply }: ReviewCardProps) {
+export function ReviewCard({
+  review,
+  onReply,
+  showProperty = true,
+}: ReviewCardProps) {
   const [replying, setReplying] = useState(false);
   const [text, setText] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -57,7 +61,7 @@ export function ReviewCard({ review, onReply }: ReviewCardProps) {
   };
 
   return (
-    <Card className="rounded-2xl border-slate-100 shadow-none transition-shadow hover:shadow-md">
+    <Card className="rounded-[22px] border-border shadow-none">
       <CardContent className="p-5">
         <div className="flex items-start gap-3">
           <Avatar className="size-9">
@@ -71,19 +75,19 @@ export function ReviewCard({ review, onReply }: ReviewCardProps) {
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="font-semibold text-slate-900">
+              <span className="font-semibold text-foreground">
                 {review.guestName}
               </span>
               <StarRating rating={review.rating} />
             </div>
-            <p className="mt-0.5 text-xs text-slate-400">
-              {review.propertyName} ·{" "}
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {showProperty && `${review.propertyName} · `}
               {format(parseISO(review.createdAt), "MMM d, yyyy")}
             </p>
 
             {review.comment && (
               <p
-                className="mt-2 text-sm leading-relaxed text-slate-600"
+                className="mt-2 text-sm leading-relaxed text-foreground/85"
                 style={{ textWrap: "pretty" }}
               >
                 {review.comment}
@@ -92,11 +96,11 @@ export function ReviewCard({ review, onReply }: ReviewCardProps) {
 
             {/* Existing host response */}
             {review.response ? (
-              <div className="mt-3 rounded-lg border-l-2 border-blue-500 bg-slate-50 px-3.5 py-2.5">
-                <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
+              <div className="mt-3 rounded-[14px] bg-background-muted px-3.5 py-2.5">
+                <p className="text-xs font-semibold text-muted-foreground">
                   Your response
                 </p>
-                <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                <p className="mt-1 text-sm leading-relaxed text-foreground/85">
                   {review.response.text}
                 </p>
               </div>
@@ -138,7 +142,7 @@ export function ReviewCard({ review, onReply }: ReviewCardProps) {
             <Button
               size="sm"
               variant="outline"
-              className="shrink-0 text-blue-600"
+              className="shrink-0 rounded-xl text-primary"
               onClick={() => setReplying(true)}
             >
               Reply

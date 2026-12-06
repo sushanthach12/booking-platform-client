@@ -6,6 +6,8 @@ import {
   GUEST_PRIMARY_BUTTON_CLASS,
   GuestEmptyState,
   GuestPageHeader,
+  LINE_TAB_TRIGGER_CLASS,
+  TabCount,
 } from "@/components/dashboard/guest/guest-page-parts";
 import { SidebarToggle } from "@/components/dashboard/sidebar-toggle";
 import { Button } from "@/components/ui/button";
@@ -164,12 +166,10 @@ export function ListingsGridView() {
               <TabsTrigger
                 key={t.value}
                 value={t.value}
-                className="h-auto flex-none px-0 pb-3 pt-0 text-[15px] text-muted-foreground group-data-[orientation=horizontal]/tabs:after:-bottom-px after:bg-primary data-[state=active]:text-foreground"
+                className={LINE_TAB_TRIGGER_CLASS}
               >
                 {t.label}
-                <span className="rounded-full bg-background-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-                  {counts[t.value]}
-                </span>
+                <TabCount value={counts[t.value]} />
               </TabsTrigger>
             ))}
           </TabsList>

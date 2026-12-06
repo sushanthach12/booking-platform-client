@@ -1,8 +1,17 @@
 "use client";
 
-import { PathBreadcrumb } from "@/components/shared/path-breadcrumb";
+import {
+  GUEST_PAGE_CLASS,
+  GuestEmptyState,
+  LINE_TAB_TRIGGER_CLASS,
+  TabCount,
+} from "@/components/dashboard/guest/guest-page-parts";
+import { SidebarToggle } from "@/components/dashboard/sidebar-toggle";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ChevronLeft, CloudOff } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import Link from "next/link";
 import { ListingDetailSkeleton } from "./components/listing-detail-skeleton";
 import { ListingHero } from "./components/listing-hero";
 import { BookingsTab } from "./components/tabs/bookings-tab";
@@ -11,107 +20,110 @@ import { PerformanceTab } from "./components/tabs/performance-tab";
 import { ReviewsTab } from "./components/tabs/reviews-tab";
 import { useListingDetail } from "./hooks/use-listing-detail";
 
-type TabKey = "overview" | "reviews" | "bookings" | "performance";
+const LISTINGS_HREF = "/dashboard/host/listings";
 
-interface ListingDetailViewProps {
-  propertyId: string;
+function TopBar() {
+  return (
+    <div className="mb-3 flex items-center gap-1">
+      <SidebarToggle className="-ml-2" />
+      <Link
+        href={LISTINGS_HREF}
+        className="inline-flex h-9 items-center gap-1 rounded-lg pl-1 pr-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-background-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <ChevronLeft className="size-4" aria-hidden />
+        Listings
+      </Link>
+    </div>
+  );
 }
 
-export function ListingDetailView({ propertyId }: ListingDetailViewProps) {
-  const { form, summary, bookings, reviews, loading, error, toggleStatus } =
-    useListingDetail(propertyId);
-  const [tab, setTab] = useState<TabKey>("overview");
+/** One listing from the host's side: summary, details, bookings, reviews and earnings. */
+export function ListingDetailView({ propertyId }: { propertyId: string }) {
+  const { data, loading, error, retry, toggleStatus } = useListingDetail(propertyId);
 
-  if (loading) return <ListingDetailSkeleton />;
-
-  if (error || !form) {
-    return (
-      <div className="min-h-screen bg-slate-50">
-        <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
-          <PathBreadcrumb
-            items={[
-              { label: "Listings", href: "/dashboard/host/listings" },
-              { label: "Not found" },
-            ]}
-          />
-          <p className="mt-10 text-center text-sm text-slate-500">
-            {error ?? "This listing could not be loaded."}
-          </p>
-        </div>
-      </div>
+  let body: React.ReactNode;
+  if (loading) {
+    body = <ListingDetailSkeleton />;
+  } else if (error || !data) {
+    body = (
+      <GuestEmptyState
+        icon={CloudOff}
+        title="We couldn't open this listing"
+        description="It may have been deleted, or the connection dropped. Try again, or go back to your listings."
+        action={
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button variant="outline" className="h-11 rounded-xl px-5" onClick={retry}>
+              Try again
+            </Button>
+            <Button asChild variant="ghost" className="h-11 rounded-xl px-5">
+              <Link href={LISTINGS_HREF}>Back to listings</Link>
+            </Button>
+          </div>
+        }
+      />
     );
-  }
+  } else {
+    const { form, summary, bookings, reviews } = data;
+    const reviewCount = summary?.reviewCount || reviews.length;
+    const currency = form.currency || summary?.currency || "INR";
 
-  const reviewCount = summary?.reviewCount ?? reviews.length;
-
-  const TABS: { key: TabKey; label: string; count?: number }[] = [
-    { key: "overview", label: "Overview" },
-    { key: "reviews", label: "Reviews", count: reviewCount },
-    { key: "bookings", label: "Bookings", count: bookings.length },
-    { key: "performance", label: "Performance" },
-  ];
-
-  return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="w-full space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-        <PathBreadcrumb
-          items={[
-            { label: "Listings", href: "/dashboard/host/listings" },
-            { label: form.title },
-          ]}
-        />
-
+    body = (
+      <>
         <ListingHero
           propertyId={propertyId}
           form={form}
           summary={summary}
-          bookingCount={bookings.length}
+          bookings={bookings}
           reviewCount={reviewCount}
           onToggleStatus={toggleStatus}
         />
 
-        {/* Tab bar */}
-        <div className="flex items-center gap-6 border-b border-slate-200">
-          {TABS.map((t) => {
-            const active = tab === t.key;
-            return (
-              <button
-                key={t.key}
-                type="button"
-                onClick={() => setTab(t.key)}
-                className={cn(
-                  "relative -mb-px flex items-center gap-2 border-b-2 pb-3 text-sm font-medium transition-colors",
-                  active
-                    ? "border-blue-600 text-blue-600"
-                    : "border-transparent text-slate-500 hover:text-slate-800",
-                )}
-              >
-                {t.label}
-                {t.count != null && t.count > 0 && (
-                  <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-500">
-                    {t.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+        <Tabs defaultValue="overview" className="mt-10 gap-0">
+          <div className="overflow-x-auto border-b border-border">
+            <TabsList variant="line" className="h-auto gap-6 p-0">
+              <TabsTrigger value="overview" className={LINE_TAB_TRIGGER_CLASS}>
+                Overview
+              </TabsTrigger>
+              <TabsTrigger value="bookings" className={LINE_TAB_TRIGGER_CLASS}>
+                Bookings
+                <TabCount value={bookings.length} />
+              </TabsTrigger>
+              <TabsTrigger value="reviews" className={LINE_TAB_TRIGGER_CLASS}>
+                Reviews
+                <TabCount value={reviews.length} />
+              </TabsTrigger>
+              <TabsTrigger value="performance" className={LINE_TAB_TRIGGER_CLASS}>
+                Performance
+              </TabsTrigger>
+            </TabsList>
+          </div>
 
-        {/* Tab content */}
-        {tab === "overview" && (
-          <OverviewTab propertyId={propertyId} form={form} />
-        )}
-        {tab === "reviews" && <ReviewsTab reviews={reviews} />}
-        {tab === "bookings" && <BookingsTab bookings={bookings} />}
-        {tab === "performance" && (
-          <PerformanceTab
-            bookings={bookings}
-            rating={summary?.rating ?? 0}
-            reviewCount={reviewCount}
-            currency={form.currency || "USD"}
-          />
-        )}
-      </div>
+          <TabsContent value="overview" className="mt-8">
+            <OverviewTab propertyId={propertyId} form={form} />
+          </TabsContent>
+          <TabsContent value="bookings" className="mt-8">
+            <BookingsTab bookings={bookings} currency={currency} />
+          </TabsContent>
+          <TabsContent value="reviews" className="mt-8">
+            <ReviewsTab reviews={reviews} />
+          </TabsContent>
+          <TabsContent value="performance" className="mt-8">
+            <PerformanceTab
+              bookings={bookings}
+              rating={summary?.rating}
+              reviewCount={reviewCount}
+              currency={currency}
+            />
+          </TabsContent>
+        </Tabs>
+      </>
+    );
+  }
+
+  return (
+    <div className={cn(GUEST_PAGE_CLASS, "pt-5 lg:pt-7")}>
+      <TopBar />
+      {body}
     </div>
   );
 }

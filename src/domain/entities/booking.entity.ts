@@ -69,6 +69,8 @@ export interface BookingQueryParams {
   page?: number;
   limit?: number;
   status?: string;
+  /** Only bookings of this listing. */
+  propertyId?: string;
   /** Inclusive window start (YYYY-MM-DD). Overlap filter — keeps spanning stays. */
   startDate?: string;
   /** Inclusive window end (YYYY-MM-DD). */

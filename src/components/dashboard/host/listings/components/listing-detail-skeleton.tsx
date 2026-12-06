@@ -1,21 +1,26 @@
-/** Loading placeholder mirroring the listing detail layout. */
+import { Skeleton } from "@/components/ui/skeleton";
+
+const BLOCK = "bg-foreground/[0.07]";
+
+/** Placeholder with the listing page's shape, so nothing jumps when it loads. */
 export function ListingDetailSkeleton() {
   return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
-        <div className="animate-pulse space-y-6">
-          <div className="h-6 w-56 rounded-lg bg-slate-100" />
-          <div className="h-56 rounded-[14px] border border-slate-100 bg-white" />
-          <div className="h-9 w-80 rounded bg-slate-100" />
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
-            <div className="space-y-6">
-              <div className="h-40 rounded-2xl border border-slate-100 bg-white" />
-              <div className="h-48 rounded-2xl border border-slate-100 bg-white" />
-            </div>
-            <div className="h-64 rounded-2xl border border-slate-100 bg-white" />
-          </div>
-        </div>
+    <div role="status" aria-label="Loading listing">
+      <Skeleton className={`h-6 w-16 rounded-full ${BLOCK}`} />
+      <Skeleton className={`mt-3 h-9 w-2/3 max-w-md rounded-lg ${BLOCK}`} />
+      <Skeleton className={`mt-2.5 h-4 w-48 rounded ${BLOCK}`} />
+      <div className="mt-6 rounded-[22px] bg-background-muted p-1.5">
+        <Skeleton className={`aspect-16/10 rounded-[16px] md:aspect-auto md:h-[clamp(260px,30vw,420px)] ${BLOCK}`} />
       </div>
+      <div className="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="space-y-2">
+            <Skeleton className={`h-3 w-20 rounded ${BLOCK}`} />
+            <Skeleton className={`h-5 w-24 rounded ${BLOCK}`} />
+          </div>
+        ))}
+      </div>
+      <Skeleton className={`mt-10 h-6 w-72 rounded ${BLOCK}`} />
     </div>
   );
 }

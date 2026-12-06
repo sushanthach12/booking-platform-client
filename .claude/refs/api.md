@@ -160,7 +160,7 @@ that is a UI label for `inactive`.
 | ------ | ----------------------------- | ------------- | -------------------------------- |
 | POST   | `/reviews`                    | —             | `{bookingId, rating, comment}` → 201 |
 | GET    | `/reviews/booking/:bookingId` | path          | —                                |
-| GET    | `/reviews/host`               | `?page&limit` | → `{data, meta}`                 |
+| GET    | `/reviews/host`               | `?page&limit&propertyId` | → `{data, meta}`; newest first; each item carries `propertyId` |
 | GET    | `/reviews/host/summary`       | —             | —                                |
 | POST   | `/reviews/:reviewId/reply`    | path          | `{text}`                         |
 

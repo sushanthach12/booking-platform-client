@@ -1,159 +1,149 @@
 "use client";
 
+import {
+  GUEST_PRIMARY_BUTTON_CLASS,
+} from "@/components/dashboard/guest/guest-page-parts";
 import { Button } from "@/components/ui/button";
 import type {
+  HostBookingSummary,
   HostListingSummary,
   IBecomeHostPropertyFormData,
 } from "@/domain/entities";
 import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/utils/currency";
-import { Home, Pencil, Star } from "lucide-react";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { ArrowRight, ExternalLink, Pause, Pencil, Play, Star } from "lucide-react";
+import Link from "next/link";
+import { totalEarned, upcomingCount } from "../utils/listing-stats";
+import { ListingPhotos } from "./listing-photos";
+import { ListingStatusPill, listingState } from "./listing-status-pill";
 
 interface ListingHeroProps {
   propertyId: string;
   form: IBecomeHostPropertyFormData;
   summary: HostListingSummary | null;
-  bookingCount: number;
+  bookings: HostBookingSummary[];
   reviewCount: number;
   onToggleStatus: () => void;
 }
 
-function occupancyColor(pct: number): string {
-  if (pct >= 80) return "text-emerald-600";
-  if (pct >= 60) return "text-amber-600";
-  return "text-red-600";
-}
+const OUTLINE_BUTTON = "h-11 rounded-xl px-4";
 
-function StatCell({
-  label,
-  value,
-  valueClass,
-}: {
-  label: string;
-  value: string;
-  valueClass?: string;
-}) {
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div>
-      <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-slate-400">
-        {label}
-      </p>
-      <p className={cn("mt-1 text-lg font-bold text-slate-900", valueClass)}>
-        {value}
-      </p>
+    <div className="min-w-0">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="mt-1 truncate text-lg font-semibold tabular-nums text-foreground">
+        {children}
+      </dd>
     </div>
   );
 }
 
-/** Wide hero card: cover image left, status/title/actions/rating/stats right. */
+/**
+ * Top of the listing page: status, title and the actions a host takes most
+ * (pause / turn on, edit, view as a guest), the photos, and four plain facts.
+ */
 export function ListingHero({
   propertyId,
   form,
   summary,
-  bookingCount,
+  bookings,
   reviewCount,
   onToggleStatus,
 }: ListingHeroProps) {
-  const router = useRouter();
-  const paused = summary?.status === "paused" || summary?.status === "inactive";
-  const rating = summary?.rating ?? 0;
-  // Occupancy isn't returned by the API yet; show a neutral placeholder.
-  const occupancy = null as number | null;
-  const cover = form.images?.[0];
+  const state = listingState(summary?.status);
+  const editHref = `/dashboard/host/listings/${propertyId}/edit`;
+  const currency = form.currency || summary?.currency || "INR";
+  const location =
+    summary?.location ?? ([form.city, form.state].filter(Boolean).join(", ") || null);
+  const rating = summary?.rating;
 
   return (
-    <div className="overflow-hidden rounded-[14px] border border-slate-100 bg-white shadow-[0_1px_4px_rgba(0,0,0,0.07)]">
-      <div className="flex flex-col md:flex-row">
-        {/* Cover */}
-        <div className="relative h-56 w-full shrink-0 bg-blue-100 md:h-auto md:w-[320px]">
-          {cover ? (
-            <Image
-              src={cover}
-              alt={form.title}
-              fill
-              sizes="320px"
-              className="object-cover"
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center">
-              <Home className="size-14 text-blue-400" />
-            </div>
+    <section aria-label="Listing summary">
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h1 className="text-balance font-display text-[clamp(28px,3vw,36px)] font-medium leading-tight tracking-[-0.02em] text-foreground">
+              {form.title || "Untitled listing"}
+            </h1>
+            <ListingStatusPill state={state} />
+          </div>
+          <p className="mt-1.5 text-[15px] capitalize text-muted-foreground">
+            {[location ?? "No address yet", form.propertyType].filter(Boolean).join(" · ")}
+          </p>
+        </div>
+
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          {state === "live" && (
+            <Button asChild variant="ghost" className={OUTLINE_BUTTON}>
+              <Link href={`/properties/${propertyId}`} target="_blank" rel="noopener">
+                <ExternalLink className="size-4" aria-hidden />
+                <span className="sm:hidden">Preview</span>
+                <span className="hidden sm:inline">View as guest</span>
+              </Link>
+            </Button>
           )}
+          {state !== "draft" && (
+            <Button variant="outline" className={OUTLINE_BUTTON} onClick={onToggleStatus}>
+              {state === "paused" ? (
+                <Play className="size-4" aria-hidden />
+              ) : (
+                <Pause className="size-4" aria-hidden />
+              )}
+              {state === "paused" ? "Turn on" : "Pause"}
+            </Button>
+          )}
+          <Button asChild className={cn(GUEST_PRIMARY_BUTTON_CLASS, "flex-1 sm:flex-none")}>
+            <Link href={state === "draft" ? `/become-host?draftId=${propertyId}` : editHref}>
+              {state === "draft" ? (
+                <>
+                  Finish listing
+                  <ArrowRight className="size-4" aria-hidden />
+                </>
+              ) : (
+                <>
+                  <Pencil className="size-4" aria-hidden />
+                  Edit listing
+                </>
+              )}
+            </Link>
+          </Button>
         </div>
+      </header>
 
-        {/* Content */}
-        <div className="flex-1 p-6 sm:p-7">
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span
-                  className={cn(
-                    "rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                    paused
-                      ? "bg-slate-100 text-slate-600"
-                      : "bg-emerald-100 text-emerald-700",
-                  )}
-                >
-                  {paused ? "Paused" : "Active"}
-                </span>
-                <span className="text-sm text-slate-400">· Listing</span>
-              </div>
-              <h1
-                className="mt-2 text-2xl font-bold tracking-[-0.02em] text-slate-900"
-                style={{ textWrap: "balance" }}
-              >
-                {form.title}
-              </h1>
-              <p className="mt-1 text-sm text-slate-500">
-                {[summary?.location, form.propertyType]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-            </div>
+      {state !== "live" && (
+        <p
+          role="status"
+          className="mt-6 rounded-[18px] bg-warm-accent-subtle px-4 py-3 text-sm text-foreground"
+        >
+          {state === "paused"
+            ? "This listing is paused. Guests can't find or book it until you turn it back on."
+            : "This listing isn't published yet. Finish the remaining steps to put it live."}
+        </p>
+      )}
 
-            <div className="flex shrink-0 items-center gap-2">
-              <Button variant="outline" size="sm" onClick={onToggleStatus}>
-                {paused ? "Activate listing" : "Pause listing"}
-              </Button>
-              <Button
-                size="sm"
-                onClick={() =>
-                  router.push(`/dashboard/host/listings/${propertyId}/edit`)
-                }
-              >
-                <Pencil className="size-3.5" />
-                Edit listing
-              </Button>
-            </div>
-          </div>
-
-          {/* Rating */}
-          <div className="mt-3 flex items-center gap-1.5 text-sm">
-            <Star className="size-4 fill-amber-400 text-amber-400" />
-            <span className="font-bold text-slate-900">
-              {rating > 0 ? rating.toFixed(2) : "—"}
-            </span>
-            <span className="text-slate-400">· {reviewCount} reviews</span>
-          </div>
-
-          {/* Stat strip */}
-          <div className="mt-5 grid grid-cols-2 gap-4 border-t border-slate-100 pt-4 sm:grid-cols-4">
-            <StatCell
-              label="Nightly rate"
-              value={formatCurrency(form.basePrice ?? 0, form.currency, 0)}
-            />
-            <StatCell
-              label="Occupancy"
-              value={occupancy != null ? `${occupancy}%` : "—"}
-              valueClass={occupancy != null ? occupancyColor(occupancy) : ""}
-            />
-            <StatCell label="Total reviews" value={String(reviewCount)} />
-            <StatCell label="Bookings" value={String(bookingCount)} />
-          </div>
-        </div>
+      <div className="mt-6">
+        <ListingPhotos images={form.images ?? []} title={form.title} editHref={editHref} />
       </div>
-    </div>
+
+      <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+        <Fact label="Nightly rate">
+          {form.basePrice ? formatCurrency(form.basePrice, currency) : "Not set"}
+        </Fact>
+        <Fact label="Rating">
+          {rating != null && reviewCount > 0 ? (
+            <span className="inline-flex items-center gap-1.5">
+              <Star className="size-4 fill-warm-accent text-warm-accent" aria-hidden />
+              {rating.toFixed(1)}
+              <span className="text-sm font-normal text-muted-foreground">({reviewCount})</span>
+            </span>
+          ) : (
+            <span className="text-base font-normal text-muted-foreground">No reviews yet</span>
+          )}
+        </Fact>
+        <Fact label="Upcoming stays">{upcomingCount(bookings)}</Fact>
+        <Fact label="Earned, all time">{formatCurrency(totalEarned(bookings), currency)}</Fact>
+      </dl>
+    </section>
   );
 }

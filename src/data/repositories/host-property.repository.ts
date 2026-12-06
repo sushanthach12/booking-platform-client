@@ -180,7 +180,7 @@ function normalizeDraftResponse(
     longitude: Number(loc.longitude ?? raw.longitude ?? 0),
 
     basePrice: Number(pp.basePrice ?? raw.basePrice ?? 0),
-    currency: pp.currency ?? raw.currency ?? 'USD',
+    currency: pp.currency ?? raw.currency ?? 'INR',
     minNights: Number(pp.minNights ?? raw.minNights ?? 1),
     maxNights: Number(pp.maxNights ?? raw.maxNights ?? 30),
     maxGuests: Number(pp.maxGuests ?? raw.maxGuests ?? 1),

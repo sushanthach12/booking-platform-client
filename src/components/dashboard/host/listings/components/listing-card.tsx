@@ -6,36 +6,7 @@ import { formatCurrency } from "@/lib/utils/currency";
 import { format, isValid, parseISO } from "date-fns";
 import { ArrowRight, MapPin, Star } from "lucide-react";
 import Link from "next/link";
-import { isDraft, isPaused } from "../hooks/use-listings";
-
-type ListingState = "live" | "paused" | "draft";
-
-const STATE: Record<
-  ListingState,
-  { label: string; pill: string; dot: string }
-> = {
-  live: {
-    label: "Live",
-    pill: "bg-primary-subtle text-primary-dark",
-    dot: "bg-primary",
-  },
-  paused: {
-    label: "Paused",
-    pill: "bg-card text-muted-foreground",
-    dot: "bg-muted-subtle",
-  },
-  draft: {
-    label: "Draft",
-    pill: "bg-warm-accent-subtle text-foreground",
-    dot: "bg-warm-accent",
-  },
-};
-
-function stateOf(status?: string): ListingState {
-  if (isDraft(status)) return "draft";
-  if (isPaused(status)) return "paused";
-  return "live";
-}
+import { ListingStatusPill, listingState } from "./listing-status-pill";
 
 function addedOn(iso?: string): string | null {
   if (!iso) return null;
@@ -55,8 +26,7 @@ export function ListingCard({
   listing: HostListingSummary;
   eager?: boolean;
 }) {
-  const state = stateOf(listing.status);
-  const meta = STATE[state];
+  const state = listingState(listing.status);
   const draft = state === "draft";
   const href = draft
     ? `/become-host?draftId=${listing.id}`
@@ -76,15 +46,11 @@ export function ListingCard({
             state === "paused" && "grayscale-[0.5]",
           )}
         />
-        <span
-          className={cn(
-            "absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm ring-1 ring-black/5",
-            meta.pill,
-          )}
-        >
-          <span className={cn("size-1.5 rounded-full", meta.dot)} aria-hidden />
-          {meta.label}
-        </span>
+        <ListingStatusPill
+          state={state}
+          onImage
+          className="absolute left-2.5 top-2.5"
+        />
       </div>
 
       <div className="flex flex-1 flex-col px-2.5 pb-2 pt-3">

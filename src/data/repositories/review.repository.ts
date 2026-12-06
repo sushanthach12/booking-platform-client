@@ -14,7 +14,7 @@ import { injectable } from "tsyringe";
 
 @injectable()
 export class ReviewRepository implements IReviewRepository {
-  async getReviews(params?: { page?: number; limit?: number }): Promise<{
+  async getReviews(params?: { page?: number; limit?: number; propertyId?: string }): Promise<{
     items: IHostReview[];
     total: number;
     page: number;
@@ -23,6 +23,7 @@ export class ReviewRepository implements IReviewRepository {
     const q = new URLSearchParams();
     if (params?.page != null) q.set("page", String(params.page));
     if (params?.limit != null) q.set("limit", String(params.limit));
+    if (params?.propertyId) q.set("propertyId", params.propertyId);
     const url = `${apiUrl(API_CONSTANTS.ENDPOINTS.REVIEWS.HOST)}${q.toString() ? `?${q}` : ""}`;
     const json = await request<{
       data?: IHostReview[];

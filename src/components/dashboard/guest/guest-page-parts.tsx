@@ -61,3 +61,16 @@ export function GuestEmptyState({
 /** Primary button style used on the landing page. */
 export const GUEST_PRIMARY_BUTTON_CLASS =
   "h-11 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-dark";
+
+/** Trigger style for the underlined (line) tabs used across dashboard pages. */
+export const LINE_TAB_TRIGGER_CLASS =
+  "h-auto flex-none px-0 pb-3 pt-0 text-[15px] text-muted-foreground group-data-[orientation=horizontal]/tabs:after:-bottom-px after:bg-primary data-[state=active]:text-foreground";
+
+/** Count pill that sits inside a line tab. */
+export function TabCount({ value }: { value: number }) {
+  return (
+    <span className="rounded-full bg-background-muted px-2 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
+      {value}
+    </span>
+  );
+}

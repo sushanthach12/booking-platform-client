@@ -2,8 +2,10 @@
 
 import { RatingSummary } from "@/components/dashboard/host/reviews/components/rating-summary";
 import { ReviewCard } from "@/components/dashboard/host/reviews/components/review-card";
+import { GuestEmptyState } from "@/components/dashboard/guest/guest-page-parts";
 import { getReviewUseCase } from "@/domain/di";
 import type { IHostReview, IReviewSummary } from "@/domain/interfaces";
+import { Star } from "lucide-react";
 import { useCallback, useState } from "react";
 
 interface ReviewsTabProps {
@@ -36,6 +38,7 @@ function deriveSummary(reviews: IHostReview[]): IReviewSummary {
   };
 }
 
+/** This listing's reviews with a rating breakdown and inline replies. */
 export function ReviewsTab({ reviews: initial }: ReviewsTabProps) {
   const [reviews, setReviews] = useState<IHostReview[]>(initial);
 
@@ -49,15 +52,11 @@ export function ReviewsTab({ reviews: initial }: ReviewsTabProps) {
 
   if (reviews.length === 0) {
     return (
-      <div className="py-16 text-center">
-        <p className="mb-2 text-3xl" aria-hidden>
-          ⭐
-        </p>
-        <p className="font-semibold text-slate-600">No reviews yet</p>
-        <p className="mt-1 text-sm text-slate-400">
-          Once guests start staying, their reviews will appear here.
-        </p>
-      </div>
+      <GuestEmptyState
+        icon={Star}
+        title="No reviews yet"
+        description="After guests stay here and leave a review, you can read and reply to it on this tab."
+      />
     );
   }
 
@@ -68,7 +67,12 @@ export function ReviewsTab({ reviews: initial }: ReviewsTabProps) {
       <RatingSummary summary={summary} />
       <div className="space-y-3">
         {reviews.map((review) => (
-          <ReviewCard key={review.id} review={review} onReply={replyTo} />
+          <ReviewCard
+            key={review.id}
+            review={review}
+            onReply={replyTo}
+            showProperty={false}
+          />
         ))}
       </div>
     </div>

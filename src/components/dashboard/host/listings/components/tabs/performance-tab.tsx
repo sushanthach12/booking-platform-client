@@ -1,195 +1,123 @@
-"use client";
-
-import { Card, CardContent } from "@/components/ui/card";
 import type { HostBookingSummary } from "@/domain/entities";
 import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/utils/currency";
-import { format, parseISO, subMonths } from "date-fns";
+import { monthlyPerformance } from "../../utils/listing-stats";
 
 interface PerformanceTabProps {
   bookings: HostBookingSummary[];
-  rating: number;
+  rating?: number;
   reviewCount: number;
   currency: string;
 }
 
-interface MonthPoint {
-  label: string;
-  amount: number;
-}
+const MONTHS = 6;
 
-/** Buckets booking revenue into the last 7 calendar months (oldest → newest). */
-function monthlyRevenue(
-  bookings: HostBookingSummary[],
-  now: Date,
-): MonthPoint[] {
-  const buckets: MonthPoint[] = [];
-  const keyToIndex = new Map<string, number>();
-  for (let i = 6; i >= 0; i--) {
-    const d = subMonths(now, i);
-    const key = format(d, "yyyy-MM");
-    keyToIndex.set(key, buckets.length);
-    buckets.push({ label: format(d, "MMM"), amount: 0 });
-  }
-  for (const b of bookings) {
-    if (!b.checkIn || b.totalAmount == null) continue;
-    const key = format(parseISO(b.checkIn), "yyyy-MM");
-    const idx = keyToIndex.get(key);
-    if (idx != null) buckets[idx].amount += b.totalAmount;
-  }
-  return buckets;
-}
-
-function KpiCard({
-  label,
-  value,
-  caption,
-  dotClass,
-}: {
-  label: string;
-  value: string;
-  caption: string;
-  dotClass: string;
-}) {
+function Kpi({ label, value, note }: { label: string; value: string; note: string }) {
   return (
-    <Card className="rounded-[14px] border-slate-100 shadow-none">
-      <CardContent className="p-[22px]">
-        <p className="text-sm text-slate-500">{label}</p>
-        <p className="mt-1 text-2xl font-bold text-slate-900">{value}</p>
-        <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-400">
-          <span className={cn("size-1.5 rounded-full", dotClass)} />
-          {caption}
-        </p>
-      </CardContent>
-    </Card>
+    <div className="rounded-[22px] bg-background-muted p-5">
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className="mt-1 text-[26px] font-semibold leading-tight tracking-[-0.01em] text-foreground">
+        {value}
+      </p>
+      <p className="mt-1 text-xs text-muted-foreground">{note}</p>
+    </div>
   );
 }
 
-export function PerformanceTab({
-  bookings,
-  rating,
-  reviewCount,
-  currency,
-}: PerformanceTabProps) {
-  // Stable "now" derived from the latest booking (avoids non-deterministic Date).
-  const latest = bookings.reduce<string | null>(
-    (acc, b) => (b.checkIn && (!acc || b.checkIn > acc) ? b.checkIn : acc),
-    null,
-  );
-  const now = latest ? parseISO(latest) : new Date();
-  const points = monthlyRevenue(bookings, now);
-  const totalRevenue = points.reduce((s, p) => s + p.amount, 0);
-  const max = points.reduce((m, p) => Math.max(m, p.amount), 0);
-  const ceiling = max > 0 ? Math.ceil(max / 1000) * 1000 : 1000;
-
-  // SVG geometry
-  const VB_W = 520;
-  const VB_H = 180;
-  const BAR_W = 42;
-  const GAP = 68;
-  const baseY = VB_H - 24;
-  const chartH = baseY - 10;
-  const ticks = [0, 0.25, 0.5, 0.75, 1];
+/** Earnings and nights booked over the last six months, from confirmed and completed stays. */
+export function PerformanceTab({ bookings, rating, reviewCount, currency }: PerformanceTabProps) {
+  const points = monthlyPerformance(bookings, MONTHS);
+  const earned = points.reduce((s, p) => s + p.earned, 0);
+  const nights = points.reduce((s, p) => s + p.nights, 0);
+  const max = Math.max(...points.map((p) => p.earned));
+  const money = (n: number) => formatCurrency(n, currency);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <KpiCard
-          label="Revenue (7mo)"
-          value={formatCurrency(totalRevenue, currency, 0)}
-          caption="all bookings"
-          dotClass="bg-emerald-500"
+        <Kpi label="Earned" value={money(earned)} note={`Last ${MONTHS} months, by check-in`} />
+        <Kpi
+          label="Nights booked"
+          value={String(nights)}
+          note={`Last ${MONTHS} months`}
         />
-        <KpiCard
-          label="Avg occupancy"
-          value="—"
-          caption="last 30 days"
-          dotClass="bg-blue-500"
-        />
-        <KpiCard
-          label="Avg rating"
-          value={rating > 0 ? rating.toFixed(2) : "—"}
-          caption={`${reviewCount} reviews`}
-          dotClass="bg-amber-400"
+        <Kpi
+          label="Rating"
+          value={rating != null && reviewCount > 0 ? rating.toFixed(1) : "None yet"}
+          note={reviewCount > 0 ? `From ${reviewCount} review${reviewCount === 1 ? "" : "s"}` : "Shows after the first review"}
         />
       </div>
 
-      <Card className="rounded-2xl border-slate-100 shadow-none">
-        <CardContent className="p-6">
-          <h2 className="font-bold text-slate-900">Revenue trend</h2>
-          <p className="mt-0.5 text-sm text-slate-500">
-            Monthly revenue from this listing — last 7 months
+      <section className="rounded-[22px] border border-border bg-card p-6">
+        <h2 className="font-display text-lg font-medium tracking-[-0.015em] text-foreground">
+          Earnings by month
+        </h2>
+        <p className="mt-0.5 text-sm text-muted-foreground">
+          Confirmed and completed stays, counted in the month guests check in.
+        </p>
+
+        {max === 0 ? (
+          <p className="mt-8 rounded-[16px] bg-background-muted px-4 py-10 text-center text-sm text-muted-foreground">
+            No earnings in the last {MONTHS} months yet.
           </p>
-
-          <svg
-            viewBox={`0 0 ${VB_W} ${VB_H}`}
-            className="mt-6 w-full"
-            role="img"
-            aria-label="Monthly revenue bar chart"
-          >
-            {/* Gridlines + axis labels */}
-            {ticks.map((t) => {
-              const y = baseY - t * chartH;
-              return (
-                <g key={t}>
-                  <line
-                    x1={28}
-                    x2={VB_W}
-                    y1={y}
-                    y2={y}
-                    stroke="#f1f5f9"
-                    strokeWidth={1}
+        ) : (
+          <>
+            <div className="mt-8 flex h-56 items-end gap-3 border-b border-border sm:gap-6" aria-hidden>
+              {points.map((p) => (
+                <div key={p.fullLabel} className="group relative flex h-full flex-1 items-end justify-center">
+                  <div
+                    className={cn(
+                      "w-full max-w-14 rounded-t-[4px] transition-colors",
+                      p.current ? "bg-primary" : "bg-primary/45 group-hover:bg-primary/70",
+                      p.earned === 0 && "bg-transparent",
+                    )}
+                    style={{ height: `${Math.max(p.earned > 0 ? 2 : 0, (p.earned / max) * 100)}%` }}
                   />
-                  <text x={0} y={y + 3} fontSize={9} fill="#94a3b8">
-                    {Math.round((ceiling * t) / 1000)}k
-                  </text>
-                </g>
-              );
-            })}
-
-            {/* Bars */}
-            {points.map((p, i) => {
-              const h = ceiling > 0 ? (p.amount / ceiling) * chartH : 0;
-              const x = 40 + i * GAP;
-              const isLast = i === points.length - 1;
-              return (
-                <g key={p.label}>
-                  <rect
-                    x={x}
-                    y={baseY - h}
-                    width={BAR_W}
-                    height={Math.max(0, h)}
-                    rx={5}
-                    fill="#3b82f6"
-                    fillOpacity={isLast ? 1 : 0.55}
-                  />
-                  {isLast && p.amount > 0 && (
-                    <text
-                      x={x + BAR_W / 2}
-                      y={baseY - h - 6}
-                      fontSize={10}
-                      fontWeight={700}
-                      fill="#3b82f6"
-                      textAnchor="middle"
-                    >
-                      ${(p.amount / 1000).toFixed(1)}k
-                    </text>
+                  <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-surface-inverse px-2.5 py-1.5 text-xs text-surface-inverse-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
+                    <p className="font-semibold tabular-nums">{money(p.earned)}</p>
+                    <p className="opacity-75">
+                      {p.fullLabel} · {p.nights} night{p.nights === 1 ? "" : "s"}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-2 flex gap-3 sm:gap-6" aria-hidden>
+              {points.map((p) => (
+                <p
+                  key={p.fullLabel}
+                  className={cn(
+                    "flex-1 text-center text-xs",
+                    p.current ? "font-semibold text-foreground" : "text-muted-foreground",
                   )}
-                  <text
-                    x={x + BAR_W / 2}
-                    y={VB_H - 6}
-                    fontSize={10}
-                    fill="#94a3b8"
-                    textAnchor="middle"
-                  >
-                    {p.label}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
-        </CardContent>
-      </Card>
+                >
+                  {p.label}
+                </p>
+              ))}
+            </div>
+
+            <table className="sr-only">
+              <caption>Earnings by month, last {MONTHS} months</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Month</th>
+                  <th scope="col">Earned</th>
+                  <th scope="col">Nights</th>
+                </tr>
+              </thead>
+              <tbody>
+                {points.map((p) => (
+                  <tr key={p.fullLabel}>
+                    <th scope="row">{p.fullLabel}</th>
+                    <td>{money(p.earned)}</td>
+                    <td>{p.nights}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
+      </section>
     </div>
   );
 }

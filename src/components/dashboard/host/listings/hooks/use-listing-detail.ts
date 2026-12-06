@@ -14,8 +14,12 @@ import type { IHostReview } from "@/domain/interfaces";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { fetchHostListings } from "../utils/fetch-host-listings";
+import { isPaused } from "./use-listings";
 
-/** This listing's summary row (status, rating, location) from the host list. */
+/** The API caps `limit` at 100 for bookings and reviews. */
+const PAGE_LIMIT = 100;
+
+/** This listing's row from the host list (status, rating, location). */
 async function fetchListingSummary(
   propertyId: string,
 ): Promise<HostListingSummary | null> {
@@ -27,115 +31,90 @@ async function fetchListingSummary(
   }
 }
 
-interface ListingDetailState {
-  form: IBecomeHostPropertyFormData | null;
+interface ListingDetailData {
+  form: IBecomeHostPropertyFormData;
   summary: HostListingSummary | null;
   bookings: HostBookingSummary[];
   reviews: IHostReview[];
-  loading: boolean;
-  error: string | null;
 }
 
 /**
- * Loads everything the listing detail page renders across its tabs: the full
- * property form (about/amenities/rules/pricing/photos), the listing summary
- * (rating, status, location), this listing's bookings, and its reviews.
- * Exposes an optimistic pause/activate toggle.
+ * Loads everything the listing page shows: the listing itself (about,
+ * amenities, rules, pricing, photos), its status and rating, and this
+ * listing's bookings and reviews (filtered by the API, not by title).
+ * Exposes a retry and an optimistic pause / turn-on toggle.
  */
 export function useListingDetail(propertyId: string) {
-  const [state, setState] = useState<ListingDetailState>({
-    form: null,
-    summary: null,
-    bookings: [],
-    reviews: [],
-    loading: true,
-    error: null,
-  });
-
-  const load = useCallback(
-    async (signal?: { cancelled: boolean }) => {
-      setState((prev) => ({ ...prev, loading: true, error: null }));
-      try {
-        const [edit, summary, bookingsResult, reviewsResult] =
-          await Promise.all([
-            getHostPropertyUseCase().getPropertyForEdit(propertyId),
-            fetchListingSummary(propertyId),
-            getBookingUseCase()
-              .getHostBookings({ limit: 100 })
-              .catch(() => ({ bookings: [] })),
-            getReviewUseCase()
-              .getReviews({ page: 1, limit: 50 })
-              .catch(() => ({ items: [] as IHostReview[] })),
-          ]);
-
-        if (signal?.cancelled) return;
-
-        const allBookings = (
-          bookingsResult as { bookings?: HostBookingSummary[] }
-        ).bookings as HostBookingSummary[];
-        const bookings = allBookings.filter((b) => b.propertyId === propertyId);
-        const reviewItems =
-          (reviewsResult as { items?: IHostReview[] }).items ?? [];
-        const reviews = reviewItems.filter(
-          (r) => r.propertyName === edit?.form.title,
-        );
-
-        setState({
-          form: edit?.form ?? null,
-          summary,
-          bookings,
-          reviews,
-          loading: false,
-          error: edit ? null : "Listing not found",
-        });
-      } catch (err) {
-        if (signal?.cancelled) return;
-        setState((prev) => ({
-          ...prev,
-          loading: false,
-          error: err instanceof Error ? err.message : "Failed to load listing",
-        }));
-      }
-    },
-    [propertyId],
-  );
+  const [data, setData] = useState<ListingDetailData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    const signal = { cancelled: false };
-    load(signal);
+    let cancelled = false;
+    Promise.all([
+      getHostPropertyUseCase().getPropertyForEdit(propertyId),
+      fetchListingSummary(propertyId),
+      getBookingUseCase()
+        .getHostBookings({ propertyId, limit: PAGE_LIMIT })
+        .then((r) => r.bookings as HostBookingSummary[])
+        .catch(() => [] as HostBookingSummary[]),
+      getReviewUseCase()
+        .getReviews({ propertyId, page: 1, limit: PAGE_LIMIT })
+        .then((r) => r.items)
+        .catch(() => [] as IHostReview[]),
+    ])
+      .then(([edit, summary, bookings, reviews]) => {
+        if (cancelled) return;
+        if (!edit) {
+          setError("We couldn't open this listing.");
+          return;
+        }
+        setData({ form: edit.form, summary, bookings, reviews });
+        setError(null);
+      })
+      .catch(() => {
+        if (!cancelled) setError("We couldn't open this listing.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
     return () => {
-      signal.cancelled = true;
+      cancelled = true;
     };
-  }, [load]);
+  }, [propertyId, attempt]);
+
+  const retry = useCallback(() => {
+    setLoading(true);
+    setError(null);
+    setAttempt((n) => n + 1);
+  }, []);
+
+  const currentStatus = data?.summary?.status;
 
   const toggleStatus = useCallback(async () => {
-    const current = state.summary?.status;
-    const next =
-      current === "paused" || current === "inactive" ? "active" : "paused";
-    const nextApiStatus: "active" | "inactive" =
-      next === "paused" ? "inactive" : "active";
-    setState((prev) => ({
-      ...prev,
-      summary: prev.summary ? { ...prev.summary, status: next } : prev.summary,
-    }));
-    try {
-      await getHostPropertyUseCase().setListingStatus(
-        propertyId,
-        nextApiStatus,
+    const next: "active" | "inactive" = isPaused(currentStatus)
+      ? "active"
+      : "inactive";
+    const setStatus = (status: string | undefined) =>
+      setData((prev) =>
+        prev?.summary
+          ? { ...prev, summary: { ...prev.summary, status } }
+          : prev,
       );
-      toast.success(next === "paused" ? "Listing paused" : "Listing activated");
+    setStatus(next);
+    try {
+      await getHostPropertyUseCase().setListingStatus(propertyId, next);
+      toast.success(
+        next === "inactive" ? "Listing paused" : "Listing is live again",
+      );
     } catch (err) {
-      setState((prev) => ({
-        ...prev,
-        summary: prev.summary
-          ? { ...prev.summary, status: current }
-          : prev.summary,
-      }));
+      setStatus(currentStatus);
       toast.error(
-        err instanceof Error ? err.message : "Failed to update listing",
+        err instanceof Error ? err.message : "Couldn't update the listing.",
       );
     }
-  }, [propertyId, state.summary?.status]);
+  }, [propertyId, currentStatus]);
 
-  return { ...state, reload: useCallback(() => load(), [load]), toggleStatus };
+  return { data, loading, error, retry, toggleStatus };
 }

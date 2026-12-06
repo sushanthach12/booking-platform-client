@@ -9,6 +9,7 @@ export interface IHostReview {
   id: string;
   guestName: string;
   guestAvatar?: string | null;
+  propertyId?: string;
   propertyName: string;
   rating: number;
   comment: string;
@@ -48,7 +49,7 @@ export interface ICreateReviewInput {
 }
 
 export interface IReviewRepository {
-  getReviews(params?: { page?: number; limit?: number }): Promise<{
+  getReviews(params?: { page?: number; limit?: number; propertyId?: string }): Promise<{
     items: IHostReview[];
     total: number;
     page: number;

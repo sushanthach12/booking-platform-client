@@ -21,7 +21,7 @@ export function StarRating({
           key={star}
           className={cn(
             "size-3.5",
-            star <= filled ? "fill-amber-400 text-amber-400" : "text-slate-200",
+            star <= filled ? "fill-warm-accent text-warm-accent" : "text-border",
             starClassName,
           )}
         />

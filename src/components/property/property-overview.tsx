@@ -1,44 +1,15 @@
 "use client";
 
-import {
-  ArrowUpDown,
-  Camera,
-  Car,
-  CheckCircle2,
-  Droplets,
-  Monitor,
-  ShieldAlert,
-  Tv,
-  UtensilsCrossed,
-  Wifi,
-} from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { useState } from "react";
 
+import { getAmenityIcon } from "@/components/shared/amenity-icon";
 import { Button } from "@/components/ui/button";
 import type { PropertyDetailViewState } from "@/lib/utils/map-property";
 import UserAvatar from "../shared/user-avatar";
 import { SectionHeading } from "./property-detail-sections";
 
-type IconType = React.ComponentType<{ className?: string; strokeWidth?: number }>;
-
-const AMENITY_ICONS: Array<{ match: RegExp; Icon: IconType }> = [
-  { match: /kitchen/i, Icon: UtensilsCrossed },
-  { match: /wifi|wi-fi|wireless/i, Icon: Wifi },
-  { match: /parking|car/i, Icon: Car },
-  { match: /tv|television/i, Icon: Tv },
-  { match: /workspace|desk|work/i, Icon: Monitor },
-  { match: /wash|laundry|washer/i, Icon: Droplets },
-  { match: /carbon|co alarm/i, Icon: ShieldAlert },
-  { match: /smoke alarm|detector/i, Icon: ShieldAlert },
-  { match: /camera|security/i, Icon: Camera },
-  { match: /lift|elevator/i, Icon: ArrowUpDown },
-];
-
 const AMENITY_PREVIEW_COUNT = 10;
-
-function getAmenityIcon(amenity: string): IconType {
-  return AMENITY_ICONS.find(({ match }) => match.test(amenity))?.Icon ?? CheckCircle2;
-}
 
 /** "1 bedroom", "2 bathrooms"; drops trailing ".0" from decimal counts. */
 function countLabel(value: number | undefined, noun: string): string | null {

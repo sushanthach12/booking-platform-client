@@ -12,6 +12,13 @@ import { getJsonHeaders } from "@/lib/utils/auth-headers";
 import "reflect-metadata";
 import { injectable } from "tsyringe";
 
+/** Number from an API amount that may be a numeric string; undefined if absent. */
+function toAmount(value: unknown): number | undefined {
+  if (value == null || value === "") return undefined;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : undefined;
+}
+
 @injectable()
 export class BookingRepository implements IBookingRepository {
   async previewCheckout(
@@ -104,6 +111,7 @@ export class BookingRepository implements IBookingRepository {
     if (params?.page != null) q.set("page", String(params.page));
     if (params?.limit != null) q.set("limit", String(params.limit));
     if (params?.status) q.set("status", params.status);
+    if (params?.propertyId) q.set("propertyId", params.propertyId);
     if (params?.startDate) q.set("startDate", params.startDate);
     if (params?.endDate) q.set("endDate", params.endDate);
     const url = `${apiUrl(API_CONSTANTS.ENDPOINTS.BOOKINGS.HOST)}${q.toString() ? `?${q}` : ""}`;
@@ -149,10 +157,10 @@ export class BookingRepository implements IBookingRepository {
         guestCount: (r.guestCount ?? r.numberOfGuests ?? r.guest_count) as
           | number
           | undefined,
-        totalAmount: (r.totalPrice ??
-          r.totalAmount ??
-          r.total_amount ??
-          r.grandTotal) as number | undefined,
+        // Postgres decimals arrive as strings.
+        totalAmount: toAmount(
+          r.totalPrice ?? r.totalAmount ?? r.total_amount ?? r.grandTotal,
+        ),
         propertyId: r.propertyId as string | undefined,
         propertyName: (r.propertyTitle ?? r.propertyName ?? r.property_name) as
           | string
