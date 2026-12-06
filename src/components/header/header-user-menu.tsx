@@ -22,7 +22,12 @@ import {
   LogOut,
   User as UserIcon,
 } from "lucide-react";
+import { toastError } from "@/lib/utils/toast";
 import UserAvatar from "../shared/user-avatar";
+
+/** Menu rows: neutral wash on hover, radius nested inside the 18px panel (18 − 6px padding). */
+const ITEM_CLASS =
+  "cursor-pointer gap-3 rounded-[12px] px-3 py-2.5 text-sm font-medium text-foreground focus:bg-background-muted focus:text-foreground [&_svg]:text-muted-foreground focus:[&_svg]:text-foreground";
 
 export interface HeaderUserMenuProps {
   className?: string;
@@ -50,9 +55,12 @@ export function HeaderUserMenu({
   const handleAuthClick = onOpenAuth ?? (() => setAuthOpen(true));
 
   const handleLogout = useCallback(async () => {
-    const authUseCase = getAuthUseCase();
-    await authUseCase.logout();
-    router.refresh();
+    try {
+      await getAuthUseCase().logout();
+      router.refresh();
+    } catch (err) {
+      toastError(err, "Couldn't log you out. Please try again.");
+    }
   }, [router]);
 
   const displayName = user
@@ -81,81 +89,62 @@ export function HeaderUserMenu({
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="flex items-center gap-2 h-9 pl-2 pr-3 rounded-full border border-border hover:border-primary/40 hover:bg-primary-subtle data-[state=open]:border-primary/40 transition-all duration-150 outline-none"
+                className="flex h-10 items-center gap-1.5 rounded-full border border-border bg-card pl-1 pr-2.5 shadow-[0_1px_2px_rgba(42,59,46,0.06)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-foreground/20 hover:shadow-[0_2px_8px_-2px_rgba(42,59,46,0.14)] focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:border-foreground/20 data-[state=open]:shadow-[0_2px_8px_-2px_rgba(42,59,46,0.14)]"
                 aria-label="Open user menu"
               >
-                <UserAvatar
-                  image={user.avatar ?? ""}
-                  name={displayName}
-                  size="sm"
+                <UserAvatar image={user.avatar ?? ""} name={displayName} />
+                <ChevronDown
+                  className="size-4 text-muted-foreground transition-transform duration-150 in-data-[state=open]:rotate-180"
+                  strokeWidth={1.75}
+                  aria-hidden
                 />
-                <ChevronDown className="size-3.5 text-muted-foreground" />
               </button>
             </DropdownMenuTrigger>
 
             <DropdownMenuContent
               align="end"
               sideOffset={8}
-              className="w-60 p-1.5 rounded-xl border border-border shadow-[0_12px_32px_-12px_rgba(42,59,46,0.22)]"
+              className="w-64 rounded-[18px] border border-border p-1.5 shadow-[0_12px_32px_-12px_rgba(42,59,46,0.22)]"
             >
-              {/* User identity block */}
-              <div className="flex items-center gap-3 px-3 py-3 mb-1">
-                <UserAvatar
-                  image={user.avatar ?? ""}
-                  name={displayName}
-                  size="default"
-                />
+              {/* Identity block */}
+              <div className="flex items-center gap-3 px-2.5 pb-3 pt-2.5">
+                <UserAvatar image={user.avatar ?? ""} name={displayName} size="lg" />
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-foreground truncate">
-                    {displayName}
-                  </p>
-                  <p className="text-xs text-muted-foreground truncate mt-0.5">
-                    {user.email}
-                  </p>
+                  <p className="truncate text-sm font-semibold text-foreground">{displayName}</p>
+                  <p className="mt-0.5 truncate text-xs text-muted-foreground">{user.email}</p>
                 </div>
               </div>
 
-              <DropdownMenuSeparator className="mx-1 bg-border" />
+              <DropdownMenuSeparator className="mx-1.5 my-1 bg-border" />
 
-              <DropdownMenuItem
-                asChild
-                className="rounded-lg mt-1 cursor-pointer gap-3 px-3 py-2.5 text-sm text-foreground focus:bg-primary-subtle focus:text-primary"
-              >
+              <DropdownMenuItem asChild className={ITEM_CLASS}>
                 <Link href="/dashboard">
-                  <UserIcon className="size-4 shrink-0" />
+                  <UserIcon className="size-4 shrink-0" strokeWidth={1.75} />
                   My account
                 </Link>
               </DropdownMenuItem>
-
-              <DropdownMenuItem
-                asChild
-                className="rounded-lg cursor-pointer gap-3 px-3 py-2.5 text-sm text-foreground focus:bg-primary-subtle focus:text-primary"
-              >
+              <DropdownMenuItem asChild className={ITEM_CLASS}>
                 <Link href="/dashboard/bookings">
-                  <BookOpen className="size-4 shrink-0" />
+                  <BookOpen className="size-4 shrink-0" strokeWidth={1.75} />
                   My bookings
                 </Link>
               </DropdownMenuItem>
-
               {isHost && (
-                <DropdownMenuItem
-                  asChild
-                  className="rounded-lg cursor-pointer gap-3 px-3 py-2.5 text-sm text-foreground focus:bg-primary-subtle focus:text-primary"
-                >
+                <DropdownMenuItem asChild className={ITEM_CLASS}>
                   <Link href="/dashboard/host/overview">
-                    <Home className="size-4 shrink-0" />
+                    <Home className="size-4 shrink-0" strokeWidth={1.75} />
                     Host dashboard
                   </Link>
                 </DropdownMenuItem>
               )}
 
-              <DropdownMenuSeparator className="mx-1 my-1 bg-border" />
+              <DropdownMenuSeparator className="mx-1.5 my-1 bg-border" />
 
               <DropdownMenuItem
                 onClick={handleLogout}
-                className="rounded-lg cursor-pointer gap-3 px-3 py-2.5 text-sm text-destructive focus:bg-destructive/10 focus:text-destructive"
+                className="cursor-pointer gap-3 rounded-[12px] px-3 py-2.5 text-sm font-medium text-destructive focus:bg-red-50 focus:text-destructive [&_svg]:text-destructive"
               >
-                <LogOut className="size-4 shrink-0" />
+                <LogOut className="size-4 shrink-0" strokeWidth={1.75} />
                 Log out
               </DropdownMenuItem>
             </DropdownMenuContent>

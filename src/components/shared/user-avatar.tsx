@@ -6,12 +6,13 @@ type UserAvatarProps = {
   size?: "default" | "sm" | "lg";
 };
 
+/** Round user avatar; falls back to the name's initial on the brand forest. */
 const UserAvatar = ({ image, name, size = "default" }: UserAvatarProps) => {
   return (
     <Avatar size={size}>
       <AvatarImage src={image} alt={name} />
-      <AvatarFallback className="bg-indigo-400 text-white text-xl font-semibold">
-        {name.charAt(0)}
+      <AvatarFallback className="bg-primary font-semibold text-primary-foreground group-data-[size=lg]/avatar:text-base">
+        {name.charAt(0).toUpperCase()}
       </AvatarFallback>
     </Avatar>
   );

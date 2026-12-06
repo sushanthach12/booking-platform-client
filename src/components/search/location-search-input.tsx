@@ -10,73 +10,14 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { Loader2, MapPin, Search, X } from "lucide-react";
+import { type PlaceSuggestion, searchPlaces } from "@/lib/utils/place-search";
 import { useCallback, useRef, useState } from "react";
 
-const NOMINATIM_BASE = "https://nominatim.openstreetmap.org";
-
-interface NominatimResult {
-  osm_id: number;
-  display_name: string;
-  lat: string;
-  lon: string;
-  address: {
-    house_number?: string;
-    road?: string;
-    suburb?: string;
-    city?: string;
-    town?: string;
-    village?: string;
-    county?: string;
-    state?: string;
-    country?: string;
-    postcode?: string;
-  };
-}
-
-interface Suggestion {
-  placeId: string;
-  mainText: string;
-  secondaryText: string;
-  lat: number;
-  lng: number;
-}
+type Suggestion = PlaceSuggestion;
 
 export interface LocationCoords {
   lat: number;
   lng: number;
-}
-
-function buildMainText(r: NominatimResult): string {
-  const a = r.address;
-  return (
-    [a.house_number, a.road].filter(Boolean).join(" ") ||
-    r.display_name.split(",")[0]
-  );
-}
-
-function buildSecondaryText(r: NominatimResult): string {
-  return r.display_name
-    .split(",")
-    .slice(1)
-    .map((s) => s.trim())
-    .slice(0, 3)
-    .join(", ");
-}
-
-async function searchPlaces(query: string): Promise<Suggestion[]> {
-  const res = await fetch(
-    `${NOMINATIM_BASE}/search?q=${encodeURIComponent(query)}&format=json&addressdetails=1&limit=6`,
-    { headers: { "Accept-Language": "en" } },
-  );
-  if (!res.ok) return [];
-  const data: NominatimResult[] = await res.json();
-  return data.map((r) => ({
-    placeId: String(r.osm_id),
-    mainText: buildMainText(r),
-    secondaryText: buildSecondaryText(r),
-    lat: Number(r.lat),
-    lng: Number(r.lon),
-  }));
 }
 
 export interface LocationSearchInputProps {
@@ -126,11 +67,22 @@ export function LocationSearchInput({
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const justSelectedRef = useRef(false);
+  /** In-flight lookup; aborted when a newer query starts so old results never land. */
+  const requestRef = useRef<AbortController | null>(null);
 
   const runSearch = useCallback(async (query: string) => {
+    requestRef.current?.abort();
+    const controller = new AbortController();
+    requestRef.current = controller;
     setIsSearching(true);
     setOpen(true);
-    const results = await searchPlaces(query);
+    let results: Suggestion[] = [];
+    try {
+      results = await searchPlaces(query, controller.signal);
+    } catch {
+      // Aborted or offline: fall through to an empty list; typed text still searches.
+    }
+    if (controller.signal.aborted) return;
     setSuggestions(results);
     setIsSearching(false);
     setSearchAttempted(true);
@@ -145,6 +97,7 @@ export function LocationSearchInput({
     setSearchAttempted(false);
 
     if (debounceRef.current) clearTimeout(debounceRef.current);
+    requestRef.current?.abort();
 
     if (v.length < 2) {
       setOpen(false);
@@ -152,11 +105,12 @@ export function LocationSearchInput({
       return;
     }
 
-    debounceRef.current = setTimeout(() => void runSearch(v), 350);
+    debounceRef.current = setTimeout(() => void runSearch(v), 250);
   };
 
   const selectSuggestion = (s: Suggestion) => {
     justSelectedRef.current = true;
+    requestRef.current?.abort();
     onChange(s.mainText);
     setSuggestions([]);
     setOpen(false);
@@ -176,6 +130,7 @@ export function LocationSearchInput({
     setIsSearching(false);
     setSearchAttempted(false);
     if (debounceRef.current) clearTimeout(debounceRef.current);
+    requestRef.current?.abort();
     inputRef.current?.focus();
     onClear?.();
   };
