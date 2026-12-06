@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import Image from "next/image";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import {
   Dialog,
@@ -11,9 +11,19 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
 
 const NAV_CLASS =
   "flex size-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:pointer-events-none disabled:opacity-30";
+
+/** Over the photo on phones the buttons need a dark backing to stay visible. */
+const SIDE_NAV_CLASS = cn(
+  NAV_CLASS,
+  "absolute z-10 bg-black/45 backdrop-blur-sm sm:static sm:bg-white/10 sm:backdrop-blur-none",
+);
+
+/** Horizontal travel, in px, before a touch counts as a swipe. */
+const SWIPE_THRESHOLD = 50;
 
 interface PhotoLightboxProps {
   images: string[];
@@ -24,14 +34,21 @@ interface PhotoLightboxProps {
 }
 
 /**
- * Full-screen photo viewer. Arrow keys and the side buttons step through the
- * photos; Escape or the close button returns to the grid.
+ * Full-screen photo viewer. Arrow keys, swipes and the side buttons step
+ * through the photos; Escape or the close button returns to the grid. The
+ * neighbouring photos are mounted (hidden) so stepping never flashes blank.
  */
-export function PhotoLightbox({ images, title, index, onIndexChange }: PhotoLightboxProps) {
+export function PhotoLightbox({
+  images,
+  title,
+  index,
+  onIndexChange,
+}: PhotoLightboxProps) {
   const open = index !== null;
   const current = index ?? 0;
   const hasPrev = current > 0;
   const hasNext = current < images.length - 1;
+  const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -45,17 +62,20 @@ export function PhotoLightbox({ images, title, index, onIndexChange }: PhotoLigh
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onIndexChange(null)}>
-      <DialogContent className="left-0 top-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-0 bg-[#141a15] p-0 text-white shadow-none sm:rounded-none">
+      <DialogContent className="left-0 top-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-0 bg-[#141a15] p-0 text-white shadow-none data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-100 sm:rounded-none">
         <DialogTitle className="sr-only">{title} photos</DialogTitle>
         <DialogDescription className="sr-only">
-          Use the left and right arrow keys to move between photos.
+          Use the left and right arrow keys, or swipe, to move between photos.
         </DialogDescription>
 
         <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4">
           <DialogClose className={NAV_CLASS} aria-label="Close photo viewer">
             <X className="size-5" strokeWidth={1.75} />
           </DialogClose>
-          <p className="text-sm font-medium tabular-nums text-white/80" aria-live="polite">
+          <p
+            className="text-sm font-medium tabular-nums text-white/80"
+            aria-live="polite"
+          >
             {current + 1} / {images.length}
           </p>
           <span className="size-11" aria-hidden />
@@ -67,23 +87,52 @@ export function PhotoLightbox({ images, title, index, onIndexChange }: PhotoLigh
             onClick={() => onIndexChange(current - 1)}
             disabled={!hasPrev}
             aria-label="Previous photo"
-            className={`${NAV_CLASS} absolute left-3 z-10 sm:static`}
+            className={cn(SIDE_NAV_CLASS, "left-3")}
           >
             <ChevronLeft className="size-5" strokeWidth={1.75} />
           </button>
 
-          <div className="relative h-full min-w-0 flex-1">
-            {open && (
-              <Image
-                key={images[current]}
-                src={images[current]}
-                alt={`${title}, photo ${current + 1} of ${images.length}`}
-                fill
-                sizes="100vw"
-                className="object-contain"
-                priority
-              />
-            )}
+          <div
+            className="relative h-full min-w-0 flex-1 touch-pan-y select-none"
+            onTouchStart={(e) => {
+              touchStartX.current = e.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              const start = touchStartX.current;
+              touchStartX.current = null;
+              const end = e.changedTouches[0]?.clientX;
+              if (start === null || end === undefined) return;
+              const dx = end - start;
+              if (Math.abs(dx) < SWIPE_THRESHOLD) return;
+              if (dx < 0 && hasNext) onIndexChange(current + 1);
+              if (dx > 0 && hasPrev) onIndexChange(current - 1);
+            }}
+          >
+            {open &&
+              [current - 1, current, current + 1]
+                .filter((i) => i >= 0 && i < images.length)
+                .map((i) => (
+                  <Image
+                    key={images[i]}
+                    src={images[i]}
+                    alt={
+                      i === current
+                        ? `${title}, photo ${i + 1} of ${images.length}`
+                        : ""
+                    }
+                    aria-hidden={i !== current}
+                    fill
+                    sizes="100vw"
+                    draggable={false}
+                    priority={i === current}
+                    className={cn(
+                      "object-contain transition-opacity duration-200 ease-out motion-reduce:transition-none",
+                      i === current
+                        ? "opacity-100"
+                        : "pointer-events-none opacity-0",
+                    )}
+                  />
+                ))}
           </div>
 
           <button
@@ -91,7 +140,7 @@ export function PhotoLightbox({ images, title, index, onIndexChange }: PhotoLigh
             onClick={() => onIndexChange(current + 1)}
             disabled={!hasNext}
             aria-label="Next photo"
-            className={`${NAV_CLASS} absolute right-3 z-10 sm:static`}
+            className={cn(SIDE_NAV_CLASS, "right-3")}
           >
             <ChevronRight className="size-5" strokeWidth={1.75} />
           </button>

@@ -35,16 +35,13 @@ export function DatePickerModal({
     value?.from != null && value?.to != null && value.to > value.from;
 
   return (
-    <Modal open={open} onOpenChange={onOpenChange} className="max-w-[680px]">
-      <Modal.Header>Change dates</Modal.Header>
+    <Modal open={open} onOpenChange={onOpenChange} className="max-w-[720px]">
+      <Modal.Header className="pb-1">Change dates</Modal.Header>
       <Modal.Body>
-        <p
-          className="-mt-2 text-[15px] text-muted-foreground"
-          aria-live="polite"
-        >
+        <p className="text-[15px] text-muted-foreground" aria-live="polite">
           {rangeSummary(value)}
         </p>
-        <div className="mt-4 flex justify-center">
+        <div className="mt-6">
           <Calendar
             mode="range"
             defaultMonth={value?.from}
@@ -52,7 +49,23 @@ export function DatePickerModal({
             onSelect={onValueChange}
             numberOfMonths={2}
             disabled={(d) => d < today}
-            className="range-calendar"
+            showOutsideDays={false}
+            className="w-full p-0 [--cell-size:2.5rem] sm:[--cell-size:2.75rem] [&_[data-day]]:text-[15px] [&_[data-day]]:font-normal"
+            classNames={{
+              root: "w-full",
+              // Phones show one month; the arrows still step through every month.
+              months: "relative flex gap-10 max-md:[&>*:last-child]:hidden",
+              month: "flex w-full flex-col gap-3",
+              caption_label: "select-none font-display text-base font-medium",
+              month_caption:
+                "flex h-(--cell-size) w-full items-center justify-center px-(--cell-size) font-display text-base font-medium",
+              weekday:
+                "flex-1 select-none text-[13px] font-normal text-muted-foreground",
+              week: "mt-1 flex w-full",
+              // Today is marked by weight, not a fill, so it never reads as part of the stay.
+              today:
+                "rounded-md [&_[data-day]]:font-semibold [&_[data-day]]:text-foreground",
+            }}
           />
         </div>
       </Modal.Body>

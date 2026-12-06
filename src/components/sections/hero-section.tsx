@@ -44,7 +44,9 @@ function FeaturedCard({
       {/* Same text order as the near-you cards: place, title, price. */}
       <div className="px-2.5 pt-3 pb-2">
         {location && (
-          <p className="mb-1 truncate text-xs text-muted-foreground">{location}</p>
+          <p className="mb-1 truncate text-xs text-muted-foreground">
+            {location}
+          </p>
         )}
         <p className="truncate font-display text-base font-medium text-foreground">
           {property.title}
@@ -63,9 +65,13 @@ function FeaturedCard({
 /**
  * Homepage hero: headline, one line of context and the search bar. Featured
  * listings sit in the right column on desktop and in a swipe strip below the
- * search on smaller screens. With none, the search bar spans the full width.
+ * search on smaller screens. With none, the hero centres as a single column.
  */
-export function HeroSection({ featured = [] }: { featured?: PropertyEntity[] }) {
+export function HeroSection({
+  featured = [],
+}: {
+  featured?: PropertyEntity[];
+}) {
   const listings = featured.slice(0, MAX_FEATURED);
   const hasFeatured = listings.length > 0;
 
@@ -73,23 +79,39 @@ export function HeroSection({ featured = [] }: { featured?: PropertyEntity[] }) 
     <section className="bg-background">
       <div
         className={cn(
-          "mx-auto max-w-360 px-6 pt-10 pb-10 sm:pt-14 sm:pb-12 lg:px-12 lg:pt-20 lg:pb-12",
-          hasFeatured &&
-            "grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16",
+          "mx-auto max-w-360 px-6 pt-10 pb-10 sm:pt-14 sm:pb-12 lg:px-12",
+          hasFeatured
+            ? "grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pt-20 lg:pb-12"
+            : "lg:pt-24 lg:pb-20",
         )}
       >
-        <div className="min-w-0">
-          <h1 className="mb-6 max-w-[14ch] text-balance font-display text-[clamp(40px,5vw,68px)] font-medium leading-[1.04] tracking-[-0.025em] text-foreground">
+        <div
+          className={cn(
+            "min-w-0",
+            !hasFeatured && "mx-auto max-w-190 sm:text-center",
+          )}
+        >
+          <h1
+            className={cn(
+              "mb-6 max-w-[14ch] text-balance font-display text-[clamp(40px,5vw,68px)] font-medium leading-[1.04] tracking-[-0.025em] text-foreground",
+              !hasFeatured && "sm:mx-auto sm:max-w-[16ch]",
+            )}
+          >
             Find a stay that feels like{" "}
             <span className="italic text-terracotta">India</span>.
           </h1>
 
-          <p className="mb-10 max-w-120 text-pretty text-base leading-relaxed text-foreground/75 sm:text-lg">
+          <p
+            className={cn(
+              "mb-10 max-w-120 text-pretty text-base leading-relaxed text-foreground/75 sm:text-lg",
+              !hasFeatured && "sm:mx-auto",
+            )}
+          >
             Heritage havelis, beach villas and homestays across the country,
             booked directly with the people who host them.
           </p>
 
-          <div className={hasFeatured ? "max-w-160" : undefined}>
+          <div className={cn("max-w-160", !hasFeatured && "mx-auto text-left")}>
             <HeroSearchBar />
           </div>
         </div>

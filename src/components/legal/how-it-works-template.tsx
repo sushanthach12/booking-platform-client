@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import Link from "next/link";
+import { ListYourPlaceLink } from "@/components/become-a-host/list-your-place-link";
 import {
   HOST_FAQS,
   HOST_PROMISES,
@@ -94,12 +94,7 @@ export function HowItWorksTemplate() {
                 live until you publish.
               </p>
             </div>
-            <Link
-              href="/become-host"
-              className="inline-flex h-12 shrink-0 items-center self-start rounded-xl bg-warm-accent px-6 text-base font-semibold text-warm-accent-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-inverse xl:self-auto"
-            >
-              List your place
-            </Link>
+            <ListYourPlaceLink className="inline-flex h-12 shrink-0 items-center self-start rounded-xl bg-warm-accent px-6 text-base font-semibold text-warm-accent-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-inverse xl:self-auto" />
           </div>
         </div>
       </InfoBody>

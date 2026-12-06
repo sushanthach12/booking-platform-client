@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ListYourPlaceLink } from "../become-a-host/list-your-place-link";
 import AppLogo from "../shared/app-logo";
 
 const FOOTER_LINKS = [
@@ -9,6 +10,9 @@ const FOOTER_LINKS = [
   { label: "Terms", href: "/terms" },
 ] as const;
 
+const LINK_CLASS =
+  "inline-flex min-h-10 items-center text-sm text-muted-foreground transition-colors hover:text-foreground";
+
 /** Site footer: wordmark, utility links and copyright. */
 export function Footer() {
   return (
@@ -17,15 +21,17 @@ export function Footer() {
         <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
           <AppLogo className="[&>span]:text-lg" />
           <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
-            {FOOTER_LINKS.map(({ label, href }) => (
-              <Link
-                key={label}
-                href={href}
-                className="inline-flex min-h-10 items-center text-sm text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {label}
-              </Link>
-            ))}
+            {FOOTER_LINKS.map(({ label, href }) =>
+              href === "/become-host" ? (
+                <ListYourPlaceLink key={label} className={LINK_CLASS}>
+                  {label}
+                </ListYourPlaceLink>
+              ) : (
+                <Link key={label} href={href} className={LINK_CLASS}>
+                  {label}
+                </Link>
+              ),
+            )}
           </nav>
         </div>
 

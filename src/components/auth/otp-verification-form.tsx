@@ -12,6 +12,7 @@ import { toastError, toastSuccess } from "@/lib/utils/toast";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { OtpActionsRow } from "./otp-actions-row";
 
 /** Matches the backend's resend cooldown (60s between sends). */
 const RESEND_COOLDOWN_SECONDS = 60;
@@ -41,6 +42,7 @@ export function OtpVerificationForm({
   const [isResending, setIsResending] = useState(false);
   const [cooldown, setCooldown] = useState(RESEND_COOLDOWN_SECONDS);
   const [shakeKey, setShakeKey] = useState(0);
+  const [error, setError] = useState<string | null>(null);
   const authUseCase = useMemo(() => getAuthUseCase(), []);
   const prefersReducedMotion = useReducedMotion();
   // The dialog can unmount mid-request (user closes it) — don't set state after.
@@ -62,6 +64,7 @@ export function OtpVerificationForm({
   const handleVerify = async (submitted: string) => {
     if (submitted.length !== OTP_LENGTH || isVerifying) return;
     setIsVerifying(true);
+    setError(null);
     try {
       const authResponse = await authUseCase.verifyOtp(
         email,
@@ -77,7 +80,12 @@ export function OtpVerificationForm({
       onSuccess();
     } catch (err) {
       if (!mountedRef.current) return;
-      toastError(err, "Verification failed. Please try again.");
+      // Inline, next to the boxes: a toast outside the modal is easy to miss.
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : "That code didn't work. Check it and try again.",
+      );
       setCode("");
       setShakeKey((k) => k + 1);
       setIsVerifying(false);
@@ -92,6 +100,7 @@ export function OtpVerificationForm({
       if (!mountedRef.current) return;
       toastSuccess(`New code sent to ${email}`);
       setCode("");
+      setError(null);
       setCooldown(RESEND_COOLDOWN_SECONDS);
     } catch (err) {
       if (!mountedRef.current) return;
@@ -124,10 +133,15 @@ export function OtpVerificationForm({
           maxLength={OTP_LENGTH}
           pattern={REGEXP_ONLY_DIGITS}
           value={code}
-          onChange={setCode}
+          onChange={(value: string) => {
+            setCode(value);
+            if (error) setError(null);
+          }}
           onComplete={(value: string) => void handleVerify(value)}
           disabled={isVerifying}
           aria-label="6-digit verification code"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "otp-error" : undefined}
           containerClassName="gap-2"
         >
           <InputOTPGroup className="gap-2">
@@ -135,12 +149,23 @@ export function OtpVerificationForm({
               <InputOTPSlot
                 key={i}
                 index={i}
-                className="h-13 w-11 rounded-xl border text-lg font-semibold first:rounded-l-xl last:rounded-r-xl"
+                aria-invalid={error ? true : undefined}
+                className="h-13 w-11 rounded-xl border border-foreground/20 bg-card text-lg font-semibold tabular-nums shadow-none first:rounded-l-xl last:rounded-r-xl data-[active=true]:border-primary data-[active=true]:ring-primary/20"
               />
             ))}
           </InputOTPGroup>
         </InputOTP>
       </motion.div>
+
+      {error && (
+        <p
+          id="otp-error"
+          role="alert"
+          className="-mt-3 text-center text-sm text-destructive"
+        >
+          {error}
+        </p>
+      )}
 
       <Button
         type="button"
@@ -155,30 +180,13 @@ export function OtpVerificationForm({
             : "Verify and sign in"}
       </Button>
 
-      <div className="flex items-center justify-between text-sm">
-        <button
-          type="button"
-          onClick={onBack}
-          disabled={isVerifying}
-          className="text-muted-foreground hover:text-foreground hover:underline"
-        >
-          Use a different email
-        </button>
-        {cooldown > 0 ? (
-          <span className="tabular-nums text-muted-foreground">
-            Resend code in 0:{cooldown.toString().padStart(2, "0")}
-          </span>
-        ) : (
-          <button
-            type="button"
-            onClick={() => void handleResend()}
-            disabled={isResending}
-            className="font-medium text-primary hover:underline disabled:opacity-50"
-          >
-            {isResending ? "Sending…" : "Resend code"}
-          </button>
-        )}
-      </div>
+      <OtpActionsRow
+        cooldown={cooldown}
+        isResending={isResending}
+        isVerifying={isVerifying}
+        onBack={onBack}
+        onResend={() => void handleResend()}
+      />
     </div>
   );
 }

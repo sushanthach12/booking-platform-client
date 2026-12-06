@@ -120,9 +120,9 @@ export function CancellationPolicyModal({
       className="max-w-[520px]"
       description={`${CANCELLATION_POLICY_LABEL[policy]} cancellation policy`}
     >
-      <Modal.Header>Cancellation policy</Modal.Header>
+      <Modal.Header className="pb-1">Cancellation policy</Modal.Header>
       <Modal.Body>
-        <p className="-mt-2 text-[15px] text-muted-foreground">
+        <p className="text-[15px] text-muted-foreground">
           This stay has a{" "}
           <span className="font-medium text-foreground">
             {CANCELLATION_POLICY_LABEL[policy].toLowerCase()}

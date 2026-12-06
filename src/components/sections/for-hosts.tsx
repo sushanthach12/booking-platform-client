@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { ListYourPlaceLink } from "@/components/become-a-host/list-your-place-link";
+
 /**
  * Homepage host band. Describes what hosting on Stayly involves (listing,
  * pricing, availability, dashboard) without commercial claims, and links to
@@ -21,12 +23,7 @@ export function ForHostsSection() {
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center gap-3">
-            <Link
-              href="/become-host"
-              className="inline-flex h-12 items-center rounded-xl bg-warm-accent px-6 text-base font-semibold text-warm-accent-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-inverse"
-            >
-              List your place
-            </Link>
+            <ListYourPlaceLink className="inline-flex h-12 items-center rounded-xl bg-warm-accent px-6 text-base font-semibold text-warm-accent-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-inverse" />
             <Link
               href="/how-it-works"
               className="inline-flex h-12 items-center rounded-xl border border-surface-inverse-foreground/25 px-5 text-base font-medium transition-colors hover:border-surface-inverse-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surface-inverse-foreground/60"

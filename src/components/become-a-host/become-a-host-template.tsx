@@ -21,6 +21,7 @@ import {
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import AppLogo from "../shared/app-logo";
+import { HostSignInGate } from "./host-sign-in-gate";
 import {
   AmenitiesStep,
   LocationStep,
@@ -83,15 +84,14 @@ export function BecomeAHostTemplate() {
     const checkAuth = async () => {
       if (typeof window === "undefined") return;
 
-      await new Promise((resolve) => setTimeout(resolve, 300));
-
       const authToken = getCookie(COOKIE_KEYS.AUTH_TOKEN);
       const currentUser = getCookie(COOKIE_KEYS.AUTH_USER);
       const authed = !!(authToken && currentUser);
 
+      // Signed out: stay on the page and ask them to sign in (HostSignInGate),
+      // rather than bouncing them home with no explanation.
       if (!authed) {
         setIsAuthenticated(false);
-        setTimeout(() => router.push("/"), 500);
         setIsCheckingAuth(false);
         return;
       }
@@ -368,14 +368,21 @@ export function BecomeAHostTemplate() {
     }
   };
 
-  if (isCheckingAuth || !isAuthenticated) {
+  if (isCheckingAuth) {
     return (
-      <div className="w-full h-screen flex flex-col items-center justify-center bg-card">
-        <Loader2 className="size-10 animate-spin text-primary mb-4" />
-        <p className="text-muted-foreground">Checking authentication...</p>
+      <div
+        role="status"
+        className="flex h-screen w-full flex-col items-center justify-center gap-4 bg-card"
+      >
+        <Loader2 className="size-8 animate-spin text-primary" aria-hidden />
+        <p className="text-[15px] text-muted-foreground">
+          Getting your listing ready…
+        </p>
       </div>
     );
   }
+
+  if (!isAuthenticated) return <HostSignInGate />;
 
   return (
     <div className="w-full h-screen flex flex-col overflow-hidden bg-card">
