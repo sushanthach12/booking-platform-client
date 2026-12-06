@@ -126,3 +126,49 @@ export function PhotoDropZone({
     </button>
   );
 }
+
+/** Plain-language reason for files that were chosen but not uploaded. */
+export function describeSkipped(
+  notImages: number,
+  overLimit: number,
+  max: number,
+): string | null {
+  const parts: string[] = [];
+  if (overLimit > 0)
+    parts.push(
+      `${overLimit} ${overLimit === 1 ? "photo wasn't" : "photos weren't"} added because a listing can have up to ${max}. Remove one to make room.`,
+    );
+  if (notImages > 0)
+    parts.push(
+      `${notImages} ${notImages === 1 ? "file isn't an image" : "files aren't images"}, so ${notImages === 1 ? "it was" : "they were"} skipped.`,
+    );
+  return parts.length ? parts.join(" ") : null;
+}
+
+/** Grid tile that opens the file picker while there's room for more photos. */
+export function AddPhotoTile({
+  remaining,
+  disabled,
+  onClick,
+}: {
+  remaining: number;
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <li className="aspect-4/3">
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={disabled}
+        className="flex size-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-foreground/25 text-sm font-medium text-foreground transition-colors outline-none hover:border-primary hover:bg-background-muted focus-visible:ring-[3px] focus-visible:ring-primary/20 disabled:opacity-50"
+      >
+        <ImagePlus className="size-5 text-muted-foreground" aria-hidden />
+        Add photos
+        <span className="font-normal text-muted-foreground">
+          {remaining} left
+        </span>
+      </button>
+    </li>
+  );
+}

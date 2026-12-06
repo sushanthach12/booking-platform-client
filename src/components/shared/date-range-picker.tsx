@@ -132,10 +132,7 @@ export function DateRangePicker({
             )}
           >
             <CalendarDays
-              className={cn(
-                "size-3.5 shrink-0",
-                "text-muted-foreground",
-              )}
+              className={cn("size-3.5 shrink-0", "text-muted-foreground")}
             />
             {displayDateRange()}
             <ChevronDown
@@ -249,7 +246,9 @@ export function DateRangePicker({
                   i === 1 && "border-l border-border",
                 )}
               >
-                <div className="text-xs font-medium text-muted-foreground">{cell.label}</div>
+                <div className="text-xs font-medium text-muted-foreground">
+                  {cell.label}
+                </div>
                 <div
                   className={cn(
                     "mt-0.5 text-[15px] font-medium tabular-nums text-foreground",

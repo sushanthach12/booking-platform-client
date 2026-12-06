@@ -18,13 +18,14 @@ import {
 } from "@/domain/entities";
 import { useAppDispatch, useAppSelector } from "@/hooks/redux";
 import { uploadActions } from "@/store/actions/upload.actions";
+import { MAX_LISTING_PHOTOS } from "@/constant/app.constant";
 import { buildOrderedPhotos } from "@/lib/utils/photo-order";
 import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-const MAX_IMAGES = 5;
+const MAX_IMAGES = MAX_LISTING_PHOTOS;
 
 const STEPS = [
   { key: "details", title: "Property Details" },

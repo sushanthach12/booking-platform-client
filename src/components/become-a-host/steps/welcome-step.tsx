@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { MAX_LISTING_PHOTOS } from "@/constant/app.constant";
 import { WizardHeader } from "../wizard-shell";
 
 interface WelcomeStepProps {
@@ -20,8 +21,7 @@ const OVERVIEW = [
   },
   {
     title: "Add photos and publish",
-    description:
-      "Upload up to 5 photos. The first one becomes your cover image.",
+    description: `Upload up to ${MAX_LISTING_PHOTOS} photos and choose which one is your cover.`,
   },
 ] as const;
 

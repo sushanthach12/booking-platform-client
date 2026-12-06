@@ -89,8 +89,12 @@ export function GuestSelector({
     variant === "block" ? (
       <>
         <div className="flex flex-1 flex-col items-start text-left">
-          <span className="text-xs font-medium text-muted-foreground">Guests</span>
-          <span className="mt-0.5 text-[15px] font-medium text-foreground">{displayText}</span>
+          <span className="text-xs font-medium text-muted-foreground">
+            Guests
+          </span>
+          <span className="mt-0.5 text-[15px] font-medium text-foreground">
+            {displayText}
+          </span>
         </div>
         <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground in-data-[state=open]:rotate-180 transition-transform" />
       </>

@@ -49,7 +49,10 @@ function splitPhone(raw: string): { iso: string; national: string } {
     .find((c) => trimmed.startsWith(c.dialCode));
 
   if (match) {
-    return { iso: match.iso, national: trimmed.slice(match.dialCode.length).trim() };
+    return {
+      iso: match.iso,
+      national: trimmed.slice(match.dialCode.length).trim(),
+    };
   }
   return { iso: DEFAULT_ISO, national: trimmed.replace(/^\+/, "").trim() };
 }
@@ -130,7 +133,9 @@ export function PhoneInput({
         >
           <span className="flex items-center gap-1.5 leading-none">
             <span className="text-base leading-none">{country.flag}</span>
-            <span className="tabular-nums text-foreground">{country.dialCode}</span>
+            <span className="tabular-nums text-foreground">
+              {country.dialCode}
+            </span>
           </span>
         </SelectTrigger>
         <SelectContent className="max-h-64">

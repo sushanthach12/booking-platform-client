@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_LISTING_PHOTOS } from "@/constant/app.constant";
 import { getAuthUseCase, getHostPropertyUseCase } from "@/domain/di";
 import {
   DEFAULT_PROPERTY_COORDINATES,
@@ -11,7 +12,7 @@ import { buildOrderedPhotos } from "@/lib/utils/photo-order";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-export const MAX_IMAGES = 5;
+const MAX_IMAGES = MAX_LISTING_PHOTOS;
 const SESSION_KEY_PROPERTY_ID = "draft_property_id";
 const SESSION_KEY_STEP = "draft_current_step";
 

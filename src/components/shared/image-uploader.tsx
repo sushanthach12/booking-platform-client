@@ -1,21 +1,17 @@
 "use client";
 
-/**
- * ImageUploader — shared, controlled image upload with ordering.
- *
- *  - File input + drag & drop; dispatches uploadActions.startBulk (saga uploads)
- *  - Merges each newly finished upload into `value` exactly once
- *  - `value[0]` is the cover; "Set as cover" moves a photo to the front
- *  - Fully controlled: the parent owns the URL list and its order
- */
-
+import { MAX_LISTING_PHOTOS } from "@/constant/app.constant";
 import { ImagePreviewModal } from "@/components/shared/image-preview-modal";
 import { PhotoTile } from "@/components/shared/photo-tile";
 import { useAppDispatch, useAppSelector } from "@/hooks/redux";
 import { cn } from "@/lib/utils";
 import { uploadActions } from "@/store/actions/upload.actions";
-import { ImagePlus } from "lucide-react";
-import { PhotoDropZone, UploadStatus } from "./photo-upload-parts";
+import {
+  AddPhotoTile,
+  describeSkipped,
+  PhotoDropZone,
+  UploadStatus,
+} from "./photo-upload-parts";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export interface ImageUploaderProps {
@@ -23,7 +19,7 @@ export interface ImageUploaderProps {
   value: string[];
   /** Called whenever the list changes (add, remove, reorder). */
   onChange: (urls: string[]) => void;
-  /** Max number of images allowed. Default: 5 */
+  /** Max number of images allowed. Default: MAX_LISTING_PHOTOS (20) */
   maxImages?: number;
   /** Input accept string. Default: 'image/*' */
   accept?: string;
@@ -36,10 +32,14 @@ export interface ImageUploaderProps {
   className?: string;
 }
 
+/**
+ * Controlled photo uploader: drag/drop or browse, saga-backed uploads merged
+ * into `value` once each, and `value[0]` is the cover ("Set as cover").
+ */
 export const ImageUploader = ({
   value,
   onChange,
-  maxImages = 5,
+  maxImages = MAX_LISTING_PHOTOS,
   accept = "image/*",
   multiple = true,
   formatHint = "JPG, PNG, WEBP",
@@ -49,6 +49,8 @@ export const ImageUploader = ({
   const dispatch = useAppDispatch();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
+  // Why some chosen files were left out (limit reached / not an image).
+  const [skippedNotice, setSkippedNotice] = useState<string | null>(null);
   // URLs that already existed when the current batch started. Anything new in
   // completedUrls after that belongs to this batch.
   const preBatchRef = useRef<Set<string>>(new Set());
@@ -82,24 +84,32 @@ export const ImageUploader = ({
 
   const addFiles = useCallback(
     (files: FileList | null) => {
-      if (!files || disabled || remaining <= 0) return;
+      if (!files || disabled) return;
+      const all = Array.from(files);
       const allowed = accept.split(",").map((a) => a.trim());
-      const accepted = Array.from(files)
-        .filter((f) =>
-          accept === "image/*"
-            ? f.type.startsWith("image/")
-            : allowed.includes(f.type),
-        )
-        .slice(0, remaining);
+      const images = all.filter((f) =>
+        accept === "image/*"
+          ? f.type.startsWith("image/")
+          : allowed.includes(f.type),
+      );
+      const accepted = images.slice(0, Math.max(remaining, 0));
+      setSkippedNotice(
+        describeSkipped(
+          all.length - images.length,
+          images.length - accepted.length,
+          maxImages,
+        ),
+      );
+      if (fileInputRef.current) fileInputRef.current.value = "";
       if (accepted.length === 0) return;
       preBatchRef.current = new Set(completedUrls);
       dispatch(uploadActions.startBulk(accepted));
-      if (fileInputRef.current) fileInputRef.current.value = "";
     },
-    [disabled, remaining, accept, completedUrls, dispatch],
+    [disabled, remaining, accept, maxImages, completedUrls, dispatch],
   );
 
   const removeAt = (url: string) => {
+    setSkippedNotice(null);
     dispatch(uploadActions.removeImage(url));
     onChange(images.filter((u) => u !== url));
   };
@@ -130,6 +140,15 @@ export const ImageUploader = ({
         onCancel={() => dispatch(uploadActions.abort())}
       />
 
+      {skippedNotice && (
+        <p
+          role="status"
+          className="rounded-2xl border border-warm-accent/40 bg-warm-accent-subtle px-4 py-3 text-sm text-foreground"
+        >
+          {skippedNotice}
+        </p>
+      )}
+
       {images.length > 0 && (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {images.map((url, i) => (
@@ -144,23 +163,11 @@ export const ImageUploader = ({
             />
           ))}
           {remaining > 0 && !disabled && (
-            <li className="aspect-4/3">
-              <button
-                type="button"
-                onClick={openPicker}
-                disabled={isUploading}
-                className="flex size-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-foreground/25 text-sm font-medium text-foreground transition-colors outline-none hover:border-primary hover:bg-background-muted focus-visible:ring-[3px] focus-visible:ring-primary/20 disabled:opacity-50"
-              >
-                <ImagePlus
-                  className="size-5 text-muted-foreground"
-                  aria-hidden
-                />
-                Add photos
-                <span className="font-normal text-muted-foreground">
-                  {remaining} left
-                </span>
-              </button>
-            </li>
+            <AddPhotoTile
+              remaining={remaining}
+              disabled={isUploading}
+              onClick={openPicker}
+            />
           )}
         </ul>
       )}

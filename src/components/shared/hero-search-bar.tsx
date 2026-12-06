@@ -21,7 +21,8 @@ import type { DateRange } from "react-day-picker";
 /** White field tile; ring on hover, stronger ring while its control has focus. */
 const TILE_CLASS =
   "relative min-w-0 rounded-[16px] bg-card px-4 py-3 ring-1 ring-transparent transition-shadow duration-150 hover:ring-foreground/15 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/50";
-const LABEL_CLASS = "flex items-center gap-1.5 text-xs font-medium text-muted-foreground";
+const LABEL_CLASS =
+  "flex items-center gap-1.5 text-xs font-medium text-muted-foreground";
 /** Same size and weight for every field value; placeholders stay muted. */
 const VALUE_SIZE_CLASS = "mt-1 h-6 w-full truncate text-[15px]";
 const VALUE_CLASS = `${VALUE_SIZE_CLASS} font-medium text-foreground`;
