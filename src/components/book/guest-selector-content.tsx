@@ -10,6 +10,7 @@ interface GuestSelectorContentProps {
   maxGuests?: number;
 }
 
+/** Adults / children / infants steppers, capped at the listing maximum. */
 export function GuestSelectorContent({
   value,
   onChange,
@@ -40,34 +41,37 @@ export function GuestSelectorContent({
   ];
 
   return (
-    <div className="space-y-0">
+    <div>
       {rows.map(({ key, label, sub, min }) => (
         <div
           key={key}
-          className="flex justify-between items-center py-4 border-b border-border last:border-b-0"
+          className="flex items-center justify-between gap-4 border-b border-border py-4 first:pt-1 last:border-b-0"
         >
           <div>
-            <p className="font-semibold text-sm text-foreground">{label}</p>
-            <p className="text-sm text-muted-foreground">{sub}</p>
+            <p className="text-[15px] font-medium text-foreground">{label}</p>
+            <p className="mt-0.5 text-sm text-muted-foreground">{sub}</p>
           </div>
           <div className="flex items-center gap-3">
             <Button
               variant="outline"
               size="icon"
-              className="size-8 rounded-full"
+              className="size-9 rounded-full border-border text-foreground hover:border-foreground/40 hover:bg-transparent disabled:opacity-30"
               disabled={value[key] <= min}
               onClick={() => adjust(key, -1)}
               aria-label={`Decrease ${label}`}
             >
-              <Minus className="size-4" />
+              <Minus className="size-4" strokeWidth={1.75} />
             </Button>
-            <span className="w-6 text-center text-sm font-semibold tabular-nums">
+            <span
+              className="w-6 text-center text-[15px] font-medium tabular-nums"
+              aria-live="polite"
+            >
               {value[key]}
             </span>
             <Button
               variant="outline"
               size="icon"
-              className="size-8 rounded-full"
+              className="size-9 rounded-full border-border text-foreground hover:border-foreground/40 hover:bg-transparent disabled:opacity-30"
               disabled={
                 key === "adults" || key === "children"
                   ? totalGuests >= maxGuests
@@ -76,12 +80,12 @@ export function GuestSelectorContent({
               onClick={() => adjust(key, 1)}
               aria-label={`Increase ${label}`}
             >
-              <Plus className="size-4" />
+              <Plus className="size-4" strokeWidth={1.75} />
             </Button>
           </div>
         </div>
       ))}
-      <p className="pt-3 text-xs text-muted-foreground mt-3">
+      <p className="mt-2 rounded-[14px] bg-background-muted px-4 py-3 text-[13px] leading-relaxed text-muted-foreground">
         {maxGuests} guests maximum. Infants don&apos;t count toward the number
         of guests.
       </p>

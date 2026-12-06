@@ -14,6 +14,7 @@ interface GuestSelectorModalProps {
   maxGuests?: number;
 }
 
+/** Change the party size from checkout. */
 export function GuestSelectorModal({
   open,
   onOpenChange,
@@ -23,9 +24,9 @@ export function GuestSelectorModal({
   maxGuests = 16,
 }: GuestSelectorModalProps) {
   return (
-    <Modal open={open} onOpenChange={onOpenChange} className="max-w-md">
+    <Modal open={open} onOpenChange={onOpenChange} className="max-w-[440px]">
       <Modal.Header>Guests</Modal.Header>
-      <Modal.Body>
+      <Modal.Body className="pb-4">
         <GuestSelectorContent
           value={value}
           onChange={onChange}
@@ -33,10 +34,17 @@ export function GuestSelectorModal({
         />
       </Modal.Body>
       <Modal.Footer>
-        <Button size="lg" variant="outline" onClick={() => onOpenChange(false)}>
+        <Button
+          variant="ghost"
+          className="h-11 rounded-[14px] px-5 text-[15px] font-medium"
+          onClick={() => onOpenChange(false)}
+        >
           Cancel
         </Button>
-        <Button size="lg" onClick={onSave}>
+        <Button
+          className="h-11 rounded-[14px] px-6 text-[15px] font-medium"
+          onClick={onSave}
+        >
           Save
         </Button>
       </Modal.Footer>

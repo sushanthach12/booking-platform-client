@@ -1,32 +1,27 @@
-"use client";
-
-import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 interface BookingHeaderProps {
-  /** Property id for back link (e.g. to /properties/[id]) */
+  /** Property id for the back link (to /properties/[id]). */
   propertyId: string;
   title?: string;
 }
 
+/** Page title for checkout, with a back link to the listing. */
 export function BookingHeader({
   propertyId,
   title = "Confirm and pay",
 }: BookingHeaderProps) {
   return (
-    <div className="flex items-center gap-4 mb-8 -mx-12">
-      <Button
-        variant="outline"
-        size="icon-lg"
-        className="rounded-full shrink-0 bg-gray-100 hover:bg-gray-200"
-        asChild
+    <div className="mb-8 flex items-center gap-3 lg:mb-10 lg:gap-4">
+      <Link
+        href={`/properties/${propertyId}`}
+        aria-label="Back to the listing"
+        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-background-muted text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <Link href={`/properties/${propertyId}`} aria-label="Back to property">
-          <ArrowLeft className="size-6" />
-        </Link>
-      </Button>
-      <h1 className="text-2xl lg:text-3xl font-bold text-foreground m-0">
+        <ArrowLeft className="size-5" strokeWidth={1.75} />
+      </Link>
+      <h1 className="font-display text-[clamp(26px,3vw,34px)] font-medium leading-tight tracking-[-0.025em] text-foreground">
         {title}
       </h1>
     </div>

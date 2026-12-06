@@ -4,6 +4,12 @@ import { Modal } from "@/components/shared/modal";
 import type { CancellationPolicyType } from "@/domain/entities";
 import { format, subHours } from "date-fns";
 
+import { cn } from "@/lib/utils";
+import {
+  CANCELLATION_POLICY_LABEL,
+  resolveCancellationPolicy,
+} from "@/lib/utils/cancellation-policy";
+
 interface PolicyTier {
   timeLabel: string;
   refundTitle: string;
@@ -19,24 +25,24 @@ function getPolicyTiers(
   const checkInDateTime = new Date(checkIn);
   checkInDateTime.setHours(hours, minutes ?? 0, 0, 0);
 
-  const fmt = (d: Date) => `${format(d, "d MMM")}\n${format(d, "h:mm aa")}`;
+  const fmt = (d: Date) => `${format(d, "d MMM")}, ${format(d, "h:mm a")}`;
 
   switch (policy) {
     case "flexible":
       return [
         {
-          timeLabel: "Within\n24 hours\nafter booking",
+          timeLabel: "Within 24 hours of booking",
           refundTitle: "Full refund",
           refundDescription: "Get back 100% of what you paid.",
         },
         {
-          timeLabel: `Before\n${fmt(subHours(checkInDateTime, 24))}`,
+          timeLabel: `Before ${fmt(subHours(checkInDateTime, 24))}`,
           refundTitle: "Full refund",
           refundDescription:
             "Cancel at least 24 hours before check-in for a full refund.",
         },
         {
-          timeLabel: `After\n${fmt(subHours(checkInDateTime, 24))}`,
+          timeLabel: `After ${fmt(subHours(checkInDateTime, 24))}`,
           refundTitle: "No refund",
           refundDescription: "This reservation is non-refundable.",
         },
@@ -45,18 +51,18 @@ function getPolicyTiers(
     case "moderate":
       return [
         {
-          timeLabel: "Within\n48 hours\nafter booking",
+          timeLabel: "Within 48 hours of booking",
           refundTitle: "Full refund",
           refundDescription: "Get back 100% of what you paid.",
         },
         {
-          timeLabel: `Before\n${fmt(subHours(checkInDateTime, 120))}`,
+          timeLabel: `Before ${fmt(subHours(checkInDateTime, 120))}`,
           refundTitle: "Partial refund",
           refundDescription:
             "Get back 50% of every night. No refund of the service fee.",
         },
         {
-          timeLabel: `After\n${fmt(subHours(checkInDateTime, 120))}`,
+          timeLabel: `After ${fmt(subHours(checkInDateTime, 120))}`,
           refundTitle: "No refund",
           refundDescription: "This reservation is non-refundable.",
         },
@@ -66,19 +72,19 @@ function getPolicyTiers(
     default:
       return [
         {
-          timeLabel: "Within\n48 hours\nafter booking",
+          timeLabel: "Within 48 hours of booking",
           refundTitle: "Full refund",
           refundDescription:
             "Get back 100% of what you paid, as long as this is at least 14 days before check-in.",
         },
         {
-          timeLabel: `Before\n${fmt(subHours(checkInDateTime, 336))}`,
+          timeLabel: `Before ${fmt(subHours(checkInDateTime, 336))}`,
           refundTitle: "Partial refund",
           refundDescription:
             "Get back 50% of every night (excluding the first night). No refund of the service fee.",
         },
         {
-          timeLabel: `After\n${fmt(subHours(checkInDateTime, 336))}`,
+          timeLabel: `After ${fmt(subHours(checkInDateTime, 336))}`,
           refundTitle: "No refund",
           refundDescription: "This reservation is non-refundable.",
         },
@@ -89,64 +95,75 @@ function getPolicyTiers(
 interface CancellationPolicyModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  policy: CancellationPolicyType;
+  /** Missing policies fall back to strict, matching the property page. */
+  policy?: CancellationPolicyType;
   checkIn: Date;
+  /** Listing check-in time as `HH:mm`. */
   checkInTime?: string;
 }
 
+/** Refund timeline for the stay, dated from the chosen check-in. */
 export function CancellationPolicyModal({
   open,
   onOpenChange,
-  policy,
+  policy: rawPolicy,
   checkIn,
   checkInTime = "15:00",
 }: CancellationPolicyModalProps) {
+  const policy = resolveCancellationPolicy(rawPolicy);
   const tiers = getPolicyTiers(policy, checkIn, checkInTime);
 
-  const policyLabel =
-    policy === "flexible"
-      ? "Flexible"
-      : policy === "moderate"
-        ? "Moderate"
-        : "Strict";
-
   return (
-    <Modal open={open} onOpenChange={onOpenChange}>
+    <Modal
+      open={open}
+      onOpenChange={onOpenChange}
+      className="max-w-[520px]"
+      description={`${CANCELLATION_POLICY_LABEL[policy]} cancellation policy`}
+    >
       <Modal.Header>Cancellation policy</Modal.Header>
       <Modal.Body>
-        <div className="space-y-0 divide-y divide-border">
-          {tiers.map((tier, i) => (
-            <div key={i} className="grid grid-cols-[140px_1fr] gap-4 py-5">
-              <div className="text-sm text-foreground font-medium whitespace-pre-line leading-snug">
-                {tier.timeLabel}
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-foreground mb-0.5">
-                  {tier.refundTitle}
-                </p>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {tier.refundDescription}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-4 pt-4 border-t border-border space-y-3 text-sm text-muted-foreground">
-          <p>Time shown is based on the location of the listing.</p>
-          {/* <p>
-            <span className="font-medium text-foreground">Refund eligibility</span>
-            <br />
-            If you&apos;re making{" "}
-            <span className="underline cursor-default">scheduled payments</span>
-            , your refund or amount due will depend on how much you&apos;ve paid
-            at the time of cancellation.
-          </p>
-          <p className="text-xs text-muted-foreground/70">
-            Policy type:{" "}
-            <span className="font-medium text-foreground">{policyLabel}</span>
-          </p> */}
-        </div>
+        <p className="-mt-2 text-[15px] text-muted-foreground">
+          This stay has a{" "}
+          <span className="font-medium text-foreground">
+            {CANCELLATION_POLICY_LABEL[policy].toLowerCase()}
+          </span>{" "}
+          policy.
+        </p>
+        <ol className="mt-5 divide-y divide-border rounded-[16px] border border-border">
+          {tiers.map((tier) => {
+            const tone =
+              tier.refundTitle === "Full refund"
+                ? "bg-primary"
+                : tier.refundTitle === "No refund"
+                  ? "bg-muted-foreground/40"
+                  : "bg-warm-accent";
+            return (
+              <li
+                key={tier.timeLabel}
+                className="flex gap-3.5 px-4 py-4 sm:px-5"
+              >
+                <span
+                  aria-hidden
+                  className={cn("mt-1.5 size-2.5 shrink-0 rounded-full", tone)}
+                />
+                <div className="min-w-0">
+                  <p className="text-[13px] font-medium text-muted-foreground">
+                    {tier.timeLabel}
+                  </p>
+                  <p className="mt-1 text-[15px] font-medium text-foreground">
+                    {tier.refundTitle}
+                  </p>
+                  <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
+                    {tier.refundDescription}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+        <p className="mt-4 text-[13px] text-muted-foreground">
+          Times are in the listing&apos;s local time.
+        </p>
       </Modal.Body>
     </Modal>
   );

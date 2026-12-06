@@ -1,10 +1,11 @@
 "use client";
 
+import { differenceInDays, format, startOfDay } from "date-fns";
+import type { DateRange } from "react-day-picker";
+
 import { Modal } from "@/components/shared/modal";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { startOfDay } from "date-fns";
-import type { DateRange } from "react-day-picker";
 
 interface DatePickerModalProps {
   open: boolean;
@@ -14,6 +15,14 @@ interface DatePickerModalProps {
   onSave: () => void;
 }
 
+function rangeSummary(value: DateRange | undefined): string {
+  if (!value?.from) return "Choose your check-in date";
+  if (!value.to) return `${format(value.from, "d MMM")} – choose checkout`;
+  const nights = differenceInDays(value.to, value.from);
+  return `${format(value.from, "d MMM")} – ${format(value.to, "d MMM yyyy")} · ${nights} night${nights !== 1 ? "s" : ""}`;
+}
+
+/** Change the stay's dates from checkout. Saves only a complete range. */
 export function DatePickerModal({
   open,
   onOpenChange,
@@ -22,35 +31,45 @@ export function DatePickerModal({
   onSave,
 }: DatePickerModalProps) {
   const today = startOfDay(new Date());
-  const canSave = value?.from != null && value?.to != null;
+  const canSave =
+    value?.from != null && value?.to != null && value.to > value.from;
 
   return (
-    <Modal
-      open={open}
-      onOpenChange={onOpenChange}
-      className="max-w-2xl max-h-[92vh]"
-    >
-      <Modal.Header>Select dates</Modal.Header>
-      <Modal.Body className="mb-4">
-        <Calendar
-          mode="range"
-          defaultMonth={value?.from}
-          selected={value}
-          onSelect={onValueChange}
-          numberOfMonths={2}
-          disabled={(d) => d < today}
-          className="rounded-md border w-full"
-        />
-      </Modal.Body>
-      <Modal.Footer>
-        <Button
-          variant="outline"
-          size={"lg"}
-          onClick={() => onOpenChange(false)}
+    <Modal open={open} onOpenChange={onOpenChange} className="max-w-[680px]">
+      <Modal.Header>Change dates</Modal.Header>
+      <Modal.Body>
+        <p
+          className="-mt-2 text-[15px] text-muted-foreground"
+          aria-live="polite"
         >
-          Cancel
-        </Button>
-        <Button size="lg" disabled={!canSave} onClick={onSave}>
+          {rangeSummary(value)}
+        </p>
+        <div className="mt-4 flex justify-center">
+          <Calendar
+            mode="range"
+            defaultMonth={value?.from}
+            selected={value}
+            onSelect={onValueChange}
+            numberOfMonths={2}
+            disabled={(d) => d < today}
+            className="range-calendar"
+          />
+        </div>
+      </Modal.Body>
+      <Modal.Footer className="justify-between">
+        <button
+          type="button"
+          onClick={() => onValueChange(undefined)}
+          disabled={!value?.from}
+          className="text-[15px] font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground disabled:pointer-events-none disabled:opacity-40"
+        >
+          Clear dates
+        </button>
+        <Button
+          className="h-11 rounded-[14px] px-6 text-[15px] font-medium"
+          disabled={!canSave}
+          onClick={onSave}
+        >
           Save dates
         </Button>
       </Modal.Footer>

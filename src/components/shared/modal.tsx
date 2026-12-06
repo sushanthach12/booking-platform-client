@@ -1,4 +1,3 @@
-// components/ui/modal.tsx
 import { cn } from "@/lib/utils";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
@@ -17,6 +16,7 @@ interface ModalProps {
   description?: string;
 }
 
+/** Centred dialog with a header, scrolling body and footer slots. */
 function Modal({
   open,
   onOpenChange,
@@ -33,15 +33,15 @@ function Modal({
           {...(description ? {} : { "aria-describedby": undefined })}
           className={cn(
             "fixed left-[50%] top-[50%] z-50 w-[calc(100%-2rem)] max-w-[480px] translate-x-[-50%] translate-y-[-50%]",
-            "overflow-visible rounded-3xl bg-background shadow-xl",
+            "max-h-[calc(100dvh-2rem)] overflow-hidden rounded-[22px] bg-background shadow-[0_24px_64px_-16px_rgba(20,26,21,0.35)]",
             "flex flex-col",
             "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 duration-150",
             className,
           )}
         >
           {showCloseButton && (
-            <DialogPrimitive.Close className="absolute -top-10 -right-1 z-50 cursor-pointer rounded-full bg-white p-1.5 shadow-md hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none">
-              <X className="h-5 w-5" />
+            <DialogPrimitive.Close className="absolute right-4 top-4 z-10 flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-background-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none">
+              <X className="size-5" strokeWidth={1.75} />
               <span className="sr-only">Close</span>
             </DialogPrimitive.Close>
           )}
@@ -66,8 +66,8 @@ function ModalHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("px-6 pt-6 pb-4", className)}>
-      <DialogPrimitive.Title className="font-display text-2xl font-medium tracking-[-0.02em] text-foreground">
+    <div className={cn("shrink-0 py-5 pl-6 pr-16", className)}>
+      <DialogPrimitive.Title className="font-display text-[22px] font-medium leading-tight tracking-[-0.02em] text-foreground">
         {children}
       </DialogPrimitive.Title>
     </div>
@@ -81,7 +81,11 @@ function ModalBody({
   children: React.ReactNode;
   className?: string;
 }) {
-  return <div className={cn("px-6 py-4 flex-1", className)}>{children}</div>;
+  return (
+    <div className={cn("min-h-0 flex-1 overflow-y-auto px-6 pb-6", className)}>
+      {children}
+    </div>
+  );
 }
 
 function ModalFooter({
@@ -94,7 +98,7 @@ function ModalFooter({
   return (
     <div
       className={cn(
-        "px-6 py-4 border-t border-border flex items-center justify-end gap-2",
+        "flex shrink-0 items-center justify-end gap-2 border-t border-border px-6 py-4",
         className,
       )}
     >

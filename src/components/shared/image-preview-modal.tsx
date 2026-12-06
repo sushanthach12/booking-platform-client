@@ -91,7 +91,7 @@ export function ImagePreviewModal({
         onKeyDown={handleKeyDown}
         className="outline-none"
       >
-        <Modal.Header className="flex items-center justify-between border-b pb-4">
+        <Modal.Header className="flex items-center justify-between border-b pb-4 pr-6">
           <div className="flex flex-col gap-0.5">
             <div className="flex items-center gap-2">
               <div className="p-1.5 bg-stone-100 rounded-lg">

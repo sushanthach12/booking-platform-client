@@ -29,3 +29,11 @@ export interface ConfirmAndPayViewProps {
   /** Currency from URL (e.g. INR). */
   currency: string;
 }
+
+/** One row of the checkout price breakdown. */
+export interface PriceBreakdownLine {
+  label: string;
+  /** Signed amount; negative for discounts. */
+  value: number;
+  isDiscount?: boolean;
+}
