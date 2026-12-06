@@ -5,6 +5,7 @@ import { formatCurrency } from "@/lib/utils/currency";
 import { format, isValid, parseISO, startOfDay } from "date-fns";
 import { CalendarDays } from "lucide-react";
 import Link from "next/link";
+import { bookingStatus } from "../../../shared/booking-status";
 import { nightsOf } from "../../utils/listing-stats";
 
 interface BookingsTabProps {
@@ -12,13 +13,6 @@ interface BookingsTabProps {
   currency: string;
 }
 
-const STATUS: Record<string, { label: string; className: string }> = {
-  confirmed: { label: "Confirmed", className: "bg-primary/10 text-primary" },
-  pending: { label: "Awaiting reply", className: "bg-warm-accent-subtle text-foreground" },
-  completed: { label: "Completed", className: "bg-background-muted text-muted-foreground" },
-  cancelled: { label: "Cancelled", className: "bg-destructive/10 text-destructive" },
-  declined: { label: "Declined", className: "bg-destructive/10 text-destructive" },
-};
 
 function day(iso?: string): Date | null {
   if (!iso) return null;
@@ -59,10 +53,7 @@ export function BookingsTab({ bookings, currency }: BookingsTabProps) {
     <div>
       <ul className="divide-y divide-border overflow-hidden rounded-[22px] border border-border bg-card">
         {ordered(bookings).map((b) => {
-          const status = STATUS[b.status ?? ""] ?? {
-            label: b.status ?? "Unknown",
-            className: "bg-background-muted text-muted-foreground",
-          };
+          const status = bookingStatus(b.status);
           const nights = nightsOf(b);
           return (
             <li

@@ -1,59 +1,111 @@
 "use client";
 
-import { PathBreadcrumb } from "@/components/shared/path-breadcrumb";
+import {
+  GUEST_PAGE_CLASS,
+  GUEST_PRIMARY_BUTTON_CLASS,
+  GuestEmptyState,
+  GuestPageHeader,
+} from "@/components/dashboard/guest/guest-page-parts";
+import { SidebarToggle } from "@/components/dashboard/sidebar-toggle";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { format } from "date-fns";
-import { useRouter } from "next/navigation";
-import { KpiCards } from "./components/kpi-cards";
+import { CloudOff, House } from "lucide-react";
+import Link from "next/link";
+import { ComingUp } from "./components/coming-up";
+import { KpiStrip } from "./components/kpi-strip";
+import { ListingsSnapshot } from "./components/listings-snapshot";
+import { NeedsAttention } from "./components/needs-attention";
 import { OverviewSkeleton } from "./components/overview-skeleton";
-import { QuickStatsCard } from "./components/quick-stats-card";
-import { RecentBookings } from "./components/recent-bookings";
-import { UpcomingCard } from "./components/upcoming-card";
+import { PeriodSelect } from "./components/period-select";
+import { PeriodStays } from "./components/period-stays";
 import { useOverview } from "./hooks/use-overview";
+import { OVERVIEW_PERIODS } from "./utils/overview-period";
+
+function greeting(): string {
+  const h = new Date().getHours();
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  return "Good evening";
+}
 
 /**
- * Host dashboard overview — personalized greeting, four headline KPI cards, a
- * recent-bookings table, and a right column with upcoming check-ins/outs and
- * operational quick stats. Data is loaded via {@link useOverview}.
+ * Host dashboard home: what needs a reply, the headline figures for a chosen
+ * period, the stays in that period, this week's arrivals and departures, and
+ * where each listing stands. A host with no listings sees one clear first step.
  */
 export function OverviewView() {
-  const router = useRouter();
   const { user } = useAuth();
-  const { greeting, kpis, recentBookings, upcoming, quickStats, loading } =
-    useOverview();
+  const { view, loading, error, period, setPeriod, retry } = useOverview();
+  const periodLabel = OVERVIEW_PERIODS.find((p) => p.value === period)?.label ?? "";
+  const firstRun = view != null && view.totalListings === 0;
 
+  let body: React.ReactNode;
   if (loading) {
-    return <OverviewSkeleton />;
-  }
-
-  return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="w-full space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-        <PathBreadcrumb items={[{ label: "Dashboard" }]} />
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            {greeting}
-            {user?.firstName ? `, ${user.firstName}` : ""} 👋
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            {format(new Date(), "EEEE, MMMM d, yyyy")} — Here&apos;s what&apos;s
-            happening with your properties.
-          </p>
-        </div>
-
-        <KpiCards kpis={kpis} />
-
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr]">
-          <RecentBookings
-            bookings={recentBookings}
-            onViewAll={() => router.push("/dashboard/host/reservations")}
+    body = <OverviewSkeleton />;
+  } else if (error || !view) {
+    body = (
+      <GuestEmptyState
+        icon={CloudOff}
+        title="We couldn't load your overview"
+        description="The connection may have dropped. Your listings and bookings are safe."
+        action={
+          <Button variant="outline" className="h-11 rounded-xl px-5" onClick={retry}>
+            Try again
+          </Button>
+        }
+      />
+    );
+  } else if (firstRun) {
+    body = (
+      <GuestEmptyState
+        icon={House}
+        title="List your first place"
+        description="Add photos, set a nightly rate and publish when you're ready. There's no fee until a guest books."
+        action={
+          <Button asChild className={GUEST_PRIMARY_BUTTON_CLASS}>
+            <Link href="/become-host">Start a listing</Link>
+          </Button>
+        }
+      />
+    );
+  } else {
+    body = (
+      <div className="space-y-10">
+        <NeedsAttention pendingRequests={view.pendingRequests} drafts={view.counts.draft} />
+        <KpiStrip view={view} period={period} />
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <PeriodStays
+            stays={view.stays}
+            periodLabel={periodLabel}
+            currency={view.currency}
+            hasBookings={view.hasBookings}
+            onShowAll={period === "all" ? undefined : () => setPeriod("all")}
           />
-          <div className="space-y-6">
-            <UpcomingCard events={upcoming} />
-            <QuickStatsCard stats={quickStats} />
+          <div className="space-y-10">
+            <ComingUp events={view.upcoming} />
+            <ListingsSnapshot counts={view.counts} />
           </div>
         </div>
       </div>
+    );
+  }
+
+  return (
+    <div className={GUEST_PAGE_CLASS}>
+      <div className="flex items-start gap-3">
+        <SidebarToggle className="mt-1 -ml-2" />
+        <div className="min-w-0 flex-1">
+          <GuestPageHeader
+            title={`${greeting()}${user?.firstName ? `, ${user.firstName}` : ""}`}
+            summary={<span suppressHydrationWarning>{format(new Date(), "EEEE, d MMMM")}</span>}
+            actions={
+              !loading && !error && !firstRun ? <PeriodSelect value={period} onChange={setPeriod} /> : undefined
+            }
+          />
+        </div>
+      </div>
+      <div className="mt-8">{body}</div>
     </div>
   );
 }

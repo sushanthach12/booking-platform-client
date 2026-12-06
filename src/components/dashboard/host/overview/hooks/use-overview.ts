@@ -1,205 +1,101 @@
 "use client";
 
-import { API_CONSTANTS, apiUrl } from "@/domain/constants/api.constant";
-import { getBookingUseCase, getPayoutUseCase } from "@/domain/di";
-import type {
-  HostBookingSummary,
-  HostKpi,
-  HostListingSummary,
-  HostQuickStats,
-  HostUpcomingEvent,
-} from "@/domain/entities";
-import { getJsonHeaders } from "@/lib/utils/auth-headers";
-import { formatCurrency } from "@/lib/utils/currency";
-import { toastError } from "@/lib/utils/toast";
-import { differenceInCalendarDays, format, parseISO } from "date-fns";
-import { useCallback, useEffect, useState } from "react";
+import { getBookingUseCase } from "@/domain/di";
+import type { HostBookingSummary, HostListingSummary } from "@/domain/entities";
+import { useEffect, useMemo, useState } from "react";
+import { fetchHostListings } from "../../listings/utils/fetch-host-listings";
+import {
+  bookingsIn,
+  listingCounts,
+  occupancy,
+  overallRating,
+  totalsFor,
+  upcomingEvents,
+} from "../utils/overview-metrics";
+import {
+  DEFAULT_PERIOD,
+  type OverviewPeriod,
+  periodRange,
+  previousRange,
+} from "../utils/overview-period";
 
-async function fetchHostListings(): Promise<HostListingSummary[]> {
-  try {
-    const res = await fetch(
-      apiUrl(API_CONSTANTS.ENDPOINTS.PROPERTIES.HOST_ME),
-      {
-        headers: getJsonHeaders(),
-      },
-    );
-    if (!res.ok) return [];
-    const json: { data?: { properties?: HostListingSummary[] } } =
-      await res.json();
-    return Array.isArray(json.data?.properties) ? json.data.properties : [];
-  } catch {
-    return [];
-  }
+/** The API caps `limit` at 100. */
+const BOOKINGS_LIMIT = 100;
+
+interface OverviewData {
+  bookings: HostBookingSummary[];
+  listings: HostListingSummary[];
 }
-
-function isActiveStatus(status?: string): boolean {
-  return status === "confirmed" || status === "pending";
-}
-
-/** Returns events (check-in / check-out) that fall within the next 7 days. */
-function deriveUpcoming(bookings: HostBookingSummary[]): HostUpcomingEvent[] {
-  const now = new Date();
-  const events: HostUpcomingEvent[] = [];
-
-  for (const b of bookings) {
-    const guestName = b.guestName ?? "Guest";
-    const propertyName = b.propertyName ?? "Listing";
-    for (const [type, date] of [
-      ["check-in", b.checkIn],
-      ["check-out", b.checkOut],
-    ] as const) {
-      if (!date) continue;
-      const diff = differenceInCalendarDays(parseISO(date), now);
-      if (diff >= 0 && diff <= 7) {
-        events.push({
-          id: `${b.id}-${type}`,
-          guestName,
-          propertyName,
-          type,
-          date,
-        });
-      }
-    }
-  }
-
-  return events.sort(
-    (a, b) => parseISO(a.date).getTime() - parseISO(b.date).getTime(),
-  );
-}
-
-interface OverviewState {
-  greeting: string;
-  kpis: HostKpi[];
-  recentBookings: HostBookingSummary[];
-  upcoming: HostUpcomingEvent[];
-  quickStats: HostQuickStats;
-  loading: boolean;
-}
-
-function timeGreeting(): string {
-  const h = new Date().getHours();
-  if (h < 12) return "Good morning";
-  if (h < 18) return "Good afternoon";
-  return "Good evening";
-}
-
-const EMPTY_QUICK_STATS: HostQuickStats = {
-  activeListings: 0,
-  totalListings: 0,
-  responseRate: 0,
-  acceptanceRate: 0,
-};
 
 /**
- * Aggregates the host overview screen: headline KPIs, recent bookings, the
- * next-7-days check-in/out feed, and operational quick stats. Earnings come
- * from the payout summary; the rest is derived from bookings + listings.
- * Metrics the backend doesn't expose yet (occupancy, response/acceptance rate)
- * fall back to safe zeros rather than fabricating numbers.
+ * Loads the host's bookings and listings once, then derives everything the
+ * overview shows for the chosen period: earnings, nights and occupancy (with
+ * the previous period for comparison), the stays in the period, what's coming
+ * up this week, and what needs the host's attention. Nothing is invented: a
+ * figure that can't be measured comes back as `null`.
  */
 export function useOverview() {
-  const [state, setState] = useState<OverviewState>({
-    greeting: timeGreeting(),
-    kpis: [],
-    recentBookings: [],
-    upcoming: [],
-    quickStats: EMPTY_QUICK_STATS,
-    loading: true,
-  });
-
-  const load = useCallback(async (signal?: { cancelled: boolean }) => {
-    setState((prev) => ({ ...prev, loading: true }));
-    try {
-      const [bookingsResult, listings, summary] = await Promise.all([
-        getBookingUseCase().getHostBookings({ limit: 20 }),
-        fetchHostListings(),
-        getPayoutUseCase()
-          .getSummary()
-          .catch(() => null),
-      ]);
-
-      if (signal?.cancelled) return;
-
-      const bookings = (bookingsResult as { bookings?: HostBookingSummary[] })
-        .bookings as HostBookingSummary[];
-      const currency = summary?.currency ?? bookings[0]?.currency ?? "USD";
-      const activeBookings = bookings.filter((b) => isActiveStatus(b.status));
-      const publishedListings = listings.filter(
-        (l) => l.status === "active" || l.status === "published",
-      );
-
-      const ratings = listings.map((l) => l.rating ?? 0).filter((r) => r > 0);
-      const avgRating = ratings.length
-        ? ratings.reduce((s, r) => s + r, 0) / ratings.length
-        : 0;
-      const reviewCount = listings.reduce(
-        (s, l) => s + (l.reviewCount ?? 0),
-        0,
-      );
-
-      const kpis: HostKpi[] = [
-        {
-          key: "earnings",
-          label: `${format(new Date(), "MMM")} Earnings`,
-          value: formatCurrency(summary?.thisMonth ?? 0, currency, 0),
-          emoji: "💰",
-          delta: null,
-          href: "/dashboard/host/payouts",
-        },
-        {
-          key: "bookings",
-          label: "Active Bookings",
-          value: String(activeBookings.length),
-          emoji: "📅",
-          delta: null,
-          href: "/dashboard/host/reservations",
-        },
-        {
-          key: "occupancy",
-          label: "Avg Occupancy",
-          value: "—",
-          emoji: "📊",
-          delta: null,
-          href: "/dashboard/host/calendar",
-        },
-        {
-          key: "rating",
-          label: "Overall Rating",
-          value: avgRating > 0 ? avgRating.toFixed(2) : "—",
-          emoji: "⭐",
-          delta: null,
-          caption: reviewCount > 0 ? `${reviewCount} reviews` : undefined,
-          href: "/dashboard/host/reviews",
-        },
-      ];
-
-      setState({
-        greeting: timeGreeting(),
-        kpis,
-        recentBookings: bookings.slice(0, 6),
-        upcoming: deriveUpcoming(bookings),
-        quickStats: {
-          activeListings: publishedListings.length,
-          totalListings: listings.length,
-          responseRate: 0,
-          acceptanceRate: 0,
-        },
-        loading: false,
-      });
-    } catch (err) {
-      if (signal?.cancelled) return;
-      setState((prev) => ({ ...prev, loading: false }));
-      toastError(err, "Failed to load overview");
-    }
-  }, []);
+  const [data, setData] = useState<OverviewData | null>(null);
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [period, setPeriod] = useState<OverviewPeriod>(DEFAULT_PERIOD);
 
   useEffect(() => {
-    const signal = { cancelled: false };
-    load(signal);
+    let cancelled = false;
+    Promise.all([
+      getBookingUseCase()
+        .getHostBookings({ limit: BOOKINGS_LIMIT })
+        .then((r) => r.bookings as HostBookingSummary[]),
+      fetchHostListings(),
+    ])
+      .then(([bookings, listings]) => {
+        if (cancelled) return;
+        setData({ bookings, listings });
+        setError(false);
+      })
+      .catch(() => {
+        if (!cancelled) setError(true);
+      });
     return () => {
-      signal.cancelled = true;
+      cancelled = true;
     };
-  }, [load]);
+  }, [attempt]);
 
-  return { ...state, reload: useCallback(() => load(), [load]) };
+  const view = useMemo(() => {
+    if (!data) return null;
+    const { bookings, listings } = data;
+    const range = periodRange(period);
+    const before = range ? previousRange(period, range) : null;
+    const counts = listingCounts(listings);
+    const current = totalsFor(bookings, range);
+
+    return {
+      currency: listings[0]?.currency ?? bookings[0]?.currency ?? "INR",
+      counts,
+      totalListings: listings.length,
+      current,
+      previous: before ? totalsFor(bookings, before) : null,
+      occupancy: occupancy(current.nights, counts.live, range),
+      rating: overallRating(listings),
+      stays: bookingsIn(bookings, range),
+      upcoming: upcomingEvents(bookings),
+      pendingRequests: bookings.filter((b) => b.status === "pending").length,
+      hasBookings: bookings.length > 0,
+    };
+  }, [data, period]);
+
+  return {
+    view,
+    loading: !data && !error,
+    error,
+    period,
+    setPeriod,
+    retry: () => {
+      setError(false);
+      setData(null);
+      setAttempt((n) => n + 1);
+    },
+  };
 }
+
+export type OverviewViewModel = NonNullable<ReturnType<typeof useOverview>["view"]>;
