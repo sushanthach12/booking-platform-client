@@ -1,8 +1,8 @@
 "use client";
 
-import { useDashboardSidebar } from "@/components/dashboard/sidebar-context";
+import { SidebarToggle } from "@/components/dashboard/sidebar-toggle";
 import { cn } from "@/lib/utils";
-import { ChevronRight, PanelsTopLeft } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { Fragment } from "react";
 
@@ -48,8 +48,6 @@ export function PathBreadcrumb({
   actions,
   className,
 }: PathBreadcrumbProps) {
-  const { toggle } = useDashboardSidebar();
-
   if (items.length === 0) return null;
 
   return (
@@ -62,16 +60,9 @@ export function PathBreadcrumb({
       <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-3">
         {!hideIcon && (
           <>
-            <button
-              type="button"
-              onClick={toggle}
-              aria-label="Toggle sidebar"
-              className="hidden shrink-0 text-slate-500 transition-colors hover:text-slate-900 lg:inline-flex"
-            >
-              <PanelsTopLeft className="size-6" />
-            </button>
+            <SidebarToggle className="-ml-2" />
             <span
-              className="hidden h-6 w-px shrink-0 bg-slate-300 lg:inline-block"
+              className="hidden h-6 w-px shrink-0 bg-border lg:inline-block"
               aria-hidden
             />
           </>

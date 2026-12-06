@@ -93,7 +93,7 @@ Paginated list routes put the array on `data` and totals on `meta`.
 | POST   | `/properties/search`              | —                                     | `SearchPropertiesDto`                                |
 | GET    | `/properties/search`              | query = `SearchPropertiesDto`         | alias                                                |
 | GET    | `/properties/nearby`              | `?latitude&longitude&radius&limit`    | —                                                    |
-| GET    | `/properties/host/me`             | `?page&limit&status&propertyType`     | —                                                    |
+| GET    | `/properties/host/me`             | `?page&limit&status&propertyType`     | newest first; excludes `deleted` unless `status` given; each result carries `location`, `pricing`, `ratings` |
 | GET    | `/properties/analytics`           | `?propertyId&startDate&endDate`       | —                                                    |
 | GET    | `/properties/availability`        | `?propertyId&startDate&endDate&roomId`| —                                                    |
 | PATCH  | `/properties/availability/bulk`   | `?propertyId`                         | `{updates[]}`                                        |

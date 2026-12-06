@@ -1,99 +1,182 @@
-"use client";
-
+import { PropertyThumb } from "@/components/shared/property-thumb";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { HostListingSummary } from "@/domain/entities";
 import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/utils/currency";
-import { Home } from "lucide-react";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { format, isValid, parseISO } from "date-fns";
+import { ArrowRight, MapPin, Star } from "lucide-react";
+import Link from "next/link";
+import { isDraft, isPaused } from "../hooks/use-listings";
 
-interface ListingCardProps {
+type ListingState = "live" | "paused" | "draft";
+
+const STATE: Record<
+  ListingState,
+  { label: string; pill: string; dot: string }
+> = {
+  live: {
+    label: "Live",
+    pill: "bg-primary-subtle text-primary-dark",
+    dot: "bg-primary",
+  },
+  paused: {
+    label: "Paused",
+    pill: "bg-card text-muted-foreground",
+    dot: "bg-muted-subtle",
+  },
+  draft: {
+    label: "Draft",
+    pill: "bg-warm-accent-subtle text-foreground",
+    dot: "bg-warm-accent",
+  },
+};
+
+function stateOf(status?: string): ListingState {
+  if (isDraft(status)) return "draft";
+  if (isPaused(status)) return "paused";
+  return "live";
+}
+
+function addedOn(iso?: string): string | null {
+  if (!iso) return null;
+  const date = parseISO(iso);
+  return isValid(date) ? format(date, "d MMM yyyy") : null;
+}
+
+/**
+ * A host's listing in the dashboard grid. Same matte frame as the guest
+ * booking cards (frame 22px = image 16px + 6px padding). Live and paused
+ * listings open the listing page; drafts go back into the listing wizard.
+ */
+export function ListingCard({
+  listing,
+  eager = false,
+}: {
   listing: HostListingSummary;
-  /** Pastel index so each card gets a distinct placeholder tint. */
-  tintIndex: number;
-}
-
-/** Pastel placeholder tints (bg + icon) cycled per card. */
-const TINTS = [
-  { bg: "bg-blue-100", icon: "text-blue-400" },
-  { bg: "bg-emerald-100", icon: "text-emerald-400" },
-  { bg: "bg-rose-100", icon: "text-rose-400" },
-  { bg: "bg-amber-100", icon: "text-amber-400" },
-  { bg: "bg-violet-100", icon: "text-violet-400" },
-  { bg: "bg-cyan-100", icon: "text-cyan-400" },
-];
-
-function isPaused(status?: string): boolean {
-  return status === "paused" || status === "inactive";
-}
-
-export function ListingCard({ listing, tintIndex }: ListingCardProps) {
-  const router = useRouter();
-  const tint = TINTS[tintIndex % TINTS.length];
-  const paused = isPaused(listing.status);
-  const detailHref = `/dashboard/host/listings/${listing.id}`;
-
-  const go = () => router.push(detailHref);
+  eager?: boolean;
+}) {
+  const state = stateOf(listing.status);
+  const meta = STATE[state];
+  const draft = state === "draft";
+  const href = draft
+    ? `/become-host?draftId=${listing.id}`
+    : `/dashboard/host/listings/${listing.id}`;
+  const added = addedOn(listing.createdAt);
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
-      onClick={go}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") go();
-      }}
-      className="group cursor-pointer overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-[0_1px_4px_rgba(0,0,0,0.07)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
-    >
-      {/* Image area */}
-      <div className={cn("relative h-47.5 w-full", tint.bg)}>
-        {listing.coverImage ? (
-          <Image
-            src={listing.coverImage}
-            alt={listing.title}
-            fill
-            sizes="(max-width: 768px) 100vw, 33vw"
-            className="object-cover"
-          />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <Home className={cn("size-12", tint.icon)} />
-          </div>
-        )}
-
-        {/* Status pill */}
-        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-slate-700 backdrop-blur-sm">
-          <span
-            className={cn(
-              "size-1.5 rounded-full",
-              paused ? "bg-slate-400" : "bg-emerald-500",
-            )}
-          />
-          {paused ? "Paused" : "Live"}
+    <article className="group relative flex h-full flex-col rounded-[22px] bg-background-muted p-1.5 transition-colors hover:bg-muted has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring has-[a:focus-visible]:ring-offset-2">
+      <div className="relative aspect-16/10 overflow-hidden rounded-[16px] bg-muted shadow-[0_1px_2px_rgba(42,59,46,0.08),0_4px_12px_-6px_rgba(42,59,46,0.18)] ring-1 ring-foreground/5">
+        <PropertyThumb
+          src={listing.coverImage}
+          alt=""
+          eager={eager}
+          sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+          className={cn(
+            "transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none",
+            state === "paused" && "grayscale-[0.5]",
+          )}
+        />
+        <span
+          className={cn(
+            "absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm ring-1 ring-black/5",
+            meta.pill,
+          )}
+        >
+          <span className={cn("size-1.5 rounded-full", meta.dot)} aria-hidden />
+          {meta.label}
         </span>
-
-        {/* Price chip */}
-        {listing.basePrice != null && (
-          <span className="absolute bottom-3 left-3 rounded-full bg-slate-900/85 px-3 py-1.5 text-sm font-bold text-white backdrop-blur-sm">
-            {formatCurrency(listing.basePrice, listing.currency ?? "USD", 0)}
-            <span className="font-normal text-white/70"> / night</span>
-          </span>
-        )}
       </div>
 
-      {/* Content */}
-      <div className="p-4.5">
-        <h3
-          className="truncate text-[15px] font-bold text-slate-900"
-          style={{ textWrap: "balance" }}
-        >
-          {listing.title}
+      <div className="flex flex-1 flex-col px-2.5 pb-2 pt-3">
+        <h3 className="truncate text-[15px] font-semibold leading-snug text-foreground">
+          <Link
+            href={href}
+            className="outline-none after:absolute after:inset-0 after:rounded-[22px]"
+          >
+            {listing.title}
+          </Link>
         </h3>
-        {listing.location && (
-          <p className="mt-1 truncate text-sm text-slate-400">
-            {listing.location}
-          </p>
-        )}
+        <p className="mt-0.5 flex items-center gap-1 truncate text-sm text-muted-foreground">
+          <MapPin
+            className="size-3.5 shrink-0"
+            strokeWidth={1.75}
+            aria-hidden
+          />
+          <span className="truncate">
+            {listing.location ?? "No address yet"}
+          </span>
+        </p>
+
+        <div className="mt-auto flex items-end justify-between gap-3 pt-4">
+          {draft ? (
+            <p className="text-xs text-muted-foreground">
+              {added ? `Started ${added}` : "Not finished"}
+            </p>
+          ) : (
+            <div className="min-w-0">
+              {listing.basePrice != null ? (
+                <p className="text-xs text-muted-foreground">
+                  <span className="mr-1 text-[15px] font-semibold text-foreground">
+                    {formatCurrency(
+                      listing.basePrice,
+                      listing.currency ?? "INR",
+                    )}
+                  </span>
+                  night
+                </p>
+              ) : (
+                <p className="text-sm text-muted-foreground">No price set</p>
+              )}
+              {added && (
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  Added {added}
+                </p>
+              )}
+            </div>
+          )}
+
+          {draft ? (
+            <span className="inline-flex items-center gap-1 text-sm font-medium text-primary">
+              Finish listing
+              <ArrowRight
+                className="size-4 transition-transform group-hover:translate-x-0.5"
+                aria-hidden
+              />
+            </span>
+          ) : listing.rating != null ? (
+            <span className="inline-flex shrink-0 items-center gap-1 text-sm text-foreground">
+              <Star
+                className="size-3.5 fill-warm-accent text-warm-accent"
+                aria-hidden
+              />
+              {listing.rating.toFixed(1)}
+              <span className="text-muted-foreground">
+                ({listing.reviewCount})
+              </span>
+            </span>
+          ) : (
+            <span className="shrink-0 text-xs text-muted-foreground">
+              No reviews yet
+            </span>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** Placeholder with the card's exact shape, so the grid doesn't jump on load. */
+export function ListingCardSkeleton() {
+  return (
+    <div className="rounded-[22px] bg-background-muted p-1.5" aria-hidden>
+      <Skeleton className="aspect-16/10 rounded-[16px] bg-foreground/[0.07]" />
+      <div className="space-y-2 px-2.5 pb-2 pt-3">
+        <Skeleton className="h-4 w-2/3 rounded bg-foreground/[0.07]" />
+        <Skeleton className="h-3.5 w-1/3 rounded bg-foreground/[0.07]" />
+        <div className="flex justify-between pt-4">
+          <Skeleton className="h-4 w-1/4 rounded bg-foreground/[0.07]" />
+          <Skeleton className="h-3.5 w-1/5 rounded bg-foreground/[0.07]" />
+        </div>
       </div>
     </div>
   );

@@ -1,6 +1,5 @@
 "use client";
 
-import { API_CONSTANTS, apiUrl } from "@/domain/constants/api.constant";
 import {
   getBookingUseCase,
   getHostPropertyUseCase,
@@ -12,29 +11,17 @@ import type {
   IBecomeHostPropertyFormData,
 } from "@/domain/entities";
 import type { IHostReview } from "@/domain/interfaces";
-import { getJsonHeaders } from "@/lib/utils/auth-headers";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { fetchHostListings } from "../utils/fetch-host-listings";
 
+/** This listing's summary row (status, rating, location) from the host list. */
 async function fetchListingSummary(
   propertyId: string,
 ): Promise<HostListingSummary | null> {
   try {
-    const res = await fetch(
-      apiUrl(API_CONSTANTS.ENDPOINTS.PROPERTIES.HOST_ME),
-      {
-        headers: getJsonHeaders(),
-      },
-    );
-    if (!res.ok) return null;
-    const json: {
-      data?: {
-        results?: HostListingSummary[];
-        properties?: HostListingSummary[];
-      };
-    } = await res.json();
-    const list = json.data?.results ?? json.data?.properties ?? [];
-    return list.find((l) => l.id === propertyId) ?? null;
+    const listings = await fetchHostListings();
+    return listings.find((l) => l.id === propertyId) ?? null;
   } catch {
     return null;
   }

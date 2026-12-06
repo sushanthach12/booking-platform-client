@@ -1,97 +1,119 @@
 "use client";
 
-import { API_CONSTANTS, apiUrl } from "@/domain/constants/api.constant";
 import { getHostPropertyUseCase } from "@/domain/di";
 import type { HostListingSummary } from "@/domain/entities";
-import { getJsonHeaders } from "@/lib/utils/auth-headers";
-import { toastError } from "@/lib/utils/toast";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { fetchHostListings } from "../utils/fetch-host-listings";
 
-export type ListingFilter = "all" | "active" | "paused";
+export type ListingFilter = "all" | "active" | "paused" | "draft";
 
-function isPaused(status?: string): boolean {
+/** The API's `inactive` is shown to hosts as "Paused". */
+export function isPaused(status?: string): boolean {
   return status === "paused" || status === "inactive";
 }
 
+export function isDraft(status?: string): boolean {
+  return status === "draft";
+}
+
+function matches(filter: ListingFilter, status?: string): boolean {
+  if (filter === "all") return true;
+  if (filter === "draft") return isDraft(status);
+  if (filter === "paused") return isPaused(status);
+  return !isDraft(status) && !isPaused(status);
+}
+
+function createdTime(listing: HostListingSummary): number {
+  const t = listing.createdAt ? Date.parse(listing.createdAt) : NaN;
+  return Number.isNaN(t) ? 0 : t;
+}
+
 /**
- * Loads the host's listings and provides the All/Active/Paused filter plus an
- * optimistic pause/activate toggle (persisted via the host-property use case).
- * Drafts are excluded — this screen manages published listings.
+ * Loads the host's listings (live, paused and drafts), newest first, and
+ * provides the All / Live / Paused / Drafts filter, an error state with retry,
+ * and an optimistic pause/activate toggle.
  */
 export function useListings() {
   const [listings, setListings] = useState<HostListingSummary[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<ListingFilter>("all");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
-    async function load() {
-      try {
-        const res = await fetch(
-          apiUrl(API_CONSTANTS.ENDPOINTS.PROPERTIES.HOST_ME),
-          { headers: getJsonHeaders() },
+    fetchHostListings()
+      .then((rows) => {
+        if (cancelled) return;
+        // The API already sorts newest first; keep it true if that ever changes.
+        setListings([...rows].sort((a, b) => createdTime(b) - createdTime(a)));
+        setError(null);
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        setError(
+          err instanceof Error
+            ? err.message
+            : "We couldn't load your listings.",
         );
-        if (!res.ok) throw new Error("Failed to load listings");
-        const json: {
-          data?: {
-            results?: HostListingSummary[];
-            properties?: HostListingSummary[];
-          };
-        } = await res.json();
-        const raw =
-          json.data?.results ??
-          json.data?.properties ??
-          ([] as HostListingSummary[]);
-        if (!cancelled) {
-          setListings(raw.filter((l) => l.status !== "draft"));
-        }
-      } catch (err) {
-        if (!cancelled) toastError(err, "Failed to load listings");
-      } finally {
+      })
+      .finally(() => {
         if (!cancelled) setLoading(false);
-      }
-    }
-    load();
+      });
     return () => {
       cancelled = true;
     };
+  }, [attempt]);
+
+  const retry = useCallback(() => {
+    setLoading(true);
+    setError(null);
+    setAttempt((n) => n + 1);
   }, []);
 
-  const counts = useMemo(() => {
-    const paused = listings.filter((l) => isPaused(l.status)).length;
-    return { all: listings.length, active: listings.length - paused, paused };
-  }, [listings]);
+  const counts = useMemo<Record<ListingFilter, number>>(
+    () => ({
+      all: listings.length,
+      active: listings.filter((l) => matches("active", l.status)).length,
+      paused: listings.filter((l) => matches("paused", l.status)).length,
+      draft: listings.filter((l) => matches("draft", l.status)).length,
+    }),
+    [listings],
+  );
 
-  const filtered = useMemo(() => {
-    if (filter === "active") return listings.filter((l) => !isPaused(l.status));
-    if (filter === "paused") return listings.filter((l) => isPaused(l.status));
-    return listings;
-  }, [listings, filter]);
+  const filtered = useMemo(
+    () => listings.filter((l) => matches(filter, l.status)),
+    [listings, filter],
+  );
 
   const toggleStatus = useCallback(async (listing: HostListingSummary) => {
-    const next = isPaused(listing.status) ? "active" : "paused";
-    const nextApiStatus: "active" | "inactive" =
-      next === "paused" ? "inactive" : "active";
-    // Optimistic update.
+    const nextApiStatus: "active" | "inactive" = isPaused(listing.status)
+      ? "active"
+      : "inactive";
     setListings((prev) =>
-      prev.map((l) => (l.id === listing.id ? { ...l, status: next } : l)),
+      prev.map((l) =>
+        l.id === listing.id ? { ...l, status: nextApiStatus } : l,
+      ),
     );
     try {
       await getHostPropertyUseCase().setListingStatus(
         listing.id,
         nextApiStatus,
       );
-      toast.success(next === "paused" ? "Listing paused" : "Listing activated");
+      toast.success(
+        nextApiStatus === "inactive"
+          ? "Listing paused"
+          : "Listing is live again",
+      );
     } catch (err) {
-      // Roll back on failure.
       setListings((prev) =>
         prev.map((l) =>
           l.id === listing.id ? { ...l, status: listing.status } : l,
         ),
       );
       toast.error(
-        err instanceof Error ? err.message : "Failed to update listing",
+        err instanceof Error ? err.message : "Couldn't update the listing.",
       );
     }
   }, []);
@@ -100,6 +122,8 @@ export function useListings() {
     listings: filtered,
     counts,
     loading,
+    error,
+    retry,
     filter,
     setFilter,
     toggleStatus,
