@@ -29,6 +29,8 @@ const LISTINGS_HREF = "/dashboard/host/listings";
 interface HostPropertyEditViewProps {
   propertyId: string;
   initialData: IBecomeHostPropertyFormData | null;
+  /** Key of the section to open first (see EDIT_STEPS); unknown keys open the first. */
+  initialSection?: string;
 }
 
 /**
@@ -36,12 +38,18 @@ interface HostPropertyEditViewProps {
  * with the sections listed beside it and a sticky save bar underneath.
  * Leaving a section saves it, so switching never loses changes.
  */
-export function HostPropertyEditView({ propertyId, initialData }: HostPropertyEditViewProps) {
+export function HostPropertyEditView({
+  propertyId,
+  initialData,
+  initialSection,
+}: HostPropertyEditViewProps) {
   const router = useRouter();
   const detailHref = `${LISTINGS_HREF}/${propertyId}`;
   const { formData, setFormData, loading, loadError, saving, saveStep, retry } =
     useEditListing(propertyId, initialData);
-  const [current, setCurrent] = useState(0);
+  const [current, setCurrent] = useState(() =>
+    Math.max(0, EDIT_STEPS.findIndex((s) => s.key === initialSection)),
+  );
   const isLast = current === EDIT_STEPS.length - 1;
 
   const goTo = async (next: number) => {
