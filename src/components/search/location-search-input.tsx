@@ -10,7 +10,11 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { Loader2, MapPin, Search, X } from "lucide-react";
-import { type PlaceSuggestion, searchPlaces } from "@/lib/utils/place-search";
+import {
+  type PlaceSearchScope,
+  type PlaceSuggestion,
+  searchPlaces,
+} from "@/lib/utils/place-search";
 import { useCallback, useRef, useState } from "react";
 
 type Suggestion = PlaceSuggestion;
@@ -23,8 +27,20 @@ export interface LocationCoords {
 export interface LocationSearchInputProps {
   value: string;
   onChange: (value: string) => void;
-  /** Fired when a geocoded suggestion is picked, with its coordinates. */
-  onSelect?: (value: string, coords?: LocationCoords) => void;
+  /**
+   * Fired when a suggestion is picked, with its coordinates and the full
+   * result (postal parts included, for address forms).
+   */
+  onSelect?: (
+    value: string,
+    coords?: LocationCoords,
+    suggestion?: PlaceSuggestion,
+  ) => void;
+  /**
+   * `place` (default) finds towns and areas, for searching stays. `address`
+   * finds streets and buildings too, for placing a listing.
+   */
+  scope?: PlaceSearchScope;
   onClear?: () => void;
   placeholder?: string;
   className?: string;
@@ -46,6 +62,11 @@ export interface LocationSearchInputProps {
   inputId?: string;
 }
 
+/**
+ * The app's one location search box: type-ahead suggestions from the shared
+ * place lookup, keyboard navigation, and a clear button. Used by the guest
+ * search bars, the profile form and the listing location step.
+ */
 export function LocationSearchInput({
   value,
   onChange,
@@ -58,6 +79,7 @@ export function LocationSearchInput({
   popoverClassName,
   popoverSideOffset = 6,
   inputId,
+  scope = "place",
 }: LocationSearchInputProps) {
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
@@ -78,7 +100,7 @@ export function LocationSearchInput({
     setOpen(true);
     let results: Suggestion[] = [];
     try {
-      results = await searchPlaces(query, controller.signal);
+      results = await searchPlaces(query, controller.signal, scope);
     } catch {
       // Aborted or offline: fall through to an empty list; typed text still searches.
     }
@@ -86,7 +108,7 @@ export function LocationSearchInput({
     setSuggestions(results);
     setIsSearching(false);
     setSearchAttempted(true);
-  }, []);
+  }, [scope]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (justSelectedRef.current) return;
@@ -119,7 +141,7 @@ export function LocationSearchInput({
     setActiveIdx(-1);
     requestAnimationFrame(() => {
       justSelectedRef.current = false;
-      onSelect?.(s.mainText, { lat: s.lat, lng: s.lng });
+      onSelect?.(s.mainText, { lat: s.lat, lng: s.lng }, s);
     });
   };
 
@@ -249,7 +271,9 @@ export function LocationSearchInput({
               No places found
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Try a different city or address
+              {scope === "address"
+                ? "Try the street or area name, or drop the pin on the map"
+                : "Try a different city or area"}
             </p>
           </div>
         ) : null}

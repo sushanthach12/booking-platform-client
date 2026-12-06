@@ -68,27 +68,29 @@ export function PathBreadcrumb({
           </>
         )}
 
-        <ol className="flex items-center gap-2.5">
+        <ol className="flex min-w-0 items-center gap-2.5">
           {items.map((item, i) => {
             const isLast = i === items.length - 1;
             const clickable = !isLast && Boolean(item.href);
 
             return (
               <Fragment key={`${item.label}-${i}`}>
-                <li>
+                {/* Only middle segments shrink, so the root and current page stay readable. */}
+                <li className={i === 0 || isLast ? "shrink-0" : "min-w-0"}>
                   {clickable ? (
                     <Link
                       href={item.href as string}
-                      className="font-medium text-slate-500 transition-colors hover:text-slate-900"
+                      className="block max-w-[14rem] truncate font-medium text-muted-foreground transition-colors hover:text-foreground"
                     >
                       {item.label}
                     </Link>
                   ) : (
                     <span
                       className={cn(
+                        "block max-w-[14rem] truncate",
                         isLast
-                          ? "font-bold text-slate-900"
-                          : "font-medium text-slate-500",
+                          ? "font-semibold text-foreground"
+                          : "font-medium text-muted-foreground",
                       )}
                       aria-current={isLast ? "page" : undefined}
                     >
@@ -98,7 +100,7 @@ export function PathBreadcrumb({
                 </li>
                 {!isLast && (
                   <li aria-hidden>
-                    <ChevronRight className="size-4 text-slate-300" />
+                    <ChevronRight className="size-4 text-muted-subtle" />
                   </li>
                 )}
               </Fragment>

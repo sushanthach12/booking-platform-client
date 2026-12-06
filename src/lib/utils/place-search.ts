@@ -1,13 +1,32 @@
 /**
- * Place autocomplete for the location inputs, backed by Photon (OpenStreetMap
- * data, built for search-as-you-type with prefix matching). Results are
- * limited to India and re-ranked so cities and states beat same-named hamlets.
+ * The one place lookup for every location input, backed by Photon
+ * (OpenStreetMap data, built for search-as-you-type with prefix matching).
+ * Results are limited to India.
+ *
+ * Two scopes:
+ * - `place` (guests searching where to stay): towns, areas and states,
+ *   re-ranked so cities beat same-named hamlets.
+ * - `address` (hosts placing a listing): street addresses, buildings and
+ *   areas, each with its postal parts so a form can be filled from it.
  */
 
 const PHOTON_URL = "https://photon.komoot.io/api/";
+const PHOTON_REVERSE_URL = "https://photon.komoot.io/reverse";
 /** Rough bounding box of India: minLon, minLat, maxLon, maxLat. */
 const INDIA_BBOX = "68.1,6.5,97.5,35.7";
 const MAX_SUGGESTIONS = 6;
+
+export type PlaceSearchScope = "place" | "address";
+
+/** The postal parts of a result, ready for an address form. */
+export interface PlaceAddress {
+  /** House number, street and area, e.g. "14, 1st Cross Road, Indiranagar". */
+  addressLine1: string;
+  city: string;
+  state: string;
+  country: string;
+  postalCode: string;
+}
 
 export interface PlaceSuggestion {
   placeId: string;
@@ -15,6 +34,7 @@ export interface PlaceSuggestion {
   secondaryText: string;
   lat: number;
   lng: number;
+  address: PlaceAddress;
 }
 
 interface PhotonFeature {
@@ -24,12 +44,19 @@ interface PhotonFeature {
     osm_type: string;
     osm_key: string;
     osm_value: string;
+    /** Photon's layer: house, street, locality, district, city, county, state, country. */
+    type?: string;
     countrycode?: string;
     name?: string;
+    housenumber?: string;
+    street?: string;
+    locality?: string;
     district?: string;
     city?: string;
     county?: string;
     state?: string;
+    country?: string;
+    postcode?: string;
   };
 }
 
@@ -67,32 +94,62 @@ function secondaryText(f: PhotonFeature): string {
   return [...new Set(parts)].join(", ") || "India";
 }
 
-/**
- * Search places in India matching `query`. Returns [] on network or HTTP
- * failure, so a flaky geocoder never blocks a plain-text search.
- */
-export async function searchPlaces(
-  query: string,
-  signal?: AbortSignal,
-): Promise<PlaceSuggestion[]> {
-  const params = new URLSearchParams({
-    q: query,
-    lang: "en",
-    limit: "15",
-    bbox: INDIA_BBOX,
-  });
-  params.append("osm_tag", "place");
-  params.append("osm_tag", "boundary:administrative");
+/** Non-empty, distinct strings in order. */
+function distinct(parts: (string | undefined)[]): string[] {
+  return [...new Set(parts.filter((p): p is string => Boolean(p?.trim())))];
+}
 
-  const res = await fetch(`${PHOTON_URL}?${params}`, { signal });
+/** Postal parts of a Photon feature, whatever its kind. */
+function addressOf(f: PhotonFeature): PlaceAddress {
+  const p = f.properties;
+  const layer = p.type;
+  const isArea = layer === "locality" || layer === "district";
+  const isPoi = layer === "house" && p.osm_key !== "place" && Boolean(p.name);
+  const street = p.street
+    ? p.housenumber
+      ? `${p.housenumber}, ${p.street}`
+      : p.street
+    : undefined;
+
+  let line1: string[] = [];
+  if (layer === "house") line1 = distinct([isPoi ? p.name : undefined, street, p.locality]);
+  else if (layer === "street") line1 = distinct([p.name, p.locality ?? p.district]);
+  else if (isArea) line1 = distinct([p.name]);
+
+  return {
+    addressLine1: line1.join(", "),
+    city: p.city ?? (layer === "city" ? p.name : undefined) ?? p.county ?? p.district ?? "",
+    state: p.state ?? (layer === "state" ? p.name : undefined) ?? "",
+    country: p.country ?? "India",
+    postalCode: p.postcode ?? "",
+  };
+}
+
+function toSuggestion(f: PhotonFeature, mainText: string, secondary: string): PlaceSuggestion {
+  return {
+    placeId: `${f.properties.osm_type}${f.properties.osm_id}`,
+    mainText,
+    secondaryText: secondary,
+    lng: f.geometry.coordinates[0],
+    lat: f.geometry.coordinates[1],
+    address: addressOf(f),
+  };
+}
+
+async function photon(url: string, signal?: AbortSignal): Promise<PhotonFeature[]> {
+  const res = await fetch(url, { signal });
   if (!res.ok) return [];
   const data: { features?: PhotonFeature[] } = await res.json();
+  return (data.features ?? []).filter((f) => f.properties.countrycode === "IN");
+}
 
+/** Towns, areas and states: what a guest types to find a stay. */
+function rankPlaces(features: PhotonFeature[], query: string): PlaceSuggestion[] {
   const q = query.trim().toLowerCase();
   const seen = new Set<string>();
 
-  return (data.features ?? [])
-    .filter((f) => f.properties.countrycode === "IN" && f.properties.name)
+  return features
+    .filter((f) => f.properties.name)
     .map((f, order) => ({ f, order, rank: rankOf(f) }))
     .filter((x): x is { f: PhotonFeature; order: number; rank: number } => x.rank !== undefined)
     .sort((a, b) => {
@@ -110,11 +167,74 @@ export async function searchPlaces(
       return true;
     })
     .slice(0, MAX_SUGGESTIONS)
-    .map(({ f }) => ({
-      placeId: `${f.properties.osm_type}${f.properties.osm_id}`,
-      mainText: f.properties.name!,
-      secondaryText: secondaryText(f),
-      lng: f.geometry.coordinates[0],
-      lat: f.geometry.coordinates[1],
-    }));
+    .map(({ f }) => toSuggestion(f, f.properties.name!, secondaryText(f)));
+}
+
+/** Labels for an address result: the building or street, then where it is. */
+function addressLabel(f: PhotonFeature): { main: string; secondary: string } | null {
+  const p = f.properties;
+  const street = p.street && (p.housenumber ? `${p.housenumber}, ${p.street}` : p.street);
+  const main = (p.type === "house" ? (p.name ?? street) : p.name) ?? street;
+  if (!main) return null;
+  const secondary = distinct([
+    p.type === "house" && p.name ? street : undefined,
+    p.locality,
+    p.city ?? p.district ?? p.county,
+    p.state,
+  ]).filter((part) => part !== main);
+  return { main, secondary: secondary.join(", ") || "India" };
+}
+
+/** Streets, buildings and areas, in Photon's relevance order. */
+function rankAddresses(features: PhotonFeature[]): PlaceSuggestion[] {
+  const seen = new Set<string>();
+  const out: PlaceSuggestion[] = [];
+  for (const f of features) {
+    const label = addressLabel(f);
+    if (!label) continue;
+    const key = `${label.main}|${label.secondary}`.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(toSuggestion(f, label.main, label.secondary));
+    if (out.length === MAX_SUGGESTIONS) break;
+  }
+  return out;
+}
+
+/**
+ * Search India for `query`. Returns [] on HTTP failure, so a flaky geocoder
+ * never blocks a plain-text search; a network error or abort rejects.
+ */
+export async function searchPlaces(
+  query: string,
+  signal?: AbortSignal,
+  scope: PlaceSearchScope = "place",
+): Promise<PlaceSuggestion[]> {
+  const params = new URLSearchParams({
+    q: query,
+    lang: "en",
+    limit: "15",
+    bbox: INDIA_BBOX,
+  });
+  if (scope === "place") {
+    params.append("osm_tag", "place");
+    params.append("osm_tag", "boundary:administrative");
+  }
+
+  const features = await photon(`${PHOTON_URL}?${params}`, signal);
+  return scope === "place" ? rankPlaces(features, query) : rankAddresses(features);
+}
+
+/**
+ * The address nearest a point, for a dropped or dragged map pin. Returns
+ * null when nothing is found or the point is outside India.
+ */
+export async function reverseGeocode(
+  lat: number,
+  lng: number,
+  signal?: AbortSignal,
+): Promise<PlaceAddress | null> {
+  const params = new URLSearchParams({ lat: String(lat), lon: String(lng), lang: "en" });
+  const [feature] = await photon(`${PHOTON_REVERSE_URL}?${params}`, signal);
+  return feature ? addressOf(feature) : null;
 }

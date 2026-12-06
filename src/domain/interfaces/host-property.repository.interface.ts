@@ -79,4 +79,14 @@ export interface IHostPropertyRepository {
     propertyId: string,
     status: "active" | "inactive",
   ): Promise<void>;
+
+  /**
+   * Title, description and type of a published listing. Drafts use
+   * `createDraft` with a `propertyId` instead (the draft endpoint refuses
+   * published listings).
+   */
+  updateBasicInfo(
+    propertyId: string,
+    info: Pick<IBecomeHostPropertyFormData, "title" | "description" | "propertyType">,
+  ): Promise<void>;
 }

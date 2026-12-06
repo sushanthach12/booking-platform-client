@@ -2,412 +2,155 @@
 
 import {
   AmenitiesStep,
+  LocationStep,
   PhotosStep,
   PricingStep,
   PropertyDetailsStep,
 } from "@/components/become-a-host/steps";
-import { PathBreadcrumb } from "@/components/shared/path-breadcrumb";
-import { MapPicker, type MapLocation } from "@/components/map/map-picker";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { getHostPropertyUseCase } from "@/domain/di";
 import {
-  DEFAULT_PROPERTY_COORDINATES,
-  type IBecomeHostPropertyFormData,
-} from "@/domain/entities";
-import { useAppDispatch, useAppSelector } from "@/hooks/redux";
-import { uploadActions } from "@/store/actions/upload.actions";
-import { MAX_LISTING_PHOTOS } from "@/constant/app.constant";
-import { buildOrderedPhotos } from "@/lib/utils/photo-order";
-import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
+  GUEST_PRIMARY_BUTTON_CLASS,
+  GuestEmptyState,
+} from "@/components/dashboard/guest/guest-page-parts";
+import { PathBreadcrumb } from "@/components/shared/path-breadcrumb";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { IBecomeHostPropertyFormData } from "@/domain/entities";
+import { ArrowLeft, ArrowRight, CloudOff, Loader2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
+import { EditStepNav } from "./edit-step-nav";
+import { EDIT_STEPS, useEditListing } from "./use-edit-listing";
 
-const MAX_IMAGES = MAX_LISTING_PHOTOS;
-
-const STEPS = [
-  { key: "details", title: "Property Details" },
-  { key: "location", title: "Location" },
-  { key: "pricing", title: "Pricing & Policies" },
-  { key: "amenities", title: "Amenities & Rules" },
-  { key: "photos", title: "Photos" },
-];
-
-const DEFAULT_FORM: IBecomeHostPropertyFormData = {
-  title: "",
-  description: "",
-  propertyType: "",
-  addressLine1: "",
-  addressLine2: "",
-  city: "",
-  state: "",
-  country: "",
-  postalCode: "",
-  latitude: DEFAULT_PROPERTY_COORDINATES.latitude,
-  longitude: DEFAULT_PROPERTY_COORDINATES.longitude,
-  basePrice: 0,
-  currency: "INR",
-  minNights: 1,
-  maxNights: 30,
-  maxGuests: 1,
-  checkInTime: "15:00",
-  checkOutTime: "11:00",
-  amenities: [],
-  rules: [],
-  images: [],
-};
-
-// Side-by-side location layout — fields left, map right
-const MAP_HEIGHT = "460px";
-
-function EditLocationStep({
-  formData,
-  setFormData,
-}: {
-  formData: IBecomeHostPropertyFormData;
-  setFormData: React.Dispatch<
-    React.SetStateAction<IBecomeHostPropertyFormData>
-  >;
-}) {
-  const mapValue: MapLocation = {
-    latitude:
-      Number(formData.latitude) || DEFAULT_PROPERTY_COORDINATES.latitude,
-    longitude:
-      Number(formData.longitude) || DEFAULT_PROPERTY_COORDINATES.longitude,
-    addressLine1: formData.addressLine1,
-    addressLine2: formData.addressLine2,
-    city: formData.city,
-    state: formData.state,
-    country: formData.country,
-    postalCode: formData.postalCode,
-  };
-
-  const handleMapChange = (location: MapLocation) => {
-    setFormData((prev) => ({ ...prev, ...location }));
-  };
-
-  const field = (
-    key: keyof IBecomeHostPropertyFormData,
-    placeholder: string,
-    label: string,
-    optional?: boolean,
-  ) => (
-    <div className="flex flex-col gap-1.5">
-      <Label className="text-sm font-semibold text-foreground">
-        {label}
-        {optional && (
-          <span className="ml-1.5 font-normal text-muted-foreground">
-            (Optional)
-          </span>
-        )}
-      </Label>
-      <Input
-        type="text"
-        value={(formData[key] as string) ?? ""}
-        onChange={(e) =>
-          setFormData((prev) => ({ ...prev, [key]: e.target.value }))
-        }
-        placeholder={placeholder}
-        className="h-10 px-3 bg-background border-border rounded-lg focus-visible:ring-0 focus-visible:border-primary"
-      />
-    </div>
-  );
-
-  return (
-    <div className="flex gap-6">
-      {/* Left — address fields */}
-      <div className="w-[1/2] shrink-0 flex flex-col gap-4">
-        <div>
-          <h2 className="text-lg font-bold text-foreground">Location</h2>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Guests get the exact address after booking.
-          </p>
-        </div>
-        {field("addressLine1", "123 Main Street", "Street Address")}
-        {field("addressLine2", "Apt 4B", "Apt, suite, etc.", true)}
-        <div className="grid grid-cols-2 gap-3">
-          {field("city", "New York", "City")}
-          {field("state", "NY", "State / Province")}
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          {field("country", "United States", "Country")}
-          {field("postalCode", "10001", "Postal Code")}
-        </div>
-      </div>
-
-      {/* Right — map with explicit pixel height */}
-      <div className="flex-1 min-w-0">
-        <MapPicker
-          value={mapValue}
-          onChange={handleMapChange}
-          mapHeight={MAP_HEIGHT}
-        />
-      </div>
-    </div>
-  );
-}
+const STEP_VIEWS = [PropertyDetailsStep, LocationStep, PricingStep, AmenitiesStep, PhotosStep];
+const LISTINGS_HREF = "/dashboard/host/listings";
 
 interface HostPropertyEditViewProps {
   propertyId: string;
   initialData: IBecomeHostPropertyFormData | null;
 }
 
-export function HostPropertyEditView({
-  propertyId,
-  initialData,
-}: HostPropertyEditViewProps) {
+/**
+ * Edit a listing section by section. The form sits on the page (no card),
+ * with the sections listed beside it and a sticky save bar underneath.
+ * Leaving a section saves it, so switching never loses changes.
+ */
+export function HostPropertyEditView({ propertyId, initialData }: HostPropertyEditViewProps) {
   const router = useRouter();
-  const dispatch = useAppDispatch();
-  const useCase = useMemo(() => getHostPropertyUseCase(), []);
-  const completedImages = useAppSelector((s) => s.upload.completedImages);
+  const detailHref = `${LISTINGS_HREF}/${propertyId}`;
+  const { formData, setFormData, loading, loadError, saving, saveStep, retry } =
+    useEditListing(propertyId, initialData);
+  const [current, setCurrent] = useState(0);
+  const isLast = current === EDIT_STEPS.length - 1;
 
-  const [currentStep, setCurrentStep] = useState(0);
-  const [formData, setFormData] = useState<IBecomeHostPropertyFormData>(
-    initialData ? { ...DEFAULT_FORM, ...initialData } : DEFAULT_FORM,
-  );
-  const [loading, setLoading] = useState(!initialData);
-  const [saving, setSaving] = useState(false);
-  const [isPublished, setIsPublished] = useState(false);
-
-  useEffect(() => {
-    if (initialData) return;
-    let cancelled = false;
-    setLoading(true);
-
-    useCase
-      .getPropertyForEdit(propertyId)
-      .then((result) => {
-        if (cancelled || !result) return;
-        setFormData(result.form);
-        // Seed Redux with full image metadata so ImageUploader shows existing photos
-        if (result.imageMetadata.length) {
-          dispatch(uploadActions.preload(result.imageMetadata));
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [propertyId, initialData, useCase, dispatch]);
-
-  const goToStep = useCallback((i: number) => {
-    setCurrentStep(i);
-  }, []);
-
-  const handleSave = useCallback(async () => {
-    setSaving(true);
-    try {
-      if (currentStep === 0) {
-        if (!isPublished) {
-          try {
-            await useCase.stepCreateDraft({
-              title: formData.title,
-              description: formData.description,
-              propertyType: formData.propertyType,
-              propertyId,
-            });
-          } catch (err) {
-            if (
-              (err as { code?: string }).code === "PROPERTY_NOT_IN_DRAFT_STATUS"
-            ) {
-              setIsPublished(true);
-            } else {
-              throw err;
-            }
-          }
-        }
-      } else if (currentStep === 1) {
-        await useCase.stepSaveLocation(propertyId, formData);
-      } else if (currentStep === 2) {
-        await useCase.stepSavePricing(propertyId, formData);
-      } else if (currentStep === 3) {
-        await useCase.stepSaveAmenities(propertyId, formData);
-      } else if (currentStep === 4) {
-        // formData.images holds both existing and new photos, in the order the
-        // host arranged them (first = cover).
-        const merged = buildOrderedPhotos(
-          formData.images ?? [],
-          completedImages,
-          MAX_IMAGES,
-        );
-        if (merged.length) await useCase.stepSavePhotos(propertyId, merged);
-        router.push("/dashboard/host/listings");
-        return;
-      }
-      if (currentStep < STEPS.length - 1) setCurrentStep((s) => s + 1);
-    } catch (err) {
-      toast.error(
-        err instanceof Error
-          ? err.message
-          : "Failed to save. Please try again.",
-      );
-    } finally {
-      setSaving(false);
-    }
-  }, [
-    currentStep,
-    formData,
-    propertyId,
-    isPublished,
-    useCase,
-    completedImages,
-    router,
-  ]);
-
-  const isLastStep = currentStep === STEPS.length - 1;
-
-  const renderStep = () => {
-    switch (currentStep) {
-      case 0:
-        return (
-          <PropertyDetailsStep formData={formData} setFormData={setFormData} />
-        );
-      case 1:
-        return (
-          <EditLocationStep formData={formData} setFormData={setFormData} />
-        );
-      case 2:
-        return <PricingStep formData={formData} setFormData={setFormData} />;
-      case 3:
-        return <AmenitiesStep formData={formData} setFormData={setFormData} />;
-      case 4:
-        return <PhotosStep formData={formData} setFormData={setFormData} />;
-    }
+  const goTo = async (next: number) => {
+    if (next === current || saving) return;
+    if (!(await saveStep(current))) return;
+    setCurrent(next);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const finish = async () => {
+    if (!(await saveStep(current))) return;
+    toast.success("Listing updated");
+    router.push(detailHref);
+  };
+
+  const StepView = STEP_VIEWS[current];
+
+  let body: React.ReactNode;
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="size-5 animate-spin text-primary" />
+    body = (
+      <div className="max-w-3xl space-y-6" aria-busy>
+        <Skeleton className="h-10 w-2/3 rounded-xl" />
+        <Skeleton className="h-5 w-1/2 rounded-lg" />
+        {[0, 1, 2].map((n) => (
+          <Skeleton key={n} className="h-12 w-full rounded-xl" />
+        ))}
+      </div>
+    );
+  } else if (loadError) {
+    body = (
+      <GuestEmptyState
+        icon={CloudOff}
+        title="We couldn't open this listing"
+        description="The connection may have dropped. Try again, or go back to your listings."
+        action={
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button variant="outline" className="h-11 rounded-xl px-5" onClick={retry}>
+              Try again
+            </Button>
+            <Button asChild variant="ghost" className="h-11 rounded-xl px-5">
+              <Link href={LISTINGS_HREF}>Back to listings</Link>
+            </Button>
+          </div>
+        }
+      />
+    );
+  } else {
+    body = (
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[224px_minmax(0,1fr)] lg:gap-14">
+        <EditStepNav
+          steps={EDIT_STEPS}
+          current={current}
+          disabled={saving}
+          onSelect={(i) => void goTo(i)}
+        />
+        <div className="min-w-0 max-w-3xl">
+          <StepView formData={formData} setFormData={setFormData} />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col min-h-full">
-      {/* Breadcrumb */}
-      <div className="shrink-0 px-4 sm:px-6 lg:px-8 py-4 border-b border-border bg-background">
+    <div className="flex min-h-full flex-col">
+      <div className="shrink-0 border-b border-border bg-background px-5 py-4 sm:px-8 lg:px-10">
         <PathBreadcrumb
           items={[
-            { label: "Listings", href: "/dashboard/host/listings" },
-            { label: "Edit listing" },
+            { label: "Listings", href: LISTINGS_HREF },
+            { label: formData.title || "Listing", href: detailHref },
+            { label: "Edit" },
           ]}
         />
       </div>
 
-      {/* Body */}
-      <div className="flex flex-1">
-        {/* Step nav — desktop */}
-        <nav className="hidden lg:flex flex-col w-60 shrink-0 gap-0.5 px-4 py-6 border-r border-border bg-background">
-          {STEPS.map((step, i) => {
-            const isActive = i === currentStep;
-            const isDone = i < currentStep;
-            return (
-              <button
-                key={step.key}
-                onClick={() => goToStep(i)}
-                className={[
-                  "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-left transition-all duration-150 w-full",
-                  isActive
-                    ? "bg-primary text-primary-foreground font-semibold shadow-sm"
-                    : isDone
-                      ? "text-foreground hover:bg-muted font-medium"
-                      : "text-muted-foreground hover:bg-muted",
-                ].join(" ")}
+      <div className="flex-1 px-5 py-8 sm:px-8 lg:px-10 lg:py-10">{body}</div>
+
+      {!loading && !loadError && (
+        <div className="sticky bottom-0 z-10 border-t border-border bg-background/95 px-5 py-3 backdrop-blur sm:px-8 lg:px-10">
+          <div className="flex items-center justify-between gap-3">
+            {current === 0 ? (
+              <Button asChild variant="ghost" className="h-11 rounded-xl px-4">
+                <Link href={detailHref}>Cancel</Link>
+              </Button>
+            ) : (
+              <Button
+                variant="ghost"
+                className="h-11 rounded-xl px-4"
+                disabled={saving}
+                onClick={() => void goTo(current - 1)}
               >
-                <span
-                  className={[
-                    "size-5 rounded-full flex items-center justify-center shrink-0",
-                    isActive
-                      ? "bg-primary-foreground/20 text-primary-foreground text-[10px] font-bold"
-                      : isDone
-                        ? "bg-emerald-100 text-emerald-600"
-                        : "bg-border text-muted-foreground text-[10px] font-bold",
-                  ].join(" ")}
-                >
-                  {isDone ? (
-                    <Check className="size-3" strokeWidth={3} />
-                  ) : (
-                    i + 1
-                  )}
-                </span>
-                {step.title}
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Step content */}
-        <div className="flex-1 min-w-0">
-          {/* Mobile step pills */}
-          <div className="lg:hidden flex items-center gap-2 overflow-x-auto px-4 pt-4 pb-0 scrollbar-hide">
-            {STEPS.map((step, i) => {
-              const isActive = i === currentStep;
-              const isDone = i < currentStep;
-              return (
-                <button
-                  key={step.key}
-                  onClick={() => goToStep(i)}
-                  className={[
-                    "shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all border",
-                    isActive
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : isDone
-                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                        : "bg-card text-muted-foreground border-border",
-                  ].join(" ")}
-                >
-                  {isDone && <Check className="size-2.5" strokeWidth={3} />}
-                  {step.title}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Step card — compact-inputs scopes input/select/textarea height for dashboard context */}
-          <div className="p-4 sm:p-6 lg:p-8">
-            <div className="compact-inputs bg-card rounded-xl border border-border shadow-sm p-6 sm:p-8">
-              {renderStep()}
-            </div>
+                <ArrowLeft className="size-4" aria-hidden />
+                Back
+              </Button>
+            )}
+            <p className="hidden text-sm text-muted-foreground sm:block">
+              Step {current + 1} of {EDIT_STEPS.length}
+            </p>
+            <Button
+              className={GUEST_PRIMARY_BUTTON_CLASS}
+              disabled={saving}
+              onClick={() => void (isLast ? finish() : goTo(current + 1))}
+            >
+              {saving && <Loader2 className="size-4 animate-spin" aria-hidden />}
+              {saving ? "Saving…" : isLast ? "Save and finish" : "Save and continue"}
+              {!saving && !isLast && <ArrowRight className="size-4" aria-hidden />}
+            </Button>
           </div>
         </div>
-      </div>
-
-      {/* Sticky action bar */}
-      <div className="sticky bottom-0 z-10 border-t border-border bg-background px-4 sm:px-6 lg:px-8 py-4">
-        <div className="flex items-center justify-between gap-4">
-          <Button
-            variant="outline"
-            disabled={currentStep === 0 || saving}
-            onClick={() => goToStep(currentStep - 1)}
-            className="rounded-lg h-10 px-5 font-semibold text-foreground border-border"
-          >
-            <ArrowLeft className="size-4 mr-1.5" />
-            Back
-          </Button>
-          <Button
-            disabled={saving}
-            onClick={() => void handleSave()}
-            className="bg-primary hover:bg-primary-dark text-primary-foreground rounded-lg h-10 px-6 font-semibold"
-          >
-            {saving && <Loader2 className="size-4 animate-spin mr-2" />}
-            {isLastStep
-              ? saving
-                ? "Saving…"
-                : "Save & finish"
-              : saving
-                ? "Saving…"
-                : "Save & continue"}
-            {!isLastStep && !saving && <ArrowRight className="ml-1.5 size-4" />}
-          </Button>
-        </div>
-      </div>
+      )}
     </div>
   );
 }

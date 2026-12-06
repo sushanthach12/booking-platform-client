@@ -133,4 +133,20 @@ export class HostPropertyUseCase {
   ): Promise<void> {
     return this.repo.setListingStatus(propertyId, status);
   }
+
+  /**
+   * Save step 1 (type, title, description) of an existing listing, whether it
+   * is still a draft or already published.
+   */
+  async saveBasicInfo(
+    propertyId: string,
+    info: Pick<IBecomeHostPropertyFormData, "title" | "description" | "propertyType">,
+  ): Promise<void> {
+    try {
+      await this.stepCreateDraft({ ...info, propertyId });
+    } catch (err) {
+      if ((err as { code?: string }).code !== "PROPERTY_NOT_IN_DRAFT_STATUS") throw err;
+      await this.repo.updateBasicInfo(propertyId, info);
+    }
+  }
 }

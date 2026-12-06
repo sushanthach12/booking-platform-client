@@ -1,7 +1,10 @@
 import { MapPicker, type MapLocation } from "@/components/map/map-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { IBecomeHostPropertyFormData } from "@/domain/entities";
+import {
+  DEFAULT_PROPERTY_COORDINATES,
+  type IBecomeHostPropertyFormData,
+} from "@/domain/entities";
 import { FIELD_CLASS, LABEL_CLASS } from "./field-styles";
 import { StepHeader } from "./step-header";
 
@@ -12,11 +15,16 @@ interface LocationStepProps {
   >;
 }
 
-/** Step 2: map pin plus the editable postal address. */
+/**
+ * Map search and pin plus the editable postal address. Step 2 of the
+ * become-a-host wizard, and the Location step of editing a listing.
+ */
 export const LocationStep = ({ formData, setFormData }: LocationStepProps) => {
   const mapValue: MapLocation = {
-    latitude: formData.latitude,
-    longitude: formData.longitude,
+    // Saved listings can return coordinates as strings, or none at all.
+    latitude: Number(formData.latitude) || DEFAULT_PROPERTY_COORDINATES.latitude,
+    longitude:
+      Number(formData.longitude) || DEFAULT_PROPERTY_COORDINATES.longitude,
     addressLine1: formData.addressLine1,
     addressLine2: formData.addressLine2,
     city: formData.city,

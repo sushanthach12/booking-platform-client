@@ -546,4 +546,23 @@ export class HostPropertyRepository implements IHostPropertyRepository {
       fallbackMessage: 'Failed to update status',
     });
   }
+
+  async updateBasicInfo(
+    propertyId: string,
+    info: Pick<IBecomeHostPropertyFormData, 'title' | 'description' | 'propertyType'>,
+  ): Promise<void> {
+    const url =
+      apiUrl(API_CONSTANTS.ENDPOINTS.PROPERTIES.DETAILS) +
+      `?propertyId=${encodeURIComponent(propertyId)}`;
+    await requestVoid(url, {
+      method: 'PATCH',
+      headers: getJsonHeaders(),
+      body: JSON.stringify({
+        title: info.title,
+        description: info.description,
+        propertyType: info.propertyType,
+      }),
+      fallbackMessage: 'Failed to save the listing details',
+    });
+  }
 }
