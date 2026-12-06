@@ -9,6 +9,9 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { IBecomeHostPropertyFormData, PROPERTY_TYPES } from "@/domain/entities";
+import { cn } from "@/lib/utils";
+import { FIELD_CLASS, LABEL_CLASS } from "./field-styles";
+import { StepHeader } from "./step-header";
 
 interface PropertyDetailsStepProps {
   formData: IBecomeHostPropertyFormData;
@@ -17,34 +20,34 @@ interface PropertyDetailsStepProps {
   >;
 }
 
+/** Step 1: property type, title and description. */
 export const PropertyDetailsStep = ({
   formData,
   setFormData,
 }: PropertyDetailsStepProps) => {
   return (
-    <div className="w-full mx-auto flex flex-col animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="mb-10 w-full">
-        <h2 className="text-base md:text-xl lg:text-2xl 3xl:text-3xl font-bold tracking-tight text-foreground mb-2">
-          Tell us about your property
-        </h2>
-        <p className="text-muted-foreground text-sm md:text-md lg:text-md 3xl:text-base">
-          Share some basic details to get your listing started.
-        </p>
-      </div>
+    <div className="flex w-full flex-col animate-in fade-in slide-in-from-bottom-2 duration-300">
+      <StepHeader
+        title="Tell us about your place"
+        description="Start with the basics. You can change any of this later."
+      />
 
-      <div className="w-full space-y-8">
-        <div className="flex flex-col space-y-2">
-          <Label className="text-sm font-semibold text-foreground">
-            Property Type
+      <div className="space-y-7">
+        <div className="space-y-2">
+          <Label htmlFor="property-type" className={LABEL_CLASS}>
+            Property type
           </Label>
           <Select
             value={formData.propertyType}
-            onValueChange={(e) => setFormData({ ...formData, propertyType: e })}
+            onValueChange={(v) => setFormData({ ...formData, propertyType: v })}
           >
-            <SelectTrigger className="w-full px-4 py-6 text-base bg-card border border-border rounded-lg appearance-none focus:outline-none focus:ring-0 focus:border-primary transition-all cursor-pointer">
-              <SelectValue placeholder="Select property type" />
+            <SelectTrigger
+              id="property-type"
+              className={cn(FIELD_CLASS, "data-[size=default]:h-12")}
+            >
+              <SelectValue placeholder="Choose a type" />
             </SelectTrigger>
-            <SelectContent className="rounded-lg border-border">
+            <SelectContent className="rounded-xl">
               {PROPERTY_TYPES.map((type) => (
                 <SelectItem key={type} value={type}>
                   {type.charAt(0).toUpperCase() + type.slice(1)}
@@ -54,33 +57,38 @@ export const PropertyDetailsStep = ({
           </Select>
         </div>
 
-        <div className="flex flex-col space-y-2">
-          <Label className="text-sm font-semibold text-foreground">
-            Property Title
+        <div className="space-y-2">
+          <Label htmlFor="property-title" className={LABEL_CLASS}>
+            Title
           </Label>
           <Input
+            id="property-title"
             type="text"
             value={formData.title}
             onChange={(e) =>
               setFormData({ ...formData, title: e.target.value })
             }
-            className="w-full px-4 py-6 text-base bg-card border-border rounded-lg focus-visible:ring-0 focus-visible:border-primary transition-all"
-            placeholder="e.g. Cozy apartment in downtown"
+            className={FIELD_CLASS}
+            placeholder="e.g. Sunlit cottage near Baga Beach"
           />
         </div>
 
-        <div className="flex flex-col space-y-2">
-          <Label className="text-sm font-semibold text-foreground">
+        <div className="space-y-2">
+          <Label htmlFor="property-description" className={LABEL_CLASS}>
             Description
           </Label>
           <Textarea
+            id="property-description"
             value={formData.description}
-            rows={8}
+            rows={7}
             onChange={(e) =>
               setFormData({ ...formData, description: e.target.value })
             }
-            className="w-full min-h-48 p-4 text-base bg-card border-border rounded-lg resize-y focus-visible:ring-0 focus-visible:border-primary transition-all"
-            placeholder="What makes your place special? Mention the best features, the neighborhood, etc."
+            className={cn(
+              FIELD_CLASS,
+              "h-auto min-h-44 resize-y py-3 leading-relaxed md:text-base",
+            )}
+            placeholder="What makes your place special? Mention the space, the neighbourhood and what's nearby."
           />
         </div>
       </div>

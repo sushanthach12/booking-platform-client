@@ -2,7 +2,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { TimePicker } from "@/components/ui/time-picker";
 import { IBecomeHostPropertyFormData } from "@/domain/entities";
+import { cn } from "@/lib/utils";
 import { IndianRupee } from "lucide-react";
+import { FIELD_CLASS, LABEL_CLASS } from "./field-styles";
+import { StepHeader } from "./step-header";
 
 interface PricingStepProps {
   formData: IBecomeHostPropertyFormData;
@@ -11,6 +14,7 @@ interface PricingStepProps {
   >;
 }
 
+/** Step 3: nightly price (INR), stay length, guest cap, check-in/out times. */
 export const PricingStep = ({ formData, setFormData }: PricingStepProps) => {
   const handleNumberInput =
     (field: keyof IBecomeHostPropertyFormData) =>
@@ -39,112 +43,94 @@ export const PricingStep = ({ formData, setFormData }: PricingStepProps) => {
     value: (formData[field] as number) === 0 ? "" : (formData[field] as number),
     onChange: handleNumberInput(field),
     onKeyDown: blockInvalidKeys,
-    className:
-      "w-full py-6 px-4 text-base bg-card border-border rounded-lg focus-visible:ring-0 focus-visible:border-primary transition-all",
+    id: `pricing-${field}`,
+    className: FIELD_CLASS,
   });
 
-  return (
-    <div className="w-full mx-auto flex flex-col animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="mb-10 w-full">
-        <h2 className="text-base md:text-xl lg:text-2xl 3xl:text-3xl font-bold tracking-tight text-foreground mb-2">
-          Set your pricing and policies
-        </h2>
-        <p className="text-muted-foreground text-sm md:text-md lg:text-md 3xl:text-base">
-          Decide how much you charge and set the rules for your property.
-        </p>
-      </div>
+  const numberField = (
+    field: keyof IBecomeHostPropertyFormData,
+    label: string,
+    placeholder: string,
+  ) => (
+    <div className="space-y-2">
+      <Label htmlFor={`pricing-${field}`} className={LABEL_CLASS}>
+        {label}
+      </Label>
+      <Input {...numberInputProps(field)} placeholder={placeholder} />
+    </div>
+  );
 
-      <div className="w-full space-y-8">
-        {/* Pricing */}
-        <div className="flex flex-col space-y-2 max-w-xs">
-          <Label className="text-sm font-semibold text-foreground">
-            Base Price per Night
+  const timeField = (
+    id: string,
+    label: string,
+    key: "checkInTime" | "checkOutTime",
+  ) => (
+    <div className="space-y-2">
+      <Label htmlFor={id} className={LABEL_CLASS}>
+        {label}
+      </Label>
+      <TimePicker
+        id={id}
+        value={formData[key]}
+        onChange={(value) => setFormData({ ...formData, [key]: value })}
+        className={FIELD_CLASS}
+      />
+    </div>
+  );
+
+  return (
+    <div className="flex w-full flex-col animate-in fade-in slide-in-from-bottom-2 duration-300">
+      <StepHeader
+        title="Set your price and stay rules"
+        description="Guests see your nightly rate plus taxes and the service fee as one total before they book."
+      />
+
+      <div className="space-y-10">
+        <section aria-labelledby="price-heading" className="space-y-2">
+          <Label
+            id="price-heading"
+            htmlFor="pricing-basePrice"
+            className={LABEL_CLASS}
+          >
+            Price per night
           </Label>
-          <div className="relative">
-            <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+          <div className="relative max-w-xs">
+            <IndianRupee
+              className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
             <Input
               {...numberInputProps("basePrice")}
-              placeholder="1000"
-              min="1"
-              className="w-full pl-9 py-6 text-base bg-card border-border rounded-lg focus-visible:ring-0 focus-visible:border-primary transition-all"
+              placeholder="2500"
+              aria-describedby="price-hint"
+              className={cn(FIELD_CLASS, "pl-10 text-lg font-medium")}
             />
           </div>
-          <p className="text-xs text-muted-foreground">Price in INR (₹)</p>
-        </div>
+          <p id="price-hint" className="text-sm text-muted-foreground">
+            In rupees, before taxes and fees.
+          </p>
+        </section>
 
-        {/* Stay Requirements */}
-        <div className="pt-4 border-t border-border/60">
-          <h3 className="text-lg font-semibold text-foreground mb-4">
-            Stay requirements
+        <section className="border-t border-border pt-8">
+          <h3 className="mb-5 font-display text-lg font-medium tracking-[-0.015em] text-foreground">
+            Stay length and guests
           </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <div className="flex flex-col space-y-2">
-              <Label className="text-sm font-semibold text-foreground">
-                Min Nights
-              </Label>
-              <Input
-                {...numberInputProps("minNights")}
-                placeholder="1"
-                min="1"
-              />
-            </div>
-            <div className="flex flex-col space-y-2">
-              <Label className="text-sm font-semibold text-foreground">
-                Max Nights
-              </Label>
-              <Input
-                {...numberInputProps("maxNights")}
-                placeholder="30"
-                min="1"
-              />
-            </div>
-            <div className="flex flex-col space-y-2">
-              <Label className="text-sm font-semibold text-foreground">
-                Max Guests
-              </Label>
-              <Input
-                {...numberInputProps("maxGuests")}
-                placeholder="2"
-                min="1"
-              />
-            </div>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+            {numberField("minNights", "Minimum nights", "1")}
+            {numberField("maxNights", "Maximum nights", "30")}
+            {numberField("maxGuests", "Maximum guests", "2")}
           </div>
-        </div>
+        </section>
 
-        {/* Check-in/out */}
-        <div className="pt-4 border-t border-border/60">
-          <h3 className="text-lg font-semibold text-foreground mb-4">
-            Availability
+        <section className="border-t border-border pt-8">
+          <h3 className="mb-5 font-display text-lg font-medium tracking-[-0.015em] text-foreground">
+            Check-in and check-out
           </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div className="flex flex-col space-y-2">
-              <Label className="text-sm font-semibold text-foreground">
-                Check-in Time
-              </Label>
-              <TimePicker
-                id="check-in-time"
-                value={formData.checkInTime}
-                onChange={(value) =>
-                  setFormData({ ...formData, checkInTime: value })
-                }
-                className="w-full h-12 px-4 text-base bg-card border-border rounded-lg focus-visible:ring-0 focus-visible:border-primary transition-all"
-              />
-            </div>
-            <div className="flex flex-col space-y-2">
-              <Label className="text-sm font-semibold text-foreground">
-                Check-out Time
-              </Label>
-              <TimePicker
-                id="check-out-time"
-                value={formData.checkOutTime}
-                onChange={(value) =>
-                  setFormData({ ...formData, checkOutTime: value })
-                }
-                className="w-full h-12 px-4 text-base bg-card border-border rounded-lg focus-visible:ring-0 focus-visible:border-primary transition-all"
-              />
-            </div>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            {timeField("check-in-time", "Check-in from", "checkInTime")}
+            {timeField("check-out-time", "Check-out by", "checkOutTime")}
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );

@@ -18,6 +18,7 @@ import {
 } from "@/domain/entities";
 import { useAppDispatch, useAppSelector } from "@/hooks/redux";
 import { uploadActions } from "@/store/actions/upload.actions";
+import { buildOrderedPhotos } from "@/lib/utils/photo-order";
 import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -227,14 +228,11 @@ export function HostPropertyEditView({
       } else if (currentStep === 3) {
         await useCase.stepSaveAmenities(propertyId, formData);
       } else if (currentStep === 4) {
-        // Merge existing URLs (from DB) as metadata stubs with any newly uploaded images.
-        // completedImages only contains files uploaded in this session, not pre-existing ones.
-        const newUrls = new Set(completedImages.map((img) => img.url));
-        const existingAsMetadata = (formData.images as string[])
-          .filter((url) => !newUrls.has(url))
-          .map((url, i) => ({ url, displayOrder: i, isPrimary: i === 0 }));
-        const merged = [...existingAsMetadata, ...completedImages].slice(
-          0,
+        // formData.images holds both existing and new photos, in the order the
+        // host arranged them (first = cover).
+        const merged = buildOrderedPhotos(
+          formData.images ?? [],
+          completedImages,
           MAX_IMAGES,
         );
         if (merged.length) await useCase.stepSavePhotos(propertyId, merged);

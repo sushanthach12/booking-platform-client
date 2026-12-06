@@ -1,8 +1,8 @@
-import { Card } from "@/components/ui/card";
 import { AMENITIES, IBecomeHostPropertyFormData } from "@/domain/entities";
 import { cn } from "@/lib/utils";
 import {
   Car,
+  Check,
   Flame,
   Info,
   Shirt,
@@ -12,6 +12,7 @@ import {
   Wifi,
   Wind,
 } from "lucide-react";
+import { StepHeader } from "./step-header";
 
 interface AmenitiesStepProps {
   formData: IBecomeHostPropertyFormData;
@@ -43,6 +44,7 @@ const getAmenityIcon = (name: string, className?: string) => {
   }
 };
 
+/** Step 4: toggle tiles for the amenities guests can use. */
 export const AmenitiesStep = ({
   formData,
   setFormData,
@@ -56,64 +58,52 @@ export const AmenitiesStep = ({
     });
   };
 
-  return (
-    <div className="w-full mx-auto flex flex-col animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="mb-10 w-full">
-        <h2 className="text-base md:text-xl lg:text-2xl 3xl:text-3xl font-bold tracking-tight text-foreground mb-2">
-          What amenities do you offer?
-        </h2>
-        <p className="text-muted-foreground text-sm md:text-md lg:text-md 3xl:text-base">
-          You can add more amenities after you publish your listing.
-        </p>
-      </div>
+  const count = formData.amenities.length;
 
-      <div className="w-full">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-          {AMENITIES.map((amenity) => {
-            const isSelected = formData.amenities.includes(amenity.name);
-            return (
-              <Card
-                key={amenity.name}
+  return (
+    <div className="flex w-full flex-col animate-in fade-in slide-in-from-bottom-2 duration-300">
+      <StepHeader
+        title="What can guests use?"
+        description="Pick everything that's available. You can add more after you publish."
+      />
+
+      <p className="mb-4 text-sm text-muted-foreground" aria-live="polite">
+        {count === 0 ? "None selected yet" : `${count} selected`}
+      </p>
+
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4">
+        {AMENITIES.map((amenity) => {
+          const isSelected = formData.amenities.includes(amenity.name);
+          return (
+            <li key={amenity.name}>
+              <button
+                type="button"
+                aria-pressed={isSelected}
                 onClick={() => toggleAmenity(amenity.name)}
                 className={cn(
-                  "relative flex flex-col items-start gap-4 p-5 md:p-6 text-left rounded-2xl border-2 transition-all duration-200 cursor-pointer outline-none focus-visible:ring-0 shadow-none",
+                  "relative flex min-h-28 w-full flex-col items-start justify-between gap-4 rounded-2xl border p-4 text-left transition-[border-color,background-color,box-shadow] duration-150 outline-none focus-visible:ring-[3px] focus-visible:ring-primary/20 md:p-5",
                   isSelected
-                    ? "border-primary border-2 bg-primary-subtle"
-                    : "border-border bg-card hover:border-primary hover:bg-muted",
+                    ? "border-primary bg-primary/[0.04] shadow-[inset_0_0_0_1px_var(--primary)]"
+                    : "border-border bg-card hover:border-foreground/30",
                 )}
-                role="checkbox"
-                aria-checked={isSelected}
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    toggleAmenity(amenity.name);
-                  }
-                }}
               >
-                {getAmenityIcon(
-                  amenity.name,
-                  cn(
-                    "size-8 mb-2",
-                    isSelected ? "text-primary" : "text-foreground",
-                  ),
-                )}
-
-                <div className="space-y-1 mt-0">
+                {getAmenityIcon(amenity.name, "size-7 text-foreground")}
+                <span className="text-base font-medium text-foreground">
+                  {amenity.name}
+                </span>
+                {isSelected && (
                   <span
-                    className={cn(
-                      "font-semibold text-base",
-                      isSelected ? "text-primary" : "text-foreground",
-                    )}
+                    aria-hidden
+                    className="absolute top-3 right-3 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground"
                   >
-                    {amenity.name}
+                    <Check className="size-3" strokeWidth={3} />
                   </span>
-                </div>
-              </Card>
-            );
-          })}
-        </div>
-      </div>
+                )}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 };

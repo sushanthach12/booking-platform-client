@@ -2,6 +2,7 @@
 
 import { ImageUploader } from "@/components/shared";
 import { IBecomeHostPropertyFormData } from "@/domain/entities";
+import { StepHeader } from "./step-header";
 
 interface PhotosStepProps {
   formData: IBecomeHostPropertyFormData;
@@ -10,19 +11,14 @@ interface PhotosStepProps {
   >;
 }
 
+/** Step 5: up to 5 photos; the first becomes the cover. Publishing happens here. */
 export const PhotosStep = ({ formData, setFormData }: PhotosStepProps) => {
   return (
-    <div className="w-full mx-auto flex flex-col animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="mb-8 w-full">
-        <h2 className="text-base md:text-xl lg:text-2xl 3xl:text-3xl font-bold tracking-tight text-foreground mb-2">
-          Add photos of your property
-        </h2>
-        <p className="text-muted-foreground text-sm md:text-md lg:text-md 3xl:text-base">
-          Great photos attract more guests. Add up to{" "}
-          <span className="font-medium text-foreground">5 photos</span> — the
-          first becomes your cover image.
-        </p>
-      </div>
+    <div className="flex w-full flex-col animate-in fade-in slide-in-from-bottom-2 duration-300">
+      <StepHeader
+        title="Add photos of your place"
+        description="Add up to 5 photos. The first is your cover, the photo guests see in search. Tap the star on any photo to make it the cover."
+      />
 
       <ImageUploader
         value={formData.images ?? []}
@@ -34,13 +30,9 @@ export const PhotosStep = ({ formData, setFormData }: PhotosStepProps) => {
         formatHint="JPG, PNG, WEBP"
       />
 
-      <div className="mt-2 flex items-start gap-3 px-4 py-3 text-sm text-muted-foreground">
-        <p>
-          <span className="font-semibold">Tip:</span> Your first photo will be
-          the cover and thumbnail. High-quality, well-lit photos get
-          significantly more bookings.
-        </p>
-      </div>
+      <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+        Bright, landscape shots of each room help guests picture their stay.
+      </p>
     </div>
   );
 };
