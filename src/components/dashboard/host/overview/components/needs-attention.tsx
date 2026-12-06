@@ -24,7 +24,7 @@ export function NeedsAttention({ pendingRequests, drafts }: { pendingRequests: n
           ? "1 booking request is waiting for your reply"
           : `${pendingRequests} booking requests are waiting for your reply`,
       action: "Review",
-      href: "/dashboard/host/reservations",
+      href: "/dashboard/host/reservations?tab=requests",
     });
   }
   if (drafts > 0) {

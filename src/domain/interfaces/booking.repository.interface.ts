@@ -4,6 +4,7 @@ import type {
   BookingResponse,
   CheckoutPreviewParams,
   CheckoutPreviewResponse,
+  HostBookingDecision,
 } from "@/domain/entities";
 
 export interface IBookingRepository {
@@ -21,6 +22,11 @@ export interface IBookingRepository {
     params?: BookingQueryParams,
   ): Promise<{ bookings: unknown[]; total: number }>;
   getBookingDetails(bookingId: string): Promise<unknown | null>;
+  updateHostBookingStatus(
+    bookingId: string,
+    status: HostBookingDecision,
+    reason?: string,
+  ): Promise<void>;
   getBookingStatus(
     bookingId: string,
   ): Promise<{ status: string; paymentStatus: string } | null>;

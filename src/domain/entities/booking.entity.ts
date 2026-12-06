@@ -75,4 +75,9 @@ export interface BookingQueryParams {
   startDate?: string;
   /** Inclusive window end (YYYY-MM-DD). */
   endDate?: string;
+  sortBy?: "createdAt" | "checkInDate" | "checkOutDate";
+  sortOrder?: "asc" | "desc";
 }
+
+/** What a host can do to a booking from the reservations list. */
+export type HostBookingDecision = "accepted" | "declined" | "cancelled";

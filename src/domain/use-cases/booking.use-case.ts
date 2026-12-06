@@ -3,6 +3,7 @@ import type {
   BookingResponse,
   CheckoutPreviewParams,
   CheckoutPreviewResponse,
+  HostBookingDecision,
   PaymentMethod,
 } from "@/domain/entities";
 import type { IBookingRepository } from "@/domain/interfaces";
@@ -61,6 +62,15 @@ export class BookingUseCase {
     params?: BookingQueryParams,
   ): Promise<{ bookings: unknown[]; total: number }> {
     return this.repo.getHostBookings(params);
+  }
+
+  /** Accept, decline or cancel one of the host's bookings. Throws on failure. */
+  async updateHostBookingStatus(
+    bookingId: string,
+    status: HostBookingDecision,
+    reason?: string,
+  ): Promise<void> {
+    return this.repo.updateHostBookingStatus(bookingId, status, reason);
   }
 
   /** Cancel a booking by ID (guest action). */

@@ -5,6 +5,7 @@ import type {
   BookingResponse,
   CheckoutPreviewParams,
   CheckoutPreviewResponse,
+  HostBookingDecision,
 } from "@/domain/entities";
 import type { IBookingRepository } from "@/domain/interfaces";
 import { request, requestVoid } from "@/domain/http";
@@ -114,6 +115,8 @@ export class BookingRepository implements IBookingRepository {
     if (params?.propertyId) q.set("propertyId", params.propertyId);
     if (params?.startDate) q.set("startDate", params.startDate);
     if (params?.endDate) q.set("endDate", params.endDate);
+    if (params?.sortBy) q.set("sortBy", params.sortBy);
+    if (params?.sortOrder) q.set("sortOrder", params.sortOrder);
     const url = `${apiUrl(API_CONSTANTS.ENDPOINTS.BOOKINGS.HOST)}${q.toString() ? `?${q}` : ""}`;
     const json = await request<{
       data: {
@@ -213,6 +216,22 @@ export class BookingRepository implements IBookingRepository {
       fallbackMessage: "Failed to retry payment",
     });
     return json.data;
+  }
+
+  async updateHostBookingStatus(
+    bookingId: string,
+    status: HostBookingDecision,
+    reason?: string,
+  ): Promise<void> {
+    await requestVoid(
+      apiUrl(API_CONSTANTS.ENDPOINTS.BOOKINGS.UPDATE_STATUS(bookingId)),
+      {
+        method: "PATCH",
+        headers: getJsonHeaders(),
+        body: JSON.stringify(reason ? { status, reason } : { status }),
+        fallbackMessage: "Couldn't update the booking",
+      },
+    );
   }
 
   async cancelBooking(bookingId: string, reason?: string): Promise<void> {
