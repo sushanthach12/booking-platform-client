@@ -17,6 +17,8 @@ interface PayoutAccountsManagerProps {
   onAddAccount: () => void;
   onSetPrimary: (accountId: string) => void;
   onRemove: (accountId: string) => void;
+  /** Promote `newPrimaryId`, then remove `oldPrimaryId`. */
+  onReplacePrimaryAndRemove: (newPrimaryId: string, oldPrimaryId: string) => void;
 }
 
 /**
@@ -31,6 +33,7 @@ export function PayoutAccountsManager({
   onAddAccount,
   onSetPrimary,
   onRemove,
+  onReplacePrimaryAndRemove,
 }: PayoutAccountsManagerProps) {
   const [pendingRemoval, setPendingRemoval] = useState<IPayoutAccount | null>(null);
   const sorted = [...accounts].sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary));
@@ -70,10 +73,19 @@ export function PayoutAccountsManager({
 
       <RemoveAccountDialog
         account={pendingRemoval}
+        accounts={accounts}
         onOpenChange={(open) => !open && setPendingRemoval(null)}
         onConfirm={() => {
           if (pendingRemoval) onRemove(pendingRemoval.id);
           setPendingRemoval(null);
+        }}
+        onReplaceAndRemove={(newPrimaryId) => {
+          if (pendingRemoval) onReplacePrimaryAndRemove(newPrimaryId, pendingRemoval.id);
+          setPendingRemoval(null);
+        }}
+        onAddAccount={() => {
+          setPendingRemoval(null);
+          onAddAccount();
         }}
       />
     </div>

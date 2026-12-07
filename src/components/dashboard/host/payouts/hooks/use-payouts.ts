@@ -168,5 +168,50 @@ export function usePayouts() {
     [load],
   );
 
-  return { ...state, reload, requestPayout, setPrimaryAccount, removeAccount };
+  /**
+   * Retire the primary account: promote `newPrimaryId` first, then remove
+   * `oldPrimaryId`. Ordered so the host always has a primary they chose; if
+   * the promotion fails nothing is removed, and if only the removal fails the
+   * host is told the new primary stuck.
+   */
+  const replacePrimaryAndRemove = useCallback(
+    async (newPrimaryId: string, oldPrimaryId: string) => {
+      const name = (id: string) => {
+        const a = state.accounts.find((acc) => acc.id === id);
+        return a ? `${a.bankName} •••• ${a.last4}` : "That account";
+      };
+      setState((prev) => ({ ...prev, mutatingAccountId: oldPrimaryId }));
+      try {
+        try {
+          await getPayoutUseCase().setPrimaryAccount(newPrimaryId);
+        } catch {
+          // Custom message, not the server's: the host needs to know nothing was removed.
+          toastError(undefined, "We couldn't change your primary account, so nothing was removed. Try again.");
+          return;
+        }
+        try {
+          await getPayoutUseCase().removeAccount(oldPrimaryId);
+          toastSuccess(`${name(newPrimaryId)} is now primary, and ${name(oldPrimaryId)} was removed.`);
+        } catch {
+          toastError(
+            undefined,
+            `${name(newPrimaryId)} is now primary, but we couldn't remove ${name(oldPrimaryId)}. Try removing it again.`,
+          );
+        }
+        await load();
+      } finally {
+        setState((prev) => ({ ...prev, mutatingAccountId: null }));
+      }
+    },
+    [load, state.accounts],
+  );
+
+  return {
+    ...state,
+    reload,
+    requestPayout,
+    setPrimaryAccount,
+    removeAccount,
+    replacePrimaryAndRemove,
+  };
 }

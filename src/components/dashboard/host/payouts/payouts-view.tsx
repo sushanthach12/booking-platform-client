@@ -47,6 +47,7 @@ export function PayoutsView() {
     requestPayout,
     setPrimaryAccount,
     removeAccount,
+    replacePrimaryAndRemove,
   } = usePayouts();
   const [addOpen, setAddOpen] = useState(false);
   const [tab, setTab] = useState("overview");
@@ -115,6 +116,7 @@ export function PayoutsView() {
               onAddAccount={openAdd}
               onSetPrimary={setPrimaryAccount}
               onRemove={removeAccount}
+              onReplacePrimaryAndRemove={replacePrimaryAndRemove}
             />
           ) : (
             <PayoutAccountEmpty onAddAccount={openAdd} />
