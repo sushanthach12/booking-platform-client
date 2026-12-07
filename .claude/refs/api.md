@@ -176,7 +176,7 @@ that is a UI label for `inactive`.
 | GET    | `/payouts/accounts`               | —          | —                                                                           |
 | POST   | `/payouts/accounts`               | —          | `{accountType?, accountHolder, bankName?, accountNumber?, ifsc?, upiId?}` → 201 |
 | PATCH  | `/payouts/accounts/:id/primary`   | path       | none                                                                        |
-| DELETE | `/payouts/accounts/:id`           | path       | none → 204                                                                  |
+| DELETE | `/payouts/accounts/:id`           | path       | none → 204; 409 if primary (make another primary first) or payout in flight |
 | POST   | `/payouts/request`                | —          | none → 201                                                                  |
 
 ### Storage & Home
