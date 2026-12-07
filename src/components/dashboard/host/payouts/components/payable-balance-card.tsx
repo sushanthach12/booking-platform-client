@@ -77,7 +77,7 @@ export function PayableBalanceCard({
 
       <Modal open={confirmOpen} onOpenChange={setConfirmOpen} className="max-w-md">
         <Modal.Header>Pay out {formatCurrency(payableNow, currency)}?</Modal.Header>
-        <Modal.Body className="pt-0">
+        <Modal.Body className="pt-0 pb-0">
           <p className="text-[15px] leading-relaxed text-muted-foreground">
             We&apos;ll send it to{" "}
             <span className="font-medium text-foreground">
@@ -86,11 +86,15 @@ export function PayableBalanceCard({
             . Once it&apos;s sent, it can&apos;t be cancelled.
           </p>
         </Modal.Body>
-        <Modal.Footer>
-          <Button variant="outline" className="h-11 rounded-xl px-5" onClick={() => setConfirmOpen(false)}>
+        <Modal.Footer className="flex-col-reverse gap-2 border-t-0 pt-6 pb-6 sm:flex-row">
+          <Button
+            variant="outline"
+            className="h-11 w-full rounded-xl px-5 sm:w-auto"
+            onClick={() => setConfirmOpen(false)}
+          >
             Cancel
           </Button>
-          <Button className={GUEST_PRIMARY_BUTTON_CLASS} onClick={confirmPayout}>
+          <Button className={`${GUEST_PRIMARY_BUTTON_CLASS} w-full sm:w-auto`} onClick={confirmPayout}>
             Pay out
           </Button>
         </Modal.Footer>
