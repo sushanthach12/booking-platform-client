@@ -5,6 +5,7 @@ import { Modal } from "@/components/shared/modal";
 import { Button } from "@/components/ui/button";
 import { getPayoutUseCase } from "@/domain/di";
 import { toastSuccess } from "@/lib/utils/toast";
+import { Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAddPayoutMethod } from "../hooks/use-add-payout-method";
 import { WizardSteps } from "./wizard-steps";
@@ -74,7 +75,9 @@ export function AddPayoutMethodModal({
       onOpenChange(false);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "We couldn't add this account. Check the details and try again.",
+        err instanceof Error
+          ? err.message
+          : "We couldn't add this account. Check the details and try again.",
       );
     } finally {
       setSubmitting(false);
@@ -85,47 +88,75 @@ export function AddPayoutMethodModal({
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      className="max-h-[90vh] max-w-lg"
+      className="max-w-lg"
+      description="Add the Indian bank account your payouts should go to."
     >
-      <Modal.Header className="shrink-0 pb-0">
-        {isLastStep ? "Check your details" : "Add a bank account"}
-      </Modal.Header>
-      <p className="shrink-0 px-6 pt-1 text-sm text-muted-foreground">
-        {isLastStep
-          ? "Payouts go to this account once your bank confirms it."
-          : "The Indian bank account your earnings should be paid into."}
-      </p>
-
-      {/* Scrollable body so a tall step never forces the modal to full height. */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-5">
-        <WizardSteps step={step} form={form} setField={setField} />
+      <div className="shrink-0 px-6 pt-6 pr-16">
+        <Modal.Header className="p-0">
+          {isLastStep ? "Check your details" : "Add a bank account"}
+        </Modal.Header>
+        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+          {isLastStep
+            ? "We'll verify this account with your bank. Payouts can go to it once that's done."
+            : "The Indian bank account your earnings are paid into, by bank transfer in INR."}
+        </p>
+        <div
+          className="mt-5 grid grid-cols-2 gap-1.5"
+          role="progressbar"
+          aria-label={`Step ${isLastStep ? 2 : 1} of 2`}
+          aria-valuemin={1}
+          aria-valuemax={2}
+          aria-valuenow={isLastStep ? 2 : 1}
+        >
+          <span className="h-1 rounded-full bg-primary" />
+          <span
+            className={`h-1 rounded-full transition-colors duration-300 ${isLastStep ? "bg-primary" : "bg-border"}`}
+          />
+        </div>
       </div>
 
-      {error && (
-        <p className="shrink-0 px-6 pt-3 text-sm text-destructive" role="alert">
-          {error}
-        </p>
-      )}
-
-      <div className="flex shrink-0 gap-3 border-t border-border px-6 py-4">
-        {!isFirstStep && (
-          <Button
-            variant="outline"
-            className="h-11 flex-1 rounded-xl"
-            onClick={back}
-            disabled={submitting}
+      {/* Scrollable body so a tall step never forces the modal past the viewport. */}
+      <Modal.Body className="pt-6">
+        <WizardSteps
+          step={step}
+          form={form}
+          setField={setField}
+          onEdit={back}
+        />
+        {error && (
+          <p
+            className="mt-5 rounded-xl bg-red-50 px-3.5 py-3 text-sm text-red-700"
+            role="alert"
           >
-            Back
-          </Button>
+            {error}
+          </p>
         )}
+      </Modal.Body>
+
+      <Modal.Footer className="flex-col-reverse gap-2 sm:flex-row">
         <Button
-          className={`${GUEST_PRIMARY_BUTTON_CLASS} flex-1`}
+          variant="outline"
+          className="h-11 w-full rounded-xl px-5 sm:w-auto"
+          onClick={isFirstStep ? () => onOpenChange(false) : back}
+          disabled={submitting}
+        >
+          {isFirstStep ? "Cancel" : "Back"}
+        </Button>
+        <Button
+          className={`${GUEST_PRIMARY_BUTTON_CLASS} w-full sm:w-auto`}
           onClick={handlePrimary}
           disabled={!isStepValid || submitting}
         >
-          {isLastStep ? (submitting ? "Adding account…" : "Add account") : "Review details"}
+          {submitting && (
+            <Loader2 className="size-4 animate-spin" aria-hidden />
+          )}
+          {isLastStep
+            ? submitting
+              ? "Adding account…"
+              : "Add account"
+            : "Review details"}
         </Button>
-      </div>
+      </Modal.Footer>
     </Modal>
   );
 }
