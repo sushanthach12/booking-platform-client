@@ -58,10 +58,11 @@ export function HostListingsTab({
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {drafts.map((listing) => (
+            {drafts.map((listing, i) => (
               <HostPropertyCard
                 key={listing.id}
                 listing={listing}
+                eager={i < 3}
                 onViewBookings={onViewBookings}
               />
             ))}
@@ -83,10 +84,11 @@ export function HostListingsTab({
             </div>
           )}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {active.map((listing) => (
+            {active.map((listing, i) => (
               <HostPropertyCard
                 key={listing.id}
                 listing={listing}
+                eager={drafts.length === 0 && i < 3}
                 onViewBookings={onViewBookings}
               />
             ))}

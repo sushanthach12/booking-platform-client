@@ -7,6 +7,9 @@ export const GUEST_PAGE_CLASS = "flex w-full flex-1 flex-col px-5 py-8 sm:px-8 l
 export const GUEST_CARD_GRID_CLASS =
   "grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 xl:grid-cols-3 min-[1680px]:grid-cols-4";
 
+/** Cards in the first row at the widest (4-column) grid — loaded eagerly for LCP. */
+export const GUEST_CARD_FIRST_ROW = 4;
+
 /** Page title with an optional one-line summary under it and actions on the right. */
 export function GuestPageHeader({
   title,

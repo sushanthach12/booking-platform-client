@@ -157,7 +157,7 @@ export function BookingsTab({
             ? Array.from({ length: limit }).map((_, i) => (
                 <BookingCardSkeleton key={i} />
               ))
-            : bookings.map((b) => <BookingCard key={b.id} booking={b} />)}
+            : bookings.map((b, i) => <BookingCard key={b.id} booking={b} eager={i < 2} />)}
         </div>
       </div>
 

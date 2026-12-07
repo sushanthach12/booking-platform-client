@@ -11,6 +11,8 @@ import Link from "next/link";
 interface HostPropertyCardProps {
   listing: HostListingSummary;
   onViewBookings: (id: string) => void;
+  /** Load the image eagerly at high priority — set for cards in the first visible row. */
+  eager?: boolean;
 }
 
 const STATUS_COLORS: Record<string, string> = {
@@ -24,6 +26,7 @@ const STATUS_COLORS: Record<string, string> = {
 export function HostPropertyCard({
   listing,
   onViewBookings,
+  eager = false,
 }: HostPropertyCardProps) {
   const statusClass = listing.status
     ? (STATUS_COLORS[listing.status] ??
@@ -40,6 +43,8 @@ export function HostPropertyCard({
             alt={listing.title}
             fill
             sizes="(max-width: 768px) 100vw, 33vw"
+            loading={eager ? "eager" : "lazy"}
+            fetchPriority={eager ? "high" : undefined}
             className="object-cover group-hover:scale-105 transition-transform duration-500"
           />
         ) : (

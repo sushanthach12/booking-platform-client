@@ -103,6 +103,7 @@ export function BookingSummaryCard({
             alt=""
             fill
             sizes="112px"
+            loading="eager"
             className="object-cover"
           />
         </div>

@@ -15,8 +15,11 @@ export function WishlistCard({
   item,
   removing,
   onRemove,
+  eager = false,
 }: {
   item: WishlistItem;
+  /** Load the image eagerly at high priority — set for cards in the first visible row. */
+  eager?: boolean;
   removing: boolean;
   onRemove: (propertyId: string) => void;
 }) {
@@ -30,6 +33,7 @@ export function WishlistCard({
         <PropertyThumb
           src={property?.coverImage}
           alt=""
+          eager={eager}
           sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, (max-width: 1680px) 33vw, 25vw"
           className="transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
         />

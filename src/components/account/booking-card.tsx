@@ -42,9 +42,11 @@ const STATUS_CONFIG = {
 
 interface BookingCardProps {
   booking: GuestBooking;
+  /** Load the image eagerly at high priority — set for the first visible cards. */
+  eager?: boolean;
 }
 
-export function BookingCard({ booking }: BookingCardProps) {
+export function BookingCard({ booking, eager = false }: BookingCardProps) {
   const nights = differenceInDays(
     parseISO(booking.checkOut),
     parseISO(booking.checkIn),
@@ -64,6 +66,8 @@ export function BookingCard({ booking }: BookingCardProps) {
           alt={booking.propertyName}
           fill
           sizes="160px"
+          loading={eager ? "eager" : "lazy"}
+          fetchPriority={eager ? "high" : undefined}
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
         />
         <div className="absolute inset-0 bg-linear-to-r from-transparent to-black/10 pointer-events-none" />

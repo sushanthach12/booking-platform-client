@@ -124,7 +124,8 @@ export function PhotoLightbox({
                     fill
                     sizes="100vw"
                     draggable={false}
-                    priority={i === current}
+                    loading="eager"
+                    fetchPriority={i === current ? "high" : "low"}
                     className={cn(
                       "object-contain transition-opacity duration-200 ease-out motion-reduce:transition-none",
                       i === current

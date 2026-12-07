@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  GUEST_CARD_FIRST_ROW,
   GUEST_CARD_GRID_CLASS,
   GUEST_PAGE_CLASS,
   GUEST_PRIMARY_BUTTON_CLASS,
@@ -130,7 +131,7 @@ export function ListingsGridView() {
       <ul className={GUEST_CARD_GRID_CLASS}>
         {listings.map((listing, i) => (
           <li key={listing.id}>
-            <ListingCard listing={listing} eager={i < 3} />
+            <ListingCard listing={listing} eager={i < GUEST_CARD_FIRST_ROW} />
           </li>
         ))}
       </ul>

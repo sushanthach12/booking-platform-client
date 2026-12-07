@@ -15,6 +15,7 @@ import Link from "next/link";
 import { useRef } from "react";
 import { BookingListCard, BookingListCardSkeleton } from "./booking-list-card";
 import {
+  GUEST_CARD_FIRST_ROW,
   GUEST_CARD_GRID_CLASS,
   GUEST_PAGE_CLASS,
   GUEST_PRIMARY_BUTTON_CLASS,
@@ -103,8 +104,8 @@ export function BookingsView() {
     content = (
       <>
         <div className={GUEST_CARD_GRID_CLASS}>
-          {bookings.map((b) => (
-            <BookingListCard key={b.id} booking={b} />
+          {bookings.map((b, i) => (
+            <BookingListCard key={b.id} booking={b} eager={i < GUEST_CARD_FIRST_ROW} />
           ))}
         </div>
         {pagination && pagination.total > BOOKINGS_PAGE_SIZES[0] && (

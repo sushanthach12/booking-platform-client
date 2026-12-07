@@ -86,6 +86,7 @@ function DestinationTile({ tile }: { tile: Tile }) {
             fill
             className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
             sizes={`(max-width: 640px) 50vw, ${Math.round((tile.span.col / 12) * 1440)}px`}
+            loading={tile.lead ? "eager" : "lazy"}
           />
           <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/25 to-transparent" />
         </>

@@ -32,7 +32,14 @@ function plural(n: number, word: string) {
  * listing cards (frame 22px = image 16px + 6px padding), with the stay's
  * dates and the all-in total as the primary information.
  */
-export function BookingListCard({ booking }: { booking: GuestBooking }) {
+export function BookingListCard({
+  booking,
+  eager = false,
+}: {
+  booking: GuestBooking;
+  /** Load the image eagerly at high priority — set for cards in the first visible row. */
+  eager?: boolean;
+}) {
   const checkIn = parseDate(booking.checkIn);
   const checkOut = parseDate(booking.checkOut);
   const nights = checkIn && checkOut ? differenceInCalendarDays(checkOut, checkIn) : null;
@@ -45,6 +52,7 @@ export function BookingListCard({ booking }: { booking: GuestBooking }) {
         <PropertyThumb
           src={booking.coverImage}
           alt=""
+          eager={eager}
           sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
           className={cn(
             "transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none",

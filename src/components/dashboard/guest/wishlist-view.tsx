@@ -7,6 +7,7 @@ import { CloudOff, Heart } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import {
+  GUEST_CARD_FIRST_ROW,
   GUEST_CARD_GRID_CLASS,
   GUEST_PAGE_CLASS,
   GUEST_PRIMARY_BUTTON_CLASS,
@@ -74,10 +75,11 @@ export function WishlistView() {
   } else {
     content = (
       <div className={GUEST_CARD_GRID_CLASS}>
-        {items.map((item) => (
+        {items.map((item, i) => (
           <WishlistCard
             key={item.propertyId}
             item={item}
+            eager={i < GUEST_CARD_FIRST_ROW}
             removing={removingId === item.propertyId}
             onRemove={handleRemove}
           />
