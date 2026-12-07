@@ -38,7 +38,8 @@ export function PayableBalanceCard({
     note =
       accounts.length === 0
         ? "Add a bank account to pay out."
-        : "Pay out unlocks once your bank account is verified.";
+        : // Defensive: the API stores only verified accounts, so this is legacy rows only.
+          "None of your accounts can receive payouts. Add a bank account to pay out.";
   } else if (payableNow <= 0) {
     note = "Nothing to pay out yet. Earnings land here after your guests check in.";
   } else if (belowThreshold) {

@@ -14,7 +14,7 @@ const POINTS: { icon: LucideIcon; title: string; body: string }[] = [
   {
     icon: ShieldCheck,
     title: "Checked with your bank",
-    body: "New accounts are verified with your bank first. This usually takes a few minutes.",
+    body: "We check new accounts with your bank as you add them. If a payout ever bounces, the money comes back to your balance.",
   },
   {
     icon: Landmark,

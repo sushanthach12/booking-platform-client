@@ -104,7 +104,7 @@ export function PayoutsView() {
 
           <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
             <EarningsChart earnings={earnings} />
-            <PayoutHistory payouts={payouts} />
+            <PayoutHistory payouts={payouts} onCheckAccount={() => setTab("accounts")} />
           </div>
         </TabsContent>
 

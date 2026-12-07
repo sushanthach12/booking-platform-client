@@ -98,7 +98,7 @@ export function PrimaryRemoval({ account, accounts, onCancel, onReplaceAndRemove
       <Modal.Body className="pt-0 pb-0">
         <p className="text-[15px] leading-relaxed text-muted-foreground">
           {others.length === 0
-            ? `${label(account)} is the only account your payouts can go to. Add a new bank account, make it primary once it's verified, then remove this one.`
+            ? `${label(account)} is the only account your payouts can go to. Add a new bank account, make it primary, then remove this one.`
             : waiting.length > 0
               ? `Payouts can only go to a verified account. Once ${waiting.map(label).join(" or ")} is verified, usually within a few minutes, make it primary and then remove this one.`
               : "Payouts can only go to a verified account, and none of your other accounts could be verified. Add a new bank account, make it primary once it's verified, then remove this one."}

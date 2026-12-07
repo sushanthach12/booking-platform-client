@@ -20,6 +20,12 @@ export interface IPayout {
   bookingCount?: number;
   /** Masked account the funds were deposited to, e.g. "4521". */
   accountLast4?: string;
+  /** Raw Cashfree status code, e.g. "INVALID_BENE_ACCOUNT_OR_IFSC". */
+  cashfreeStatus?: string | null;
+  /** Server-side failure text when `status === "failed"`; not host-facing as is. */
+  failureReason?: string | null;
+  /** Bank reference (UTR) once paid, for matching against the bank statement. */
+  transferUtr?: string | null;
 }
 
 export interface IPayoutAccount {

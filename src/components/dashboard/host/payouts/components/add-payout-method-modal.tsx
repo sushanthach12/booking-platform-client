@@ -24,8 +24,9 @@ interface AddPayoutMethodModalProps {
  * the shared {@link Modal} primitive.
  *
  * On the final step the bank details are persisted via
- * {@link getPayoutUseCase}; on success the parent is notified to refetch and
- * the modal closes. The re-entered account number is UI-only and never sent.
+ * {@link getPayoutUseCase}. The backend registers the beneficiary with
+ * Cashfree inside that request (422 if rejected), so a successful add is
+ * immediately usable; the parent is notified to refetch and the modal closes. The re-entered account number is UI-only and never sent.
  */
 export function AddPayoutMethodModal({
   open,
@@ -70,7 +71,7 @@ export function AddPayoutMethodModal({
         accountNumber: form.accountNumber.trim(),
         ifsc: form.ifsc.trim().toUpperCase(),
       });
-      toastSuccess("Bank account added. We're verifying it now.");
+      toastSuccess("Bank account added. Payouts can go to it now.");
       onAdded?.();
       onOpenChange(false);
     } catch (err) {
@@ -97,7 +98,7 @@ export function AddPayoutMethodModal({
         </Modal.Header>
         <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
           {isLastStep
-            ? "We'll verify this account with your bank. Payouts can go to it once that's done."
+            ? "We'll check these details with your bank when you add the account. It only takes a moment."
             : "The Indian bank account your earnings are paid into, by bank transfer in INR."}
         </p>
         <div
@@ -152,7 +153,7 @@ export function AddPayoutMethodModal({
           )}
           {isLastStep
             ? submitting
-              ? "Adding account…"
+              ? "Checking with your bank…"
               : "Add account"
             : "Review details"}
         </Button>
