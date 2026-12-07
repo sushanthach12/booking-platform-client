@@ -72,7 +72,7 @@ export class PayoutRepository implements IPayoutRepository {
         method: "POST",
         headers: getJsonHeaders(),
         body: JSON.stringify(input),
-        fallbackMessage: "Failed to add payout account",
+        fallbackMessage: "We couldn't add this account, and your details weren't saved. Please try again.",
       },
     );
     return json.data;
