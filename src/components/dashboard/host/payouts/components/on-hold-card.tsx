@@ -1,75 +1,62 @@
-"use client";
-
-import { Card, CardContent } from "@/components/ui/card";
 import type { IPayoutBalance } from "@/domain/interfaces";
 import { formatCurrency } from "@/lib/utils/currency";
-import { Clock, TrendingUp } from "lucide-react";
-
-interface OnHoldCardProps {
-  balance: IPayoutBalance;
-}
+import { CalendarClock, Hourglass, type LucideIcon } from "lucide-react";
 
 interface OnHoldRowProps {
-  icon: React.ReactNode;
+  icon: LucideIcon;
   label: string;
   description: string;
   amount: string;
 }
 
-function OnHoldRow({ icon, label, description, amount }: OnHoldRowProps) {
+function OnHoldRow({ icon: Icon, label, description, amount }: OnHoldRowProps) {
   return (
-    <div className="flex items-start gap-3">
-      <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
-        {icon}
-      </div>
+    <li className="flex items-start gap-3">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-background-muted text-foreground">
+        <Icon className="size-4" strokeWidth={1.75} aria-hidden />
+      </span>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center justify-between gap-3">
-          <p className="font-medium text-slate-900">{label}</p>
-          <p className="font-semibold text-slate-900">{amount}</p>
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="text-[15px] font-medium text-foreground">{label}</p>
+          <p className="text-[15px] font-medium text-foreground tabular-nums">{amount}</p>
         </div>
-        <p className="mt-0.5 text-xs text-slate-400">{description}</p>
+        <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">{description}</p>
       </div>
-    </div>
+    </li>
   );
 }
 
 /**
- * The host's "money coming in" view: incoming earnings that aren't payable yet,
- * split into upcoming (stay not finished) and clearing (completed, in the grace
- * window). Intentionally not a "wallet" — just earnings moving through states.
+ * Earnings on their way but not payable yet: upcoming (the stay hasn't
+ * finished) and clearing (the stay is done, waiting out the hold period).
  */
-export function OnHoldCard({ balance }: OnHoldCardProps) {
+export function OnHoldCard({ balance }: { balance: IPayoutBalance }) {
   const { onHold, currency } = balance;
   const total = onHold.upcoming + onHold.clearing;
 
   return (
-    <Card className="rounded-2xl border-slate-100 shadow-none">
-      <CardContent className="p-6">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 className="font-bold text-slate-900">On hold</h2>
-          <p className="text-2xl font-bold tracking-tight text-slate-900">
-            {formatCurrency(total, currency)}
-          </p>
-        </div>
-        <p className="mt-0.5 text-sm text-slate-500">
-          Earnings on their way to payable.
+    <div className="flex min-w-0 flex-col rounded-[16px] bg-card p-5 sm:p-6">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-sm text-muted-foreground">On hold</p>
+        <p className="font-display text-2xl font-medium leading-none tracking-[-0.02em] text-foreground tabular-nums">
+          {formatCurrency(total, currency)}
         </p>
+      </div>
 
-        <div className="mt-5 space-y-4">
-          <OnHoldRow
-            icon={<TrendingUp className="size-4" />}
-            label="Upcoming"
-            description="From confirmed bookings, stay not finished yet."
-            amount={formatCurrency(onHold.upcoming, currency)}
-          />
-          <OnHoldRow
-            icon={<Clock className="size-4" />}
-            label="Clearing"
-            description="Stay completed — releasing after the grace window."
-            amount={formatCurrency(onHold.clearing, currency)}
-          />
-        </div>
-      </CardContent>
-    </Card>
+      <ul className="mt-5 space-y-4">
+        <OnHoldRow
+          icon={CalendarClock}
+          label="Upcoming"
+          description="Confirmed bookings where the stay hasn't finished."
+          amount={formatCurrency(onHold.upcoming, currency)}
+        />
+        <OnHoldRow
+          icon={Hourglass}
+          label="Clearing"
+          description="Finished stays, payable once the hold period ends."
+          amount={formatCurrency(onHold.clearing, currency)}
+        />
+      </ul>
+    </div>
   );
 }

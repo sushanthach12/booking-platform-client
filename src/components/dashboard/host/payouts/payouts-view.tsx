@@ -1,12 +1,20 @@
 "use client";
 
-import { PathBreadcrumb } from "@/components/shared/path-breadcrumb";
+import {
+  GUEST_PAGE_CLASS,
+  GuestEmptyState,
+  GuestPageHeader,
+  LINE_TAB_TRIGGER_CLASS,
+  TabCount,
+} from "@/components/dashboard/guest/guest-page-parts";
+import { SidebarToggle } from "@/components/dashboard/sidebar-toggle";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CloudOff } from "lucide-react";
 import { useState } from "react";
 import { AddPayoutMethodModal } from "./components/add-payout-method-modal";
+import { BalanceBand } from "./components/balance-band";
 import { EarningsChart } from "./components/earnings-chart";
-import { OnHoldCard } from "./components/on-hold-card";
-import { PayableBalanceCard } from "./components/payable-balance-card";
 import { PayoutAccountEmpty } from "./components/payout-account-empty";
 import { PayoutAccountsManager } from "./components/payout-accounts-manager";
 import { PayoutHistory } from "./components/payout-history";
@@ -15,11 +23,11 @@ import { PayoutsSkeleton } from "./components/payouts-skeleton";
 import { usePayouts } from "./hooks/use-payouts";
 
 /**
- * Host payouts dashboard, split into two tabs:
- * - **Overview** — payable balance + Pay out action, on-hold earnings, headline
- *   metrics, earnings chart, and payout history. When no account is linked yet,
- *   an onboarding CTA leads the host into the add-account flow.
- * - **Accounts** — manage linked payout accounts (switch primary / remove / add).
+ * Host payouts, split into two tabs:
+ * - **Overview**: what can be paid out now and the Pay out action, earnings on
+ *   hold, headline totals, the earnings chart and payout history. With no
+ *   account linked, a prompt to add one leads the page.
+ * - **Accounts**: linked bank accounts (switch primary, remove, add).
  *
  * Data and account mutations are owned by {@link usePayouts}.
  */
@@ -32,6 +40,7 @@ export function PayoutsView() {
     balance,
     payouts,
     loading,
+    error,
     requesting,
     mutatingAccountId,
     reload,
@@ -42,77 +51,93 @@ export function PayoutsView() {
   const [addOpen, setAddOpen] = useState(false);
   const [tab, setTab] = useState("overview");
 
-  if (loading) {
-    return <PayoutsSkeleton />;
-  }
-
   const hasAccounts = accounts.length > 0;
+  const primary = accounts.find((a) => a.isPrimary);
+  const summaryLine = primary
+    ? `Payouts go to ${primary.bankName} •••• ${primary.last4}`
+    : "Earnings are released after your guest checks in, then paid to your bank in INR.";
+  const openAdd = () => setAddOpen(true);
 
-  return (
-    <div className="flex flex-1 flex-col bg-slate-50">
-      <div className="w-full space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-        <PathBreadcrumb items={[{ label: "Payouts" }]} />
-
-        <Tabs value={tab} onValueChange={setTab} className="space-y-6">
-          <TabsList className="h-auto w-fit gap-1 rounded-xl bg-slate-100 p-1">
-            <TabsTrigger
-              value="overview"
-              className="rounded-lg px-3.5 py-1.5 text-slate-500 hover:text-slate-700 data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm"
-            >
+  let body: React.ReactNode;
+  if (loading) {
+    body = <PayoutsSkeleton />;
+  } else if (error) {
+    body = (
+      <GuestEmptyState
+        icon={CloudOff}
+        title="We couldn't load your payouts"
+        description="The connection may have dropped. Your earnings and bank details are safe."
+        action={
+          <Button variant="outline" className="h-11 rounded-xl px-5" onClick={reload}>
+            Try again
+          </Button>
+        }
+      />
+    );
+  } else {
+    body = (
+      <Tabs value={tab} onValueChange={setTab}>
+        <div className="border-b border-border">
+          <TabsList variant="line" className="h-auto gap-6 p-0">
+            <TabsTrigger value="overview" className={LINE_TAB_TRIGGER_CLASS}>
               Overview
             </TabsTrigger>
-            <TabsTrigger
-              value="accounts"
-              className="rounded-lg px-3.5 py-1.5 text-slate-500 hover:text-slate-700 data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm"
-            >
-              Accounts{hasAccounts ? ` (${accounts.length})` : ""}
+            <TabsTrigger value="accounts" className={LINE_TAB_TRIGGER_CLASS}>
+              Accounts
+              {hasAccounts && <TabCount value={accounts.length} />}
             </TabsTrigger>
           </TabsList>
+        </div>
 
-          <TabsContent value="overview" className="space-y-6">
-            {!hasAccounts && (
-              <PayoutAccountEmpty onAddAccount={() => setAddOpen(true)} />
-            )}
+        <TabsContent value="overview" className="mt-8 space-y-10">
+          {!hasAccounts && <PayoutAccountEmpty onAddAccount={openAdd} compact />}
 
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-              <PayableBalanceCard
-                balance={balance}
-                accounts={accounts}
-                requesting={requesting}
-                onRequestPayout={requestPayout}
-              />
-              <OnHoldCard balance={balance} />
-            </div>
+          <BalanceBand
+            balance={balance}
+            accounts={accounts}
+            requesting={requesting}
+            onRequestPayout={requestPayout}
+          />
 
-            <PayoutStats summary={summary} upcoming={upcoming} />
+          <PayoutStats summary={summary} upcoming={upcoming} />
 
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr]">
-              <EarningsChart earnings={earnings} />
-              <PayoutHistory payouts={payouts} />
-            </div>
-          </TabsContent>
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
+            <EarningsChart earnings={earnings} />
+            <PayoutHistory payouts={payouts} />
+          </div>
+        </TabsContent>
 
-          <TabsContent value="accounts">
-            {hasAccounts ? (
-              <PayoutAccountsManager
-                accounts={accounts}
-                mutatingAccountId={mutatingAccountId}
-                onAddAccount={() => setAddOpen(true)}
-                onSetPrimary={setPrimaryAccount}
-                onRemove={removeAccount}
-              />
-            ) : (
-              <PayoutAccountEmpty onAddAccount={() => setAddOpen(true)} />
-            )}
-          </TabsContent>
-        </Tabs>
+        <TabsContent value="accounts" className="mt-8">
+          {hasAccounts ? (
+            <PayoutAccountsManager
+              accounts={accounts}
+              mutatingAccountId={mutatingAccountId}
+              onAddAccount={openAdd}
+              onSetPrimary={setPrimaryAccount}
+              onRemove={removeAccount}
+            />
+          ) : (
+            <PayoutAccountEmpty onAddAccount={openAdd} />
+          )}
+        </TabsContent>
+      </Tabs>
+    );
+  }
+
+  return (
+    <div className={GUEST_PAGE_CLASS}>
+      <div className="flex items-start gap-3">
+        <SidebarToggle className="mt-1 -ml-2" />
+        <div className="min-w-0 flex-1">
+          <GuestPageHeader
+            title="Payouts"
+            summary={loading || error ? undefined : summaryLine}
+          />
+        </div>
       </div>
+      <div className="mt-8">{body}</div>
 
-      <AddPayoutMethodModal
-        open={addOpen}
-        onOpenChange={setAddOpen}
-        onAdded={reload}
-      />
+      <AddPayoutMethodModal open={addOpen} onOpenChange={setAddOpen} onAdded={reload} />
     </div>
   );
 }

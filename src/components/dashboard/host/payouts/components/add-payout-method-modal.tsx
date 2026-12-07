@@ -1,5 +1,6 @@
 "use client";
 
+import { GUEST_PRIMARY_BUTTON_CLASS } from "@/components/dashboard/guest/guest-page-parts";
 import { Modal } from "@/components/shared/modal";
 import { Button } from "@/components/ui/button";
 import { getPayoutUseCase } from "@/domain/di";
@@ -68,12 +69,12 @@ export function AddPayoutMethodModal({
         accountNumber: form.accountNumber.trim(),
         ifsc: form.ifsc.trim().toUpperCase(),
       });
-      toastSuccess("Payout account added.");
+      toastSuccess("Bank account added. We're verifying it now.");
       onAdded?.();
       onOpenChange(false);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Failed to add payout account",
+        err instanceof Error ? err.message : "We couldn't add this account. Check the details and try again.",
       );
     } finally {
       setSubmitting(false);
@@ -86,11 +87,13 @@ export function AddPayoutMethodModal({
       onOpenChange={onOpenChange}
       className="max-h-[90vh] max-w-lg"
     >
-      <Modal.Header className="shrink-0 pb-0 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-slate-900">
-        Add payout method
+      <Modal.Header className="shrink-0 pb-0">
+        {isLastStep ? "Check your details" : "Add a bank account"}
       </Modal.Header>
-      <p className="shrink-0 px-6 pt-1 text-sm text-slate-500">
-        Securely connect the Indian bank account you want to be paid into
+      <p className="shrink-0 px-6 pt-1 text-sm text-muted-foreground">
+        {isLastStep
+          ? "Payouts go to this account once your bank confirms it."
+          : "The Indian bank account your earnings should be paid into."}
       </p>
 
       {/* Scrollable body so a tall step never forces the modal to full height. */}
@@ -99,16 +102,16 @@ export function AddPayoutMethodModal({
       </div>
 
       {error && (
-        <p className="shrink-0 px-6 pt-3 text-sm text-red-600" role="alert">
+        <p className="shrink-0 px-6 pt-3 text-sm text-destructive" role="alert">
           {error}
         </p>
       )}
 
-      <div className="flex shrink-0 gap-3 border-t border-slate-100 px-6 py-4">
+      <div className="flex shrink-0 gap-3 border-t border-border px-6 py-4">
         {!isFirstStep && (
           <Button
             variant="outline"
-            className="flex-1"
+            className="h-11 flex-1 rounded-xl"
             onClick={back}
             disabled={submitting}
           >
@@ -116,11 +119,11 @@ export function AddPayoutMethodModal({
           </Button>
         )}
         <Button
-          className="flex-1"
+          className={`${GUEST_PRIMARY_BUTTON_CLASS} flex-1`}
           onClick={handlePrimary}
           disabled={!isStepValid || submitting}
         >
-          {isLastStep ? (submitting ? "Adding…" : "Add account") : "Continue"}
+          {isLastStep ? (submitting ? "Adding account…" : "Add account") : "Review details"}
         </Button>
       </div>
     </Modal>

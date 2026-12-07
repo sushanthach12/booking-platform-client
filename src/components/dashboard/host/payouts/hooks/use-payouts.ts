@@ -45,6 +45,8 @@ interface PayoutsState {
   payouts: IPayout[];
   total: number;
   loading: boolean;
+  /** True when the last load failed; the view shows a retry state instead of zeros. */
+  error: boolean;
   requesting: boolean;
   /** Id of the account currently being mutated (set-primary / remove), if any. */
   mutatingAccountId: string | null;
@@ -66,12 +68,13 @@ export function usePayouts() {
     payouts: [],
     total: 0,
     loading: true,
+    error: false,
     requesting: false,
     mutatingAccountId: null,
   });
 
   const load = useCallback(async (signal?: { cancelled: boolean }) => {
-    setState((prev) => ({ ...prev, loading: true }));
+    setState((prev) => ({ ...prev, loading: true, error: false }));
     try {
       const useCase = getPayoutUseCase();
       const [accounts, summary, upcoming, earnings, balance, history] =
@@ -99,8 +102,8 @@ export function usePayouts() {
       }));
     } catch (err) {
       if (signal?.cancelled) return;
-      setState((prev) => ({ ...prev, loading: false }));
-      toastError(err, "Failed to load payouts");
+      setState((prev) => ({ ...prev, loading: false, error: true }));
+      toastError(err, "We couldn't load your payouts");
     }
   }, []);
 
@@ -122,10 +125,10 @@ export function usePayouts() {
     setState((prev) => ({ ...prev, requesting: true }));
     try {
       await getPayoutUseCase().requestPayout();
-      toastSuccess("Payout requested. It's on its way to your account.");
+      toastSuccess("Payout requested. We'll send it to your primary account.");
       await load();
     } catch (err) {
-      toastError(err, "Failed to request payout");
+      toastError(err, "We couldn't start the payout. Try again.");
     } finally {
       setState((prev) => ({ ...prev, requesting: false }));
     }
@@ -137,10 +140,10 @@ export function usePayouts() {
       setState((prev) => ({ ...prev, mutatingAccountId: accountId }));
       try {
         await getPayoutUseCase().setPrimaryAccount(accountId);
-        toastSuccess("Primary payout account updated.");
+        toastSuccess("Primary account updated.");
         await load();
       } catch (err) {
-        toastError(err, "Failed to update primary account");
+        toastError(err, "We couldn't change your primary account. Try again.");
       } finally {
         setState((prev) => ({ ...prev, mutatingAccountId: null }));
       }
@@ -154,10 +157,10 @@ export function usePayouts() {
       setState((prev) => ({ ...prev, mutatingAccountId: accountId }));
       try {
         await getPayoutUseCase().removeAccount(accountId);
-        toastSuccess("Payout account removed.");
+        toastSuccess("Account removed.");
         await load();
       } catch (err) {
-        toastError(err, "Failed to remove payout account");
+        toastError(err, "We couldn't remove that account. Try again.");
       } finally {
         setState((prev) => ({ ...prev, mutatingAccountId: null }));
       }

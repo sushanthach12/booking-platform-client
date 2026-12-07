@@ -3,7 +3,6 @@
 import { Modal } from "@/components/shared/modal";
 import { Button } from "@/components/ui/button";
 import type { IPayoutAccount } from "@/domain/interfaces";
-import { AlertTriangle } from "lucide-react";
 
 interface RemoveAccountDialogProps {
   /** The account pending removal, or `null` when the dialog is closed. */
@@ -13,47 +12,30 @@ interface RemoveAccountDialogProps {
 }
 
 /**
- * Confirmation step before removing a payout account. Removal is blocked by the
- * API while a payout to the account is still in flight, so the destructive
- * action here is safe to confirm without further checks.
+ * Confirmation before removing a payout account. The API refuses removal while
+ * a payout to the account is still in flight, so confirming here is safe.
  */
-export function RemoveAccountDialog({
-  account,
-  onOpenChange,
-  onConfirm,
-}: RemoveAccountDialogProps) {
+export function RemoveAccountDialog({ account, onOpenChange, onConfirm }: RemoveAccountDialogProps) {
   return (
     <Modal open={account !== null} onOpenChange={onOpenChange} className="max-w-md">
-      <Modal.Header className="[&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-slate-900">
-        Remove payout account
+      <Modal.Header>
+        Remove {account ? `${account.bankName} •••• ${account.last4}` : "this account"}?
       </Modal.Header>
 
       <Modal.Body className="pt-0">
-        <div className="flex gap-3 rounded-xl bg-red-50 p-4">
-          <AlertTriangle className="size-5 shrink-0 text-red-600" />
-          <p className="text-sm text-red-700">
-            {account?.isPrimary
-              ? "This is your primary account. Removing it will promote another linked account to primary."
-              : "You can re-add this account later, but you'll need to re-enter and re-verify its details."}
-          </p>
-        </div>
-        {account && (
-          <p className="mt-4 text-sm text-slate-600">
-            Remove{" "}
-            <span className="font-semibold text-slate-900">
-              {account.bankName}
-            </span>{" "}
-            ({account.accountType} •••• {account.last4})?
-          </p>
-        )}
+        <p className="text-[15px] leading-relaxed text-muted-foreground">
+          {account?.isPrimary
+            ? "This is your primary account. If you have another linked account, it becomes primary and your payouts go there."
+            : "To use it again later, you'll need to add it and have it verified again."}
+        </p>
       </Modal.Body>
 
       <Modal.Footer>
-        <Button variant="outline" onClick={() => onOpenChange(false)}>
-          Cancel
+        <Button variant="outline" className="h-11 rounded-xl px-5" onClick={() => onOpenChange(false)}>
+          Keep account
         </Button>
-        <Button variant="destructive" onClick={onConfirm}>
-          Remove account
+        <Button variant="destructive" className="h-11 rounded-xl px-5" onClick={onConfirm}>
+          Remove
         </Button>
       </Modal.Footer>
     </Modal>
