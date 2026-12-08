@@ -8,48 +8,27 @@ export interface DayBooking {
   role: BookingRole;
 }
 
-/** Tailwind palette per booking status — used for chips, dots and badges. */
-export const STATUS_THEME: Record<
-  string,
-  { dot: string; chip: string; badge: string; label: string }
-> = {
-  confirmed: {
-    dot: "bg-emerald-500",
-    chip: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    badge: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    label: "Confirmed",
-  },
-  pending: {
-    dot: "bg-amber-500",
-    chip: "bg-amber-50 text-amber-700 border-amber-200",
-    badge: "bg-amber-50 text-amber-700 border-amber-200",
-    label: "Pending",
-  },
-  completed: {
-    dot: "bg-sky-500",
-    chip: "bg-sky-50 text-sky-700 border-sky-200",
-    badge: "bg-sky-50 text-sky-700 border-sky-200",
-    label: "Completed",
-  },
+/**
+ * Calendar colours per booking status, from the design tokens so they match the
+ * reservation pills. Labels come from `bookingStatus()` in `host/shared`.
+ */
+export const STATUS_THEME: Record<string, { dot: string; chip: string }> = {
+  confirmed: { dot: "bg-primary", chip: "bg-primary/10 text-primary" },
+  pending: { dot: "bg-warm-accent", chip: "bg-warm-accent-subtle text-foreground" },
+  completed: { dot: "bg-muted-subtle", chip: "bg-background-muted text-muted-foreground" },
   cancelled: {
-    dot: "bg-rose-500",
-    chip: "bg-rose-50 text-rose-600 border-rose-200",
-    badge: "bg-rose-50 text-rose-600 border-rose-200",
-    label: "Cancelled",
+    dot: "bg-destructive",
+    chip: "bg-destructive/10 text-destructive line-through decoration-destructive/40",
   },
   declined: {
-    dot: "bg-rose-500",
-    chip: "bg-rose-50 text-rose-600 border-rose-200",
-    badge: "bg-rose-50 text-rose-600 border-rose-200",
-    label: "Declined",
+    dot: "bg-destructive",
+    chip: "bg-destructive/10 text-destructive line-through decoration-destructive/40",
   },
 };
 
 export const FALLBACK_THEME = {
-  dot: "bg-slate-400",
-  chip: "bg-slate-100 text-slate-600 border-slate-200",
-  badge: "bg-slate-100 text-slate-600 border-slate-200",
-  label: "Booking",
+  dot: "bg-muted-subtle",
+  chip: "bg-background-muted text-muted-foreground",
 };
 
 export function themeFor(status?: string) {
@@ -145,7 +124,7 @@ export function buildMonthGrid(year: number, month: number): Date[] {
 export const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export const ROLE_LABEL: Record<BookingRole, string> = {
-  "check-in": "Check-in",
-  "check-out": "Check-out",
+  "check-in": "Checks in",
+  "check-out": "Checks out",
   staying: "Staying",
 };

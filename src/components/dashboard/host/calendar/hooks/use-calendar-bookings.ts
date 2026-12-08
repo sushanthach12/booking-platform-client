@@ -18,6 +18,8 @@ export function useCalendarBookings(year: number, month: number) {
   const [cache, setCache] = useState<Record<string, HostBookingSummary[]>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  /** Bumped by `retry` to re-run the fetch for the current month. */
+  const [attempt, setAttempt] = useState(0);
 
   const key = `${year}-${month}`;
   const cached = cache[key];
@@ -25,6 +27,7 @@ export function useCalendarBookings(year: number, month: number) {
   useEffect(() => {
     if (cached) {
       setLoading(false);
+      setError(null);
       return;
     }
     let cancelled = false;
@@ -45,7 +48,7 @@ export function useCalendarBookings(year: number, month: number) {
             [key]: result.bookings as HostBookingSummary[],
           }));
       } catch {
-        if (!cancelled) setError("We couldn't load your calendar. Try again.");
+        if (!cancelled) setError("We couldn't load this month.");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -55,7 +58,7 @@ export function useCalendarBookings(year: number, month: number) {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, attempt]);
 
   const everLoaded = Object.keys(cache).length > 0;
 
@@ -66,5 +69,10 @@ export function useCalendarBookings(year: number, month: number) {
     /** True while fetching a not-yet-cached month — drives a subtle inline hint. */
     fetching: loading && !cached,
     error,
+    /** Clears the error and fetches the current month again. */
+    retry: () => {
+      setError(null);
+      setAttempt((n) => n + 1);
+    },
   };
 }

@@ -1,167 +1,136 @@
 "use client";
 
-import { PathBreadcrumb } from "@/components/shared/path-breadcrumb";
-import { Badge } from "@/components/ui/badge";
+import { GUEST_PAGE_CLASS, GuestPageHeader } from "@/components/dashboard/guest/guest-page-parts";
+import { SidebarToggle } from "@/components/dashboard/sidebar-toggle";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getAuthUseCase } from "@/domain/di";
-import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/use-auth";
+import { toastError } from "@/lib/utils/toast";
 import {
-  Bell,
-  ChevronRight,
-  Globe,
-  HelpCircle,
-  Lock,
+  BookOpen,
+  IndianRupee,
+  KeyRound,
+  Landmark,
+  LifeBuoy,
   LogOut,
   Mail,
-  ShieldCheck,
+  MessageCircle,
+  UserRound,
 } from "lucide-react";
-import { COOKIE_KEYS, getCookie } from "@/lib/utils/cookies";
-import type { User } from "@/domain/entities";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { SettingsRow, SettingsSection } from "./settings-parts";
 
-function SettingsRow({
-  icon: Icon,
-  label,
-  description,
-  action,
-  destructive = false,
-}: {
-  icon: React.ElementType;
-  label: string;
-  description?: string;
-  action?: React.ReactNode;
-  destructive?: boolean;
-}) {
-  return (
-    <div className="flex items-center gap-4 py-4">
-      <div
-        className={cn(
-          "size-9 rounded-xl flex items-center justify-center shrink-0",
-          destructive ? "bg-red-50" : "bg-slate-50",
-        )}
-      >
-        <Icon
-          className={cn(
-            "size-4",
-            destructive ? "text-red-500" : "text-slate-500",
-          )}
-        />
-      </div>
-      <div className="flex-1 min-w-0">
-        <p
-          className={cn(
-            "text-sm font-semibold",
-            destructive ? "text-red-600" : "text-slate-800",
-          )}
-        >
-          {label}
-        </p>
-        {description && (
-          <p className="text-xs text-slate-400 mt-0.5">{description}</p>
-        )}
-      </div>
-      {action ?? <ChevronRight className="size-4 text-slate-300 shrink-0" />}
-    </div>
-  );
-}
-
+/**
+ * Host settings: the sign-in email, links to the places where account,
+ * payout and help details actually live, and log out. Every row either
+ * states a fact or opens a working page.
+ */
 export function HostSettingsView() {
-  const raw = getCookie(COOKIE_KEYS.AUTH_USER);
-  let email = "";
-  if (raw) {
+  const { user } = useAuth();
+  const router = useRouter();
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  async function handleLogout() {
+    setLoggingOut(true);
     try {
-      email = (JSON.parse(raw) as User).email ?? "";
-    } catch {
-      // ignore
+      await getAuthUseCase().logout();
+      router.push("/");
+      router.refresh();
+    } catch (err) {
+      toastError(err, "Couldn't log you out. Please try again.");
+      setLoggingOut(false);
     }
   }
 
-  const handleSignOut = async () => {
-    await getAuthUseCase().logout();
-    window.location.href = "/";
-  };
-
   return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="w-full max-w-2xl px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <PathBreadcrumb items={[{ label: "Settings" }]} />
+    <div className={GUEST_PAGE_CLASS}>
+      <div className="flex items-start gap-3">
+        <SidebarToggle className="mt-1 -ml-2" />
+        <div className="min-w-0 flex-1">
+          <GuestPageHeader title="Settings" summary="Your sign-in, payouts and where to get help." />
+        </div>
+      </div>
 
-        <div className="space-y-4">
-          <Card className="rounded-2xl border-slate-100 shadow-none">
-            <CardHeader className="pb-0">
-              <CardTitle className="text-sm font-bold text-slate-500 uppercase tracking-widest">
-                Account
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="divide-y divide-slate-50 px-6">
-              <SettingsRow
-                icon={Mail}
-                label="Email address"
-                description={email}
-              />
-              <SettingsRow
-                icon={Lock}
-                label="Password"
-                description="Update your password"
-              />
-              <SettingsRow
-                icon={ShieldCheck}
-                label="Two-factor authentication"
-                description="Add an extra layer of security"
-                action={
-                  <Badge variant="outline" className="text-slate-400 text-xs">
-                    Off
-                  </Badge>
-                }
-              />
-            </CardContent>
-          </Card>
+      <div className="mt-8 space-y-10">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-6 gap-y-10 lg:grid-cols-2 xl:grid-cols-3">
+          <SettingsSection id="settings-account" title="Account">
+            <SettingsRow
+              icon={Mail}
+              label="Email"
+              description={
+                <>
+                  {user?.email && <span className="block break-all text-foreground">{user.email}</span>}
+                  You sign in with this address, so it can&apos;t be changed.
+                </>
+              }
+            />
+            <SettingsRow
+              icon={UserRound}
+              label="Profile"
+              description="Your name, phone number and bio"
+              href="/dashboard/profile"
+            />
+            <SettingsRow
+              icon={KeyRound}
+              label="Password"
+              description="We'll email you a link to set a new one"
+              href="/forgot-password"
+            />
+          </SettingsSection>
 
-          <Card className="rounded-2xl border-slate-100 shadow-none">
-            <CardHeader className="pb-0">
-              <CardTitle className="text-sm font-bold text-slate-500 uppercase tracking-widest">
-                Preferences
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="divide-y divide-slate-50 px-6">
-              <SettingsRow
-                icon={Bell}
-                label="Notifications"
-                description="Email and push notification settings"
-              />
-              <SettingsRow
-                icon={Globe}
-                label="Language & region"
-                description="English (US) · USD"
-              />
-            </CardContent>
-          </Card>
+          <SettingsSection id="settings-hosting" title="Hosting">
+            <SettingsRow
+              icon={Landmark}
+              label="Payout account"
+              description="The Indian bank account your earnings are paid into"
+              href="/dashboard/host/payouts"
+            />
+            <SettingsRow
+              icon={IndianRupee}
+              label="Currency"
+              description="Indian rupee (₹). Nightly rates, earnings and payouts are all in INR."
+            />
+            <SettingsRow
+              icon={BookOpen}
+              label="How hosting works"
+              description="Listing a place, taking bookings and getting paid"
+              href="/how-it-works"
+            />
+          </SettingsSection>
 
-          <Card className="rounded-2xl border-slate-100 shadow-none">
-            <CardHeader className="pb-0">
-              <CardTitle className="text-sm font-bold text-slate-500 uppercase tracking-widest">
-                Support
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="divide-y divide-slate-50 px-6">
-              <SettingsRow icon={HelpCircle} label="Help centre" />
-              <SettingsRow
-                icon={LogOut}
-                label="Sign out"
-                destructive
-                action={
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-red-500 hover:text-red-600 hover:bg-red-50 rounded-lg text-xs"
-                    onClick={handleSignOut}
-                  >
-                    Sign out
-                  </Button>
-                }
-              />
-            </CardContent>
-          </Card>
+          <SettingsSection id="settings-help" title="Help">
+            <SettingsRow
+              icon={LifeBuoy}
+              label="Help centre"
+              description="Answers about listings, reservations and payouts"
+              href="/help"
+            />
+            <SettingsRow
+              icon={MessageCircle}
+              label="Contact us"
+              description="Write to the Stayly team"
+              href="/contact"
+            />
+          </SettingsSection>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[22px] bg-background-muted px-5 py-4">
+          <div>
+            <p className="text-[15px] font-medium text-foreground">Log out</p>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              You&apos;ll need to sign in again to manage your listings.
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            className="h-10 rounded-xl px-4 text-destructive shadow-none hover:bg-destructive/5 hover:text-destructive"
+            onClick={handleLogout}
+            disabled={loggingOut}
+          >
+            <LogOut className="size-4" strokeWidth={1.75} aria-hidden />
+            {loggingOut ? "Logging out…" : "Log out"}
+          </Button>
         </div>
       </div>
     </div>

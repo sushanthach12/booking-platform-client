@@ -2,7 +2,6 @@
 
 import { getReviewUseCase } from "@/domain/di";
 import type { IHostReview, IReviewSummary } from "@/domain/interfaces";
-import { toastError } from "@/lib/utils/toast";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 type Breakdown = Record<1 | 2 | 3 | 4 | 5, number>;
@@ -34,6 +33,8 @@ interface ReviewsState {
   reviews: IHostReview[];
   summary: IReviewSummary | null;
   loading: boolean;
+  /** True when the last load failed; the page shows a retry state. */
+  error: boolean;
 }
 
 /**
@@ -47,10 +48,10 @@ export function useReviews() {
     reviews: [],
     summary: null,
     loading: true,
+    error: false,
   });
 
   const load = useCallback(async (signal?: { cancelled: boolean }) => {
-    setState((prev) => ({ ...prev, loading: true }));
     try {
       const useCase = getReviewUseCase();
       const [result, summary] = await Promise.all([
@@ -62,17 +63,19 @@ export function useReviews() {
         reviews: result.items,
         summary,
         loading: false,
+        error: false,
       });
-    } catch (err) {
+    } catch {
+      // The page shows its own retry state, so no toast on top of it.
       if (signal?.cancelled) return;
-      setState((prev) => ({ ...prev, loading: false }));
-      toastError(err, "Failed to load reviews");
+      setState((prev) => ({ ...prev, loading: false, error: true }));
     }
   }, []);
 
   useEffect(() => {
     const signal = { cancelled: false };
-    load(signal);
+    // Deferred to a microtask: `load` sets state only after its request settles.
+    queueMicrotask(() => void load(signal));
     return () => {
       signal.cancelled = true;
     };
@@ -99,7 +102,12 @@ export function useReviews() {
     reviews: state.reviews,
     summary,
     loading: state.loading,
-    reload: useCallback(() => load(), [load]),
+    error: state.error,
+    reload: useCallback(() => {
+      // Initial state is already loading; a retry flips back to it first.
+      setState((prev) => ({ ...prev, loading: true, error: false }));
+      void load();
+    }, [load]),
     replyTo,
   };
 }

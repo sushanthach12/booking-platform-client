@@ -1,62 +1,42 @@
 "use client";
 
-import { PathBreadcrumb } from "@/components/shared/path-breadcrumb";
+import { GUEST_PAGE_CLASS, GuestEmptyState, GuestPageHeader } from "@/components/dashboard/guest/guest-page-parts";
+import { SidebarToggle } from "@/components/dashboard/sidebar-toggle";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, CloudOff } from "lucide-react";
 import { useMemo, useState } from "react";
+import { OverviewPanelHeading } from "../overview/components/overview-panel";
 import { CalendarSkeleton } from "./components/calendar-skeleton";
 import { DayBookingsPanel } from "./components/day-bookings-panel";
-import { DayCell } from "./components/day-cell";
+import { MonthGrid } from "./components/month-grid";
 import { useCalendarBookings } from "./hooks/use-calendar-bookings";
-import {
-  buildMonthGrid,
-  bucketByDay,
-  isSameMonth,
-  STATUS_THEME,
-  toKey,
-  WEEKDAYS,
-} from "./utils/calendar.utils";
+import { buildMonthGrid, bucketByDay, isSameMonth, toKey } from "./utils/calendar.utils";
 
-const LEGEND: { key: string; label: string }[] = [
-  { key: "confirmed", label: "Confirmed" },
-  { key: "pending", label: "Pending" },
-  { key: "completed", label: "Completed" },
-  { key: "cancelled", label: "Cancelled" },
-];
+const NAV_BUTTON_CLASS = "h-9 rounded-xl shadow-none";
 
+/**
+ * Host calendar: a month of stays across every listing, with the guests on
+ * each day as chips, and a side panel listing everyone arriving, staying or
+ * leaving on the selected day.
+ */
 export function CalendarView() {
   const today = useMemo(() => new Date(), []);
-  const [cursor, setCursor] = useState(() => ({
-    year: today.getFullYear(),
-    month: today.getMonth(),
-  }));
+  const [cursor, setCursor] = useState(() => ({ year: today.getFullYear(), month: today.getMonth() }));
   const [selectedKey, setSelectedKey] = useState(() => toKey(today));
 
-  const { bookings, initialLoading, fetching, error } = useCalendarBookings(
-    cursor.year,
-    cursor.month,
-  );
+  const { bookings, initialLoading, fetching, error, retry } = useCalendarBookings(cursor.year, cursor.month);
 
   const byDay = useMemo(() => bucketByDay(bookings), [bookings]);
-  const grid = useMemo(
-    () => buildMonthGrid(cursor.year, cursor.month),
-    [cursor],
-  );
-
+  const grid = useMemo(() => buildMonthGrid(cursor.year, cursor.month), [cursor]);
   const todayKey = toKey(today);
-  const selectedDate = useMemo(
-    () => new Date(`${selectedKey}T00:00:00`),
-    [selectedKey],
-  );
-  const selectedBookings = byDay.get(selectedKey) ?? [];
+  const selectedDate = useMemo(() => new Date(`${selectedKey}T00:00:00`), [selectedKey]);
 
-  const monthLabel = new Date(cursor.year, cursor.month, 1).toLocaleDateString(
-    "en-IN",
-    { month: "long", year: "numeric" },
-  );
+  const monthStart = new Date(cursor.year, cursor.month, 1);
+  const monthLabel = monthStart.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+  const monthName = monthStart.toLocaleDateString("en-IN", { month: "long" });
+  const onCurrentMonth = cursor.year === today.getFullYear() && cursor.month === today.getMonth();
 
-  const monthBookingCount = useMemo(() => {
+  const monthStayCount = useMemo(() => {
     const ids = new Set<string>();
     for (const day of grid) {
       if (!isSameMonth(day, cursor.year, cursor.month)) continue;
@@ -65,141 +45,85 @@ export function CalendarView() {
     return ids.size;
   }, [grid, byDay, cursor]);
 
-  const shiftMonth = (delta: number) => {
+  const shiftMonth = (delta: number) =>
     setCursor((c) => {
       const d = new Date(c.year, c.month + delta, 1);
       return { year: d.getFullYear(), month: d.getMonth() };
     });
-  };
 
   const goToday = () => {
     setCursor({ year: today.getFullYear(), month: today.getMonth() });
     setSelectedKey(todayKey);
   };
 
-  return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="w-full space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-        <PathBreadcrumb
-          items={[{ label: "Calendar" }]}
-          actions={
-            <span className="text-sm text-muted-foreground">
-              {monthBookingCount} booking{monthBookingCount !== 1 ? "s" : ""} this
-              month
-            </span>
-          }
-        />
+  const summary =
+    initialLoading || error
+      ? undefined
+      : fetching
+        ? `Loading ${monthName}…`
+        : monthStayCount === 0
+          ? `Nothing booked in ${monthName}`
+          : `${monthStayCount} stay${monthStayCount === 1 ? "" : "s"} in ${monthName}`;
 
-        {error ? (
-          <div className="rounded-2xl border border-rose-100 bg-rose-50 p-6 text-center text-sm font-medium text-rose-600">
-            {error}
-          </div>
-        ) : initialLoading ? (
+  const monthNav = (
+    <div className="flex items-center gap-1.5">
+      <Button variant="outline" className={`${NAV_BUTTON_CLASS} px-3.5`} onClick={goToday} disabled={onCurrentMonth && selectedKey === todayKey}>
+        Today
+      </Button>
+      <Button variant="outline" size="icon" className={`${NAV_BUTTON_CLASS} w-9`} onClick={() => shiftMonth(-1)} aria-label="Previous month">
+        <ChevronLeft className="size-4" aria-hidden />
+      </Button>
+      <Button variant="outline" size="icon" className={`${NAV_BUTTON_CLASS} w-9`} onClick={() => shiftMonth(1)} aria-label="Next month">
+        <ChevronRight className="size-4" aria-hidden />
+      </Button>
+    </div>
+  );
+
+  return (
+    <div className={GUEST_PAGE_CLASS}>
+      <div className="flex items-start gap-3">
+        <SidebarToggle className="mt-1 -ml-2" />
+        <div className="min-w-0 flex-1">
+          <GuestPageHeader title="Calendar" summary={<span aria-live="polite">{summary}</span>} />
+        </div>
+      </div>
+
+      <div className="mt-8">
+        {initialLoading ? (
           <CalendarSkeleton />
         ) : (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
-            {/* Calendar card */}
-            <div className="rounded-2xl border border-slate-100 bg-white p-3 shadow-[0_1px_4px_rgba(0,0,0,0.05)] sm:p-4">
-              {/* Toolbar */}
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <h2 className="text-lg font-bold text-slate-800">
-                    {monthLabel}
-                  </h2>
-                  {fetching && (
-                    <Loader2 className="size-4 animate-spin text-slate-400" />
-                  )}
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={goToday}
-                    className="h-8 rounded-lg text-xs"
-                  >
-                    Today
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => shiftMonth(-1)}
-                    className="h-8 w-8 rounded-lg"
-                    aria-label="Previous month"
-                  >
-                    <ChevronLeft className="size-4" />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => shiftMonth(1)}
-                    className="h-8 w-8 rounded-lg"
-                    aria-label="Next month"
-                  >
-                    <ChevronRight className="size-4" />
-                  </Button>
-                </div>
-              </div>
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <section aria-labelledby="calendar-month">
+              <OverviewPanelHeading id="calendar-month" title={monthLabel} action={monthNav} />
+              {error ? (
+                <GuestEmptyState
+                  icon={CloudOff}
+                  title={`We couldn't load ${monthName}`}
+                  description="The connection may have dropped. Your reservations are safe."
+                  action={
+                    <Button variant="outline" className="h-11 rounded-xl px-5" onClick={retry}>
+                      Try again
+                    </Button>
+                  }
+                />
+              ) : (
+                <MonthGrid
+                  grid={grid}
+                  year={cursor.year}
+                  month={cursor.month}
+                  todayKey={todayKey}
+                  selectedKey={selectedKey}
+                  byDay={byDay}
+                  fetching={fetching}
+                  onSelect={setSelectedKey}
+                />
+              )}
+            </section>
 
-              {/* Weekday header */}
-              <div className="mb-1.5 grid grid-cols-7 gap-1.5">
-                {WEEKDAYS.map((d) => (
-                  <div
-                    key={d}
-                    className="text-center text-[11px] font-semibold uppercase tracking-wide text-slate-400"
-                  >
-                    {d}
-                  </div>
-                ))}
-              </div>
-
-              {/* Day grid */}
-              <div
-                className={cn(
-                  "grid grid-cols-7 gap-1.5 transition-opacity",
-                  fetching && "opacity-50",
-                )}
-              >
-                {grid.map((day) => {
-                  const key = toKey(day);
-                  return (
-                    <DayCell
-                      key={key}
-                      date={day}
-                      inMonth={isSameMonth(day, cursor.year, cursor.month)}
-                      isToday={key === todayKey}
-                      isSelected={key === selectedKey}
-                      bookings={byDay.get(key) ?? []}
-                      onSelect={(d) => setSelectedKey(toKey(d))}
-                    />
-                  );
-                })}
-              </div>
-
-              {/* Legend */}
-              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-3">
-                {LEGEND.map((l) => (
-                  <span
-                    key={l.key}
-                    className="flex items-center gap-1.5 text-xs text-slate-500"
-                  >
-                    <span
-                      className={cn(
-                        "h-2.5 w-2.5 rounded-full",
-                        STATUS_THEME[l.key].dot,
-                      )}
-                    />
-                    {l.label}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* Side panel — keyed by day so paging/scroll reset on change */}
-            <DayBookingsPanel
-              key={selectedKey}
-              date={selectedDate}
-              bookings={selectedBookings}
-            />
+            {!error && (
+              // Keyed by day so the reveal count and scroll position reset.
+              <DayBookingsPanel key={selectedKey} date={selectedDate} bookings={byDay.get(selectedKey) ?? []} />
+            )}
           </div>
         )}
       </div>
