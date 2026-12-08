@@ -9,7 +9,6 @@ import { toastError } from "@/lib/utils/toast";
 import {
   BookOpen,
   IndianRupee,
-  KeyRound,
   Landmark,
   LifeBuoy,
   LogOut,
@@ -20,6 +19,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { SettingsRow, SettingsSection } from "./settings-parts";
+import { PasswordSettingsRow } from "./settings/password-settings-row";
 
 /**
  * Host settings: the sign-in email, links to the places where account,
@@ -71,12 +71,7 @@ export function HostSettingsView() {
               description="Your name, phone number and bio"
               href="/dashboard/profile"
             />
-            <SettingsRow
-              icon={KeyRound}
-              label="Password"
-              description="We'll email you a link to set a new one"
-              href="/forgot-password"
-            />
+            <PasswordSettingsRow />
           </SettingsSection>
 
           <SettingsSection id="settings-hosting" title="Hosting">

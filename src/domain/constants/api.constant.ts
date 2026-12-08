@@ -9,6 +9,7 @@ export const API_CONSTANTS = {
       RESEND_OTP: "/auth/resend-otp",
       FORGOT_PASSWORD: "/auth/forgot-password",
       RESET_PASSWORD: "/auth/reset-password",
+      CHANGE_PASSWORD: "/auth/change-password",
       REFRESH_TOKEN: "/auth/refresh",
       BECOME_HOST: "/auth/become-host",
       SOCIAL: (provider: "google") => `/auth/social/${provider}`,

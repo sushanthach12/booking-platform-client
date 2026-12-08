@@ -66,6 +66,7 @@ Paginated list routes put the array on `data` and totals on `meta`.
 | POST   | `/auth/refresh`        | —          | `{refreshToken}`                                    |
 | POST   | `/auth/forgot-password`| —          | `{email}`                                           |
 | POST   | `/auth/reset-password` | —          | `{token, newPassword}`                              |
+| POST   | `/auth/change-password`| —          | `{currentPassword, newPassword}` — signed in; errors are 400, not 401 |
 
 ### Users
 

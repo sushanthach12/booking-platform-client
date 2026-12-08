@@ -144,6 +144,15 @@ export class AuthRepository implements IAuthRepository {
     });
   }
 
+  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    await requestVoid(apiUrl(API_CONSTANTS.ENDPOINTS.AUTH.CHANGE_PASSWORD), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ currentPassword, newPassword }),
+      fallbackMessage: "We couldn't change your password. Try again.",
+    });
+  }
+
   async socialLogin(provider: "google", idToken: string): Promise<AuthResponse> {
     const { data } = await request<ApiAuthPayload>(
       apiUrl(API_CONSTANTS.ENDPOINTS.AUTH.SOCIAL(provider)),

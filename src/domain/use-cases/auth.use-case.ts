@@ -59,6 +59,11 @@ export class AuthUseCase {
     return this.authRepository.resetPassword(token, newPassword);
   }
 
+  /** Change the signed-in user's password; needs their current one. */
+  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    return this.authRepository.changePassword(currentPassword, newPassword);
+  }
+
   async socialLogin(provider: "google", idToken: string): Promise<AuthResponse> {
     return this.authRepository.socialLogin(provider, idToken);
   }
